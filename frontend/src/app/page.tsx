@@ -1,0 +1,538 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ArrowUp,
+  CaretDown,
+  CaretRight,
+  CheckCircle,
+  Key,
+  LockKey,
+  ShieldCheck,
+  ShieldWarning,
+  UserCheck,
+  Wrench,
+  XCircle,
+} from "@phosphor-icons/react";
+import {
+  AuditItem,
+  ChatMessage,
+  CrmUser,
+  InterruptPayload,
+  MemoryItem,
+  fetchAuditLogs,
+  fetchCrmUsers,
+  fetchHealth,
+  fetchUserMemory,
+  resetAndSeed,
+  resolveApproval,
+  sendChat,
+} from "@/lib/api";
+import { InspectorDrawer } from "@/components/InspectorDrawer";
+import { SilkWaveBackground } from "@/components/SilkWaveBackground";
+import { TopBar } from "@/components/TopBar";
+
+const SCENARIO_PRESETS = [
+  { id: 1, tag: "Login", label: "Unable to log in", name: "Alex Mercer", email: "alex.login@example.com", prompt: "I cannot log into my account, it says locked." },
+  { id: 2, tag: "Password", label: "Forgot password", name: "Beth Harmon", email: "beth.forgot@example.com", prompt: "I forgot my password, please send a reset link." },
+  { id: 3, tag: "OTP", label: "OTP not received", name: "Carlos Mendez", email: "carlos.otp@example.com", prompt: "I am not receiving my SMS OTP code." },
+  { id: 4, tag: "Suspension", label: "Account suspended", name: "Dana Scully", email: "dana.suspended@example.com", prompt: "My account is suspended, please unlock it." },
+  { id: 5, tag: "Email", label: "Change email", name: "Evan Wright", email: "evan.email@example.com", prompt: "Please change my email to evan.new@example.com." },
+  { id: 6, tag: "2FA", label: "2FA failure", name: "Fiona Gallagher", email: "fiona.2fa@example.com", prompt: "My authenticator 2FA codes keep failing." },
+  { id: 7, tag: "Security", label: "Unauthorized access", name: "George Orwell", email: "george.hacked@example.com", prompt: "Someone unknown logged into my account. Lock it down." },
+  { id: 8, tag: "Deletion", label: "Account deletion", name: "Hannah Abbott", email: "hannah.delete@example.com", prompt: "Please delete my CRM account." },
+  { id: 9, tag: "RBAC", label: "Incorrect permissions", name: "Ian Malcolm", email: "ian.perms@example.com", prompt: "I only have viewer access and need editor permissions." },
+];
+
+function ToolResultRow({ message }: { message: ChatMessage }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="pl-9">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition py-0.5"
+      >
+        {open ? <CaretDown size={11} /> : <CaretRight size={11} />}
+        <Wrench size={11} className="text-zinc-400" />
+        <span className="text-zinc-300">{message.name}</span>
+        <span className="text-zinc-600">completed</span>
+      </button>
+      {open && (
+        <pre className="mt-1.5 text-[11px] font-mono bg-white/[0.03] border border-white/[0.08] rounded-lg p-3 text-zinc-400 overflow-x-auto max-h-40">
+          {message.content}
+        </pre>
+      )}
+    </div>
+  );
+}
+
+export default function TroyWorkbenchPage() {
+  const shouldReduceMotion = useReducedMotion();
+  const [threadId, setThreadId] = useState<string>("troy-session");
+  const [selectedEmail, setSelectedEmail] = useState<string>(SCENARIO_PRESETS[0].email);
+  const [input, setInput] = useState<string>("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [activeTools, setActiveTools] = useState<string[]>([]);
+  const [trace, setTrace] = useState<Array<Record<string, unknown>>>([]);
+  const [interrupt, setInterrupt] = useState<InterruptPayload | null>(null);
+  const [approvalNote, setApprovalNote] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [health, setHealth] = useState<{ online: boolean; model: string }>({ online: false, model: "bionic" });
+
+  const [inspectorOpen, setInspectorOpen] = useState<boolean>(false);
+  const [crmUsers, setCrmUsers] = useState<CrmUser[]>([]);
+  const [memories, setMemories] = useState<MemoryItem[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditItem[]>([]);
+  const [inspectorTab, setInspectorTab] = useState<"crm" | "memory" | "audit">("crm");
+
+  const refreshInspector = useCallback(async () => {
+    try {
+      const [healthRes, usersRes, auditRes] = await Promise.all([
+        fetchHealth(),
+        fetchCrmUsers(),
+        fetchAuditLogs(),
+      ]);
+      setHealth({ online: healthRes.status === "ok", model: healthRes.model });
+      setCrmUsers(usersRes.users);
+      setAuditLogs(auditRes.audit_logs);
+      if (selectedEmail) {
+        const memRes = await fetchUserMemory(selectedEmail);
+        setMemories(memRes.memories);
+      }
+    } catch {
+      setHealth((prev) => ({ ...prev, online: false }));
+    }
+  }, [selectedEmail]);
+
+  useEffect(() => {
+    setThreadId(`troy-${Date.now()}`);
+    refreshInspector();
+  }, [refreshInspector]);
+
+  const activeUser = useMemo(
+    () => crmUsers.find((u) => u.email.toLowerCase() === selectedEmail.toLowerCase()) || null,
+    [crmUsers, selectedEmail]
+  );
+
+  async function handleSend(customPrompt?: string, overrideEmail?: string) {
+    const text = (customPrompt ?? input).trim();
+    const targetEmail = overrideEmail ?? selectedEmail;
+    if (!text || loading) return;
+    setError(null);
+    setLoading(true);
+    if (!customPrompt) setInput("");
+
+    setMessages((prev) => [...prev, { role: "human", content: text }]);
+    try {
+      const res = await sendChat(threadId, text, targetEmail);
+      setMessages(res.messages);
+      setActiveTools(res.active_tools);
+      setTrace(res.trace);
+      setInterrupt(res.interrupt_payload);
+      await refreshInspector();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to reach Troy backend.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleApproval(approved: boolean) {
+    if (loading) return;
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await resolveApproval(threadId, approved, approvalNote);
+      setMessages(res.messages);
+      setActiveTools(res.active_tools);
+      setTrace(res.trace);
+      setInterrupt(res.interrupt_payload);
+      setApprovalNote("");
+      await refreshInspector();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Approval resume failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResetSeed() {
+    setError(null);
+    try {
+      await resetAndSeed();
+      setMessages([]);
+      setActiveTools([]);
+      setTrace([]);
+      setInterrupt(null);
+      setThreadId(`troy-${Date.now()}`);
+      await refreshInspector();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Reset failed.");
+    }
+  }
+
+  function handleNewThread() {
+    setThreadId(`troy-${Date.now()}`);
+    setMessages([]);
+    setActiveTools([]);
+    setTrace([]);
+    setInterrupt(null);
+    setError(null);
+  }
+
+  const transitionSpring = shouldReduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 280, damping: 26 };
+
+  const isEmpty = messages.length === 0;
+
+  return (
+    <div className="relative min-h-[100dvh] bg-[#050506] text-zinc-100 flex flex-col overflow-x-hidden">
+      <SilkWaveBackground />
+
+      <TopBar
+        presets={SCENARIO_PRESETS}
+        selectedEmail={selectedEmail}
+        onSelectEmail={setSelectedEmail}
+        inspectorOpen={inspectorOpen}
+        onToggleInspector={() => setInspectorOpen((v) => !v)}
+        onNewThread={handleNewThread}
+        onResetSeed={handleResetSeed}
+        activeToolsCount={activeTools.length}
+      />
+
+      <InspectorDrawer
+        open={inspectorOpen}
+        onClose={() => setInspectorOpen(false)}
+        threadId={threadId}
+        activeTools={activeTools}
+        trace={trace}
+        inspectorTab={inspectorTab}
+        onTabChange={setInspectorTab}
+        activeUser={activeUser}
+        selectedEmail={selectedEmail}
+        memories={memories}
+        auditLogs={auditLogs}
+      />
+
+      {/* Main Centered Canvas */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-8">
+        {isEmpty ? (
+          /* Hero-First Centered Composer */
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={transitionSpring}
+            className="w-full max-w-[680px] flex flex-col items-center text-center space-y-6"
+          >
+            <div className="space-y-2">
+              <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-zinc-100">
+                What can Troy resolve today?
+              </h1>
+              <p className="text-xs text-zinc-500">
+                Choose a customer persona and describe the issue, or pick a scenario below.
+              </p>
+            </div>
+
+            {/* Troy Gradient Smoked-Glass Composer Card */}
+            <div className="relative w-full p-[1px] rounded-2xl bg-gradient-to-r from-[#FFE2D4]/45 via-[#F3CE7D]/40 to-[#D99A28]/45 shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">
+              {/* Perimeter-tracing white light dots (compact on top/bottom, full-height sweep on sides) */}
+              {!shouldReduceMotion && (
+                <>
+                  <motion.span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-[#FFE2D4] to-transparent shadow-[0_0_22px_5px_rgba(243,206,125,0.85)] blur-[0.4px]"
+                    style={{ offsetPath: "inset(0 round 16px)" }}
+                    initial={{ offsetDistance: "0%", scaleX: 0.45, opacity: 0.75 }}
+                    animate={{
+                      offsetDistance: "100%",
+                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
+                      opacity: [0.75, 1, 0.75, 1, 0.75],
+                    }}
+                    transition={{
+                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
+                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                    }}
+                  />
+                  <motion.span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-[#FFE2D4] to-transparent shadow-[0_0_22px_5px_rgba(243,206,125,0.85)] blur-[0.4px]"
+                    style={{ offsetPath: "inset(0 round 16px)" }}
+                    initial={{ offsetDistance: "50%", scaleX: 0.45, opacity: 0.75 }}
+                    animate={{
+                      offsetDistance: "150%",
+                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
+                      opacity: [0.75, 1, 0.75, 1, 0.75],
+                    }}
+                    transition={{
+                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
+                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                    }}
+                  />
+                </>
+              )}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+                className="relative w-full rounded-[15px] bg-[#0c0906]/95 bg-gradient-to-br from-[#FFE2D4]/[0.06] via-[#F3CE7D]/[0.03] to-[#D99A28]/[0.08] backdrop-blur-xl p-3.5 text-left space-y-2"
+              >
+                {/* Borderless Textarea */}
+                <textarea
+                  rows={3}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSend();
+                    }
+                  }}
+                  placeholder="Try: I cannot log into my account, it says locked."
+                  className="w-full resize-none bg-transparent text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none px-1 leading-relaxed"
+                />
+
+                {/* Bottom Action Bar */}
+                <div className="flex items-center justify-end pt-1">
+                  <button
+                    type="submit"
+                    aria-label="Send message"
+                    disabled={loading || !input.trim()}
+                    className="h-8 w-8 rounded-full bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] text-[#211608] flex items-center justify-center hover:opacity-90 disabled:opacity-40 active:scale-[0.96] transition"
+                  >
+                    <ArrowUp size={16} weight="bold" />
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Quick-Action Pills below Composer (matches reference pill strip) */}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {[
+                { preset: SCENARIO_PRESETS[0], icon: LockKey },
+                { preset: SCENARIO_PRESETS[2], icon: Key },
+                { preset: SCENARIO_PRESETS[5], icon: ShieldCheck },
+                { preset: SCENARIO_PRESETS[6], icon: ShieldWarning },
+                { preset: SCENARIO_PRESETS[8], icon: UserCheck },
+              ].map(({ preset, icon: Icon }) => (
+                <button
+                  key={preset.id}
+                  onClick={() => {
+                    setSelectedEmail(preset.email);
+                    handleSend(preset.prompt, preset.email);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/[0.16] text-xs text-zinc-300 active:scale-[0.98] transition"
+                >
+                  <Icon size={13} className="text-zinc-400" />
+                  <span>{preset.label}</span>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        ) : (
+          /* Active Conversation Canvas */
+          <div className="w-full max-w-[740px] flex-1 flex flex-col h-[calc(100dvh-88px)] pt-2">
+            <div className="flex-1 overflow-y-auto space-y-4 pr-1 pb-4">
+              <AnimatePresence initial={false}>
+                {messages.map((m, idx) => {
+                  if (m.role === "tool") {
+                    return <ToolResultRow key={idx} message={m} />;
+                  }
+                  const isHuman = m.role === "human";
+                  if (isHuman) {
+                    return (
+                      <motion.div
+                        key={idx}
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={transitionSpring}
+                        className="flex justify-end"
+                      >
+                        <div className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed bg-white/[0.08] border border-white/[0.1] text-zinc-100 backdrop-blur-md">
+                          <p className="whitespace-pre-wrap">{m.content}</p>
+                        </div>
+                      </motion.div>
+                    );
+                  }
+                  return (
+                    <motion.div
+                      key={idx}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={transitionSpring}
+                      className="flex items-start gap-3"
+                    >
+                      <div className="h-6 w-6 rounded-md bg-white text-zinc-950 flex items-center justify-center font-mono text-[11px] font-bold shrink-0 mt-0.5">
+                        T
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-2">
+                        {m.content && (
+                          <p className="text-sm leading-relaxed text-zinc-200 whitespace-pre-wrap">
+                            {m.content}
+                          </p>
+                        )}
+                        {m.tool_calls && m.tool_calls.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {m.tool_calls.map((tc) => (
+                              <span
+                                key={tc.id}
+                                className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-300 border border-white/[0.08]"
+                              >
+                                <Wrench size={10} className="text-zinc-400" />
+                                {tc.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+
+              {loading && (
+                <div className="flex items-start gap-3">
+                  <div className="h-6 w-6 rounded-md bg-white text-zinc-950 flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
+                    T
+                  </div>
+                  <div className="w-56 space-y-2 pt-1">
+                    <div className="h-2.5 w-24 rounded bg-white/10 animate-pulse" />
+                    <div className="h-2.5 w-full rounded bg-white/[0.06] animate-pulse" />
+                  </div>
+                </div>
+              )}
+
+              {/* Inline HITL Approval Card */}
+              <AnimatePresence>
+                {interrupt && (
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.99, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.99 }}
+                    transition={transitionSpring}
+                    className="ml-9 rounded-2xl border border-amber-500/40 bg-amber-500/[0.08] backdrop-blur-xl p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-amber-300">
+                        <LockKey size={15} weight="fill" />
+                        <span className="text-xs font-semibold">Human Approval Required</span>
+                      </div>
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-200">
+                        {interrupt.tool_name}
+                      </span>
+                    </div>
+                    <p className="text-xs text-zinc-300 leading-relaxed">{interrupt.risk_reason}</p>
+                    <pre className="text-[11px] font-mono bg-black/50 p-2.5 rounded-lg border border-white/[0.08] overflow-x-auto text-zinc-300">
+                      {JSON.stringify(interrupt.args, null, 2)}
+                    </pre>
+                    <input
+                      type="text"
+                      value={approvalNote}
+                      onChange={(e) => setApprovalNote(e.target.value)}
+                      placeholder="Optional operator note (e.g. Verified ticket #104)"
+                      className="w-full bg-black/40 border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-500/50"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleApproval(true)}
+                        disabled={loading}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 disabled:opacity-50 active:scale-[0.98] transition"
+                      >
+                        <CheckCircle size={14} weight="bold" />
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => handleApproval(false)}
+                        disabled={loading}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white disabled:opacity-50 active:scale-[0.98] transition"
+                      >
+                        <XCircle size={14} weight="bold" />
+                        Reject
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {error && (
+                <div className="ml-9 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+                  {error}
+                </div>
+              )}
+            </div>
+
+            {/* Docked Troy Gradient Composer */}
+            <div className="relative p-[1px] rounded-2xl bg-gradient-to-r from-[#FFE2D4]/45 via-[#F3CE7D]/40 to-[#D99A28]/45 shadow-[0_16px_50px_rgba(0,0,0,0.65)] overflow-hidden">
+              {!shouldReduceMotion && (
+                <>
+                  <motion.span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-[#FFE2D4] to-transparent shadow-[0_0_22px_5px_rgba(243,206,125,0.85)] blur-[0.4px]"
+                    style={{ offsetPath: "inset(0 round 16px)" }}
+                    initial={{ offsetDistance: "0%", scaleX: 0.45, opacity: 0.75 }}
+                    animate={{
+                      offsetDistance: "100%",
+                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
+                      opacity: [0.75, 1, 0.75, 1, 0.75],
+                    }}
+                    transition={{
+                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
+                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                    }}
+                  />
+                  <motion.span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-[#FFE2D4] to-transparent shadow-[0_0_22px_5px_rgba(243,206,125,0.85)] blur-[0.4px]"
+                    style={{ offsetPath: "inset(0 round 16px)" }}
+                    initial={{ offsetDistance: "50%", scaleX: 0.45, opacity: 0.75 }}
+                    animate={{
+                      offsetDistance: "150%",
+                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
+                      opacity: [0.75, 1, 0.75, 1, 0.75],
+                    }}
+                    transition={{
+                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
+                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+                    }}
+                  />
+                </>
+              )}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+                className="relative rounded-[15px] bg-[#0c0906]/95 bg-gradient-to-br from-[#FFE2D4]/[0.06] via-[#F3CE7D]/[0.03] to-[#D99A28]/[0.08] backdrop-blur-xl p-2.5 flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  disabled={loading || !!interrupt}
+                  placeholder={interrupt ? "Resolve pending approval above..." : "Message Troy..."}
+                  className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 disabled:opacity-50 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Send message"
+                  disabled={loading || !!interrupt || !input.trim()}
+                  className="h-8 w-8 rounded-full bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] text-[#211608] flex items-center justify-center hover:opacity-90 disabled:opacity-40 active:scale-[0.96] transition shrink-0"
+                >
+                  <ArrowUp size={16} weight="bold" />
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

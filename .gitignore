@@ -1,0 +1,18 @@
+# Python / Backend
+backend/.venv/
+backend/.env
+backend/data/
+backend/.pytest_cache/
+backend/*.egg-info/
+**/__pycache__/
+*.py[cod]
+
+# Node / Next.js Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local
+
+# macOS / IDE
+.DS_Store
+*.swp

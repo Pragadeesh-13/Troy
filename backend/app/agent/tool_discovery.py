@@ -1,0 +1,77 @@
+from typing import Any
+from langchain_core.tools import tool
+
+from app.mcp_server.catalog import TOOL_CATALOG, search_catalog
+
+
+@tool
+def search_tools(query: str, category: str | None = "account_auth") -> dict[str, Any]:
+    """Search and dynamically load CRM MCP tools matching a query.
+
+    Args:
+        query: Keywords describing what you need to do (e.g. 'otp delivery', 'unlock suspended account', '2fa reset').
+        category: Optional CRM category filter (default: 'account_auth').
+    """
+    matches = search_catalog(query=query, category=category, limit=6)
+    return {
+        "loaded_tools": [
+            {
+                "name": m.name,
+                "description": m.description,
+                "risk_tier": m.risk_tier,
+                "category": m.category,
+            }
+            for m in matches
+        ]
+    }
+
+
+def build_openai_tool_definitions(
+    active_tool_names: list[str],
+    mcp_schemas: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Build OpenAI-format tool definitions for `search_tools` plus all dynamically loaded MCP tools."""
+    tools: list[dict[str, Any]] = [
+        {
+            "type": "function",
+            "function": {
+                "name": "search_tools",
+                "description": search_tools.description,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "Keywords describing the capability needed.",
+                        },
+                        "category": {
+                            "type": "string",
+                            "description": "Optional CRM category filter, e.g. 'account_auth'.",
+                        },
+                    },
+                    "required": ["query"],
+                },
+            },
+        }
+    ]
+
+    for name in active_tool_names:
+        schema = mcp_schemas.get(name)
+        meta = TOOL_CATALOG.get(name)
+        if not schema:
+            continue
+        desc = schema.get("description") or (meta.description if meta else "")
+        if meta and meta.risk_tier == "high":
+            desc = f"[HIGH RISK - REQUIRES HUMAN APPROVAL] {desc}"
+        tools.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": name,
+                    "description": desc,
+                    "parameters": schema.get("inputSchema", {"type": "object", "properties": {}}),
+                },
+            }
+        )
+
+    return tools
