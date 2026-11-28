@@ -121,7 +121,7 @@ export function TopBar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: 4, scale: 0.98 }}
                 transition={{ duration: 0.14 }}
-                className="absolute right-0 mt-2 w-64 rounded-xl border border-white/[0.1] bg-[#0e0c09]/95 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] p-1.5 z-40"
+                className="absolute right-0 mt-2 w-64 rounded-xl border border-white/[0.14] bg-white/[0.06] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_60px_rgba(0,0,0,0.75)] p-1.5 z-40"
               >
                 <div className="px-2.5 py-1.5 text-[11px] font-medium text-zinc-500">
                   Switch User
@@ -139,15 +139,17 @@ export function TopBar({
                         }}
                         className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition ${
                           active
-                            ? "bg-[#D99A28]/15 text-[#FFE2D4]"
+                            ? "bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] text-[#211608] font-semibold"
                             : "text-zinc-300 hover:bg-white/[0.06]"
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-medium truncate">{p.name}</div>
-                          <div className="text-[11px] text-zinc-500 truncate">{p.label}</div>
+                          <div className={`text-[11px] truncate ${active ? "text-[#211608]/75" : "text-zinc-500"}`}>
+                            {p.label}
+                          </div>
                         </div>
-                        {active && <Check size={13} weight="bold" className="text-[#F3CE7D] shrink-0" />}
+                        {active && <Check size={13} weight="bold" className="text-[#211608] shrink-0" />}
                       </button>
                     );
                   })}
