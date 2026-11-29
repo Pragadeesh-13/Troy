@@ -184,7 +184,7 @@ export function InspectorDrawer({
                 onClick={() => onTabChange("crm")}
                 className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
                   inspectorTab === "crm"
-                    ? "bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] text-[#211608] font-semibold"
+                    ? "bg-white/[0.12] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -195,7 +195,7 @@ export function InspectorDrawer({
                 onClick={() => onTabChange("memory")}
                 className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
                   inspectorTab === "memory"
-                    ? "bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] text-[#211608] font-semibold"
+                    ? "bg-white/[0.12] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -206,7 +206,7 @@ export function InspectorDrawer({
                 onClick={() => onTabChange("audit")}
                 className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
                   inspectorTab === "audit"
-                    ? "bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] text-[#211608] font-semibold"
+                    ? "bg-white/[0.12] text-zinc-100"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >

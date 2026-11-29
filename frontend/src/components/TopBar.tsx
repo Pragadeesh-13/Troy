@@ -139,17 +139,17 @@ export function TopBar({
                         }}
                         className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition ${
                           active
-                            ? "bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] text-[#211608] font-semibold"
+                            ? "bg-white/[0.12] text-zinc-100 font-medium"
                             : "text-zinc-300 hover:bg-white/[0.06]"
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-medium truncate">{p.name}</div>
-                          <div className={`text-[11px] truncate ${active ? "text-[#211608]/75" : "text-zinc-500"}`}>
+                          <div className={`text-[11px] truncate ${active ? "text-zinc-400" : "text-zinc-500"}`}>
                             {p.label}
                           </div>
                         </div>
-                        {active && <Check size={13} weight="bold" className="text-[#211608] shrink-0" />}
+                        {active && <Check size={13} weight="bold" className="text-zinc-100 shrink-0" />}
                       </button>
                     );
                   })}

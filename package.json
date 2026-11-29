@@ -1,0 +1,15 @@
+{
+  "name": "troy",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "uv --directory backend run uvicorn app.main:app --reload --port 8000",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "install:all": "npm install && npm --prefix frontend install && uv --directory backend sync"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
