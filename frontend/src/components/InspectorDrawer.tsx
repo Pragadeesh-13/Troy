@@ -70,7 +70,7 @@ function TraceTimelineRow({ step, isLast }: { step: Record<string, unknown>; isL
             </div>
           )}
           {toolCalls.length > 0 && (
-            <div className="text-[11px] text-zinc-400 font-mono truncate">
+            <div className="text-[11px] text-zinc-300 font-mono truncate">
               calling: {toolCalls.join(", ")}
             </div>
           )}
@@ -82,7 +82,7 @@ function TraceTimelineRow({ step, isLast }: { step: Record<string, unknown>; isL
                 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
                 : decision === "rejected"
                 ? "bg-rose-500/15 text-rose-300 border border-rose-500/25"
-                : "bg-white/[0.05] text-zinc-400 border border-white/[0.08]"
+                : "bg-white/[0.05] text-zinc-300 border border-white/[0.08]"
             }`}
           >
             {decision}
@@ -116,7 +116,7 @@ export function InspectorDrawer({
           animate={{ x: 0, opacity: 1 }}
           exit={shouldReduceMotion ? undefined : { x: 36, opacity: 0 }}
           transition={{ type: "spring", stiffness: 320, damping: 30 }}
-          className="fixed top-16 right-3 bottom-3 z-30 w-[calc(100%-1.5rem)] sm:w-[430px] rounded-2xl border border-white/[0.14] bg-[#09090b]/88 backdrop-blur-2xl flex flex-col divide-y divide-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden"
+          className="fixed top-16 right-3 bottom-3 z-30 w-[calc(100%-1.5rem)] sm:w-[430px] rounded-2xl border border-white/[0.14] bg-white/[0.06] backdrop-blur-2xl flex flex-col divide-y divide-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="px-5 py-3.5 flex items-center justify-between gap-3">
@@ -124,14 +124,14 @@ export function InspectorDrawer({
               <h2 className="text-xs font-semibold tracking-tight text-zinc-100">
                 Runtime Inspector
               </h2>
-              <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5">
+              <p className="text-[11px] font-mono text-zinc-300 truncate mt-0.5">
                 {threadId}
               </p>
             </div>
             <button
               onClick={onClose}
               aria-label="Close Inspector"
-              className="h-7 w-7 rounded-full border border-white/[0.08] bg-white/[0.04] flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.1] transition shrink-0"
+              className="h-7 w-7 rounded-full border border-white/[0.08] bg-white/[0.04] flex items-center justify-center text-zinc-300 hover:text-zinc-100 hover:bg-white/[0.1] transition shrink-0"
             >
               <X size={13} weight="bold" />
             </button>
@@ -144,13 +144,13 @@ export function InspectorDrawer({
                 <Wrench size={13} className="text-zinc-300" />
                 <span>Dynamic MCP Tools</span>
               </div>
-              <span className="text-[11px] font-mono text-zinc-400 tabular-nums">
+              <span className="text-[11px] font-mono text-zinc-300 tabular-nums">
                 {activeTools.length} loaded
               </span>
             </div>
 
             <div className="flex flex-wrap gap-1.5 mb-4">
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.03] text-zinc-400 border border-white/[0.08]">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.03] text-zinc-300 border border-white/[0.08]">
                 search_tools
               </span>
               {activeTools.map((t) => (
@@ -163,12 +163,12 @@ export function InspectorDrawer({
               ))}
             </div>
 
-            <div className="text-[11px] font-medium text-zinc-400 mb-2.5">
+            <div className="text-[11px] font-medium text-zinc-300 mb-2.5">
               Execution Timeline
             </div>
             <div className="flex-1 overflow-y-auto pr-1">
               {trace.length === 0 ? (
-                <p className="text-xs text-zinc-400">No execution steps yet.</p>
+                <p className="text-xs text-zinc-300">No execution steps yet.</p>
               ) : (
                 trace.map((step, i) => (
                   <TraceTimelineRow key={i} step={step} isLast={i === trace.length - 1} />
@@ -185,7 +185,7 @@ export function InspectorDrawer({
                 className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
                   inspectorTab === "crm"
                     ? "bg-white/[0.12] text-zinc-100"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    : "text-zinc-300 hover:text-zinc-200"
                 }`}
               >
                 <Database size={13} />
@@ -196,7 +196,7 @@ export function InspectorDrawer({
                 className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
                   inspectorTab === "memory"
                     ? "bg-white/[0.12] text-zinc-100"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    : "text-zinc-300 hover:text-zinc-200"
                 }`}
               >
                 <ClockCounterClockwise size={13} />
@@ -207,7 +207,7 @@ export function InspectorDrawer({
                 className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
                   inspectorTab === "audit"
                     ? "bg-white/[0.12] text-zinc-100"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    : "text-zinc-300 hover:text-zinc-200"
                 }`}
               >
                 <ShieldWarning size={13} />
@@ -221,36 +221,36 @@ export function InspectorDrawer({
                   <div className="space-y-3">
                     <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.06]">
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-400">Account</span>
+                        <span className="text-zinc-300">Account</span>
                         <span className="font-mono text-zinc-100">{activeUser.name} ({activeUser.id})</span>
                       </div>
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-400">Status</span>
+                        <span className="text-zinc-300">Status</span>
                         <span className={`font-mono ${activeUser.status === "active" ? "text-emerald-400" : "text-amber-300"}`}>
                           {activeUser.status}
                         </span>
                       </div>
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-400">Role</span>
+                        <span className="text-zinc-300">Role</span>
                         <span className="font-mono text-zinc-200">
                           {activeUser.role} · {activeUser.permissions.join(", ")}
                         </span>
                       </div>
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-400">MFA</span>
+                        <span className="text-zinc-300">MFA</span>
                         <span className="font-mono text-zinc-300">
                           {activeUser.mfa_enabled ? "enabled" : "disabled"} ({activeUser.mfa_status})
                         </span>
                       </div>
                       {activeUser.lock_reason && (
                         <div className="px-3.5 py-2.5 text-rose-300 bg-rose-500/[0.06]">
-                          <span className="text-zinc-400 mr-1.5">Lock:</span>
+                          <span className="text-zinc-300 mr-1.5">Lock:</span>
                           {activeUser.lock_reason}
                         </div>
                       )}
                       {activeUser.deletion_hold && (
                         <div className="px-3.5 py-2.5 text-amber-300 bg-amber-500/[0.06]">
-                          <span className="text-zinc-400 mr-1.5">Hold:</span>
+                          <span className="text-zinc-300 mr-1.5">Hold:</span>
                           {activeUser.deletion_hold_reason}
                         </div>
                       )}
@@ -258,7 +258,7 @@ export function InspectorDrawer({
 
                     {activeUser.otp_logs.length > 0 && (
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-medium text-zinc-400">OTP Logs</div>
+                        <div className="text-[11px] font-medium text-zinc-300">OTP Logs</div>
                         <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.05]">
                           {activeUser.otp_logs.map((otp, i) => (
                             <div key={i} className="px-3.5 py-2 text-[11px] font-mono text-zinc-300 flex justify-between gap-2">
@@ -274,12 +274,12 @@ export function InspectorDrawer({
 
                     {activeUser.sessions.length > 0 && (
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-medium text-zinc-400">Sessions</div>
+                        <div className="text-[11px] font-medium text-zinc-300">Sessions</div>
                         <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.05]">
                           {activeUser.sessions.map((s, i) => (
                             <div key={i} className="px-3.5 py-2 text-[11px] font-mono text-zinc-300 flex justify-between gap-2">
                               <span className="truncate">{String(s.ip_address)} ({String(s.location)})</span>
-                              <span className={s.is_active ? "text-emerald-400" : "text-zinc-400"}>
+                              <span className={s.is_active ? "text-emerald-400" : "text-zinc-300"}>
                                 {s.is_active ? "active" : "revoked"}
                               </span>
                             </div>
@@ -289,16 +289,16 @@ export function InspectorDrawer({
                     )}
                   </div>
                 ) : (
-                  <p className="text-zinc-400">Waiting for CRM state...</p>
+                  <p className="text-zinc-300">Waiting for CRM state...</p>
                 ))}
 
               {inspectorTab === "memory" &&
                 (memories.length === 0 ? (
-                  <p className="text-zinc-400">No memories recorded for {selectedEmail}.</p>
+                  <p className="text-zinc-300">No memories recorded for {selectedEmail}.</p>
                 ) : (
                   memories.map((mem) => (
                     <div key={mem.id} className="bg-white/[0.02] p-3 rounded-xl border border-white/[0.08] space-y-1">
-                      <div className="text-[10px] text-zinc-400 font-mono">{mem.created_at}</div>
+                      <div className="text-[10px] text-zinc-300 font-mono">{mem.created_at}</div>
                       <p className="text-zinc-200 leading-relaxed">{mem.summary}</p>
                     </div>
                   ))
@@ -306,7 +306,7 @@ export function InspectorDrawer({
 
               {inspectorTab === "audit" &&
                 (auditLogs.length === 0 ? (
-                  <p className="text-zinc-400">No audit records yet.</p>
+                  <p className="text-zinc-300">No audit records yet.</p>
                 ) : (
                   auditLogs.map((a) => (
                     <div key={a.id} className="bg-white/[0.02] p-3 rounded-xl border border-white/[0.08] space-y-1">
@@ -318,7 +318,7 @@ export function InspectorDrawer({
                               ? "text-emerald-400"
                               : a.approval_status === "rejected"
                               ? "text-rose-400"
-                              : "text-zinc-400"
+                              : "text-zinc-300"
                           }
                         >
                           {a.risk_tier} / {a.approval_status}
