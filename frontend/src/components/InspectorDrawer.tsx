@@ -40,7 +40,7 @@ function TraceTimelineRow({ step, isLast }: { step: Record<string, unknown>; isL
         <span
           className={`mt-1 h-2 w-2 rounded-full shrink-0 ${
             isActionNode
-              ? "bg-[#F3CE7D] shadow-[0_0_8px_rgba(243,206,125,0.7)]"
+              ? "bg-zinc-100 shadow-[0_0_8px_rgba(244,244,245,0.65)]"
               : "bg-zinc-600"
           }`}
         />
@@ -52,7 +52,7 @@ function TraceTimelineRow({ step, isLast }: { step: Record<string, unknown>; isL
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 font-mono text-[11px]">
             <span className="text-zinc-200 font-medium">{node}</span>
-            {tool && <span className="text-[#F3CE7D]">{tool}</span>}
+            {tool && <span className="text-zinc-200">{tool}</span>}
             {step.iteration !== undefined && (
               <span className="text-zinc-600">#{String(step.iteration)}</span>
             )}
@@ -62,7 +62,7 @@ function TraceTimelineRow({ step, isLast }: { step: Record<string, unknown>; isL
               {discovered.map((d) => (
                 <span
                   key={d}
-                  className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#D99A28]/15 text-[#FFE2D4] border border-[#D99A28]/30"
+                  className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-100 border border-white/[0.16]"
                 >
                   +{d}
                 </span>
@@ -70,7 +70,7 @@ function TraceTimelineRow({ step, isLast }: { step: Record<string, unknown>; isL
             </div>
           )}
           {toolCalls.length > 0 && (
-            <div className="text-[11px] text-zinc-500 font-mono truncate">
+            <div className="text-[11px] text-zinc-400 font-mono truncate">
               calling: {toolCalls.join(", ")}
             </div>
           )}
@@ -116,15 +116,15 @@ export function InspectorDrawer({
           animate={{ x: 0, opacity: 1 }}
           exit={shouldReduceMotion ? undefined : { x: 36, opacity: 0 }}
           transition={{ type: "spring", stiffness: 320, damping: 30 }}
-          className="fixed top-14 right-0 bottom-0 z-30 w-full sm:w-[430px] border-l border-white/[0.12] bg-white/[0.05] backdrop-blur-2xl flex flex-col divide-y divide-white/[0.08] shadow-[inset_1px_0_0_rgba(255,255,255,0.08),-20px_0_60px_rgba(0,0,0,0.65)]"
+          className="fixed top-16 right-3 bottom-3 z-30 w-[calc(100%-1.5rem)] sm:w-[430px] rounded-2xl border border-white/[0.14] bg-[#09090b]/88 backdrop-blur-2xl flex flex-col divide-y divide-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="px-5 py-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-xs font-semibold tracking-tight text-[#FFE2D4]">
+              <h2 className="text-xs font-semibold tracking-tight text-zinc-100">
                 Runtime Inspector
               </h2>
-              <p className="text-[11px] font-mono text-zinc-500 truncate mt-0.5">
+              <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5">
                 {threadId}
               </p>
             </div>
@@ -141,10 +141,10 @@ export function InspectorDrawer({
           <div className="p-5 flex flex-col max-h-[43%] overflow-hidden">
             <div className="flex items-center justify-between mb-2.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-200">
-                <Wrench size={13} className="text-[#F3CE7D]" />
+                <Wrench size={13} className="text-zinc-300" />
                 <span>Dynamic MCP Tools</span>
               </div>
-              <span className="text-[11px] font-mono text-zinc-500 tabular-nums">
+              <span className="text-[11px] font-mono text-zinc-400 tabular-nums">
                 {activeTools.length} loaded
               </span>
             </div>
@@ -156,19 +156,19 @@ export function InspectorDrawer({
               {activeTools.map((t) => (
                 <span
                   key={t}
-                  className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#D99A28]/15 text-[#FFE2D4] border border-[#F3CE7D]/30"
+                  className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.08] text-zinc-100 border border-white/[0.16]"
                 >
                   {t}
                 </span>
               ))}
             </div>
 
-            <div className="text-[11px] font-medium text-zinc-500 mb-2.5">
+            <div className="text-[11px] font-medium text-zinc-400 mb-2.5">
               Execution Timeline
             </div>
             <div className="flex-1 overflow-y-auto pr-1">
               {trace.length === 0 ? (
-                <p className="text-xs text-zinc-600">No execution steps yet.</p>
+                <p className="text-xs text-zinc-400">No execution steps yet.</p>
               ) : (
                 trace.map((step, i) => (
                   <TraceTimelineRow key={i} step={step} isLast={i === trace.length - 1} />
@@ -221,36 +221,36 @@ export function InspectorDrawer({
                   <div className="space-y-3">
                     <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.06]">
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-500">Account</span>
+                        <span className="text-zinc-400">Account</span>
                         <span className="font-mono text-zinc-100">{activeUser.name} ({activeUser.id})</span>
                       </div>
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-500">Status</span>
-                        <span className={`font-mono ${activeUser.status === "active" ? "text-emerald-400" : "text-[#F3CE7D]"}`}>
+                        <span className="text-zinc-400">Status</span>
+                        <span className={`font-mono ${activeUser.status === "active" ? "text-emerald-400" : "text-amber-300"}`}>
                           {activeUser.status}
                         </span>
                       </div>
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-500">Role</span>
+                        <span className="text-zinc-400">Role</span>
                         <span className="font-mono text-zinc-200">
                           {activeUser.role} · {activeUser.permissions.join(", ")}
                         </span>
                       </div>
                       <div className="flex justify-between px-3.5 py-2.5">
-                        <span className="text-zinc-500">MFA</span>
+                        <span className="text-zinc-400">MFA</span>
                         <span className="font-mono text-zinc-300">
                           {activeUser.mfa_enabled ? "enabled" : "disabled"} ({activeUser.mfa_status})
                         </span>
                       </div>
                       {activeUser.lock_reason && (
                         <div className="px-3.5 py-2.5 text-rose-300 bg-rose-500/[0.06]">
-                          <span className="text-zinc-500 mr-1.5">Lock:</span>
+                          <span className="text-zinc-400 mr-1.5">Lock:</span>
                           {activeUser.lock_reason}
                         </div>
                       )}
                       {activeUser.deletion_hold && (
-                        <div className="px-3.5 py-2.5 text-[#F3CE7D] bg-[#D99A28]/[0.08]">
-                          <span className="text-zinc-500 mr-1.5">Hold:</span>
+                        <div className="px-3.5 py-2.5 text-amber-300 bg-amber-500/[0.06]">
+                          <span className="text-zinc-400 mr-1.5">Hold:</span>
                           {activeUser.deletion_hold_reason}
                         </div>
                       )}
@@ -258,12 +258,12 @@ export function InspectorDrawer({
 
                     {activeUser.otp_logs.length > 0 && (
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-medium text-zinc-500">OTP Logs</div>
+                        <div className="text-[11px] font-medium text-zinc-400">OTP Logs</div>
                         <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.05]">
                           {activeUser.otp_logs.map((otp, i) => (
                             <div key={i} className="px-3.5 py-2 text-[11px] font-mono text-zinc-300 flex justify-between gap-2">
                               <span>{String(otp.channel)}</span>
-                              <span className={otp.status === "delivered" ? "text-emerald-400" : "text-[#F3CE7D]"}>
+                              <span className={otp.status === "delivered" ? "text-emerald-400" : "text-amber-300"}>
                                 {String(otp.status)}
                               </span>
                             </div>
@@ -274,12 +274,12 @@ export function InspectorDrawer({
 
                     {activeUser.sessions.length > 0 && (
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-medium text-zinc-500">Sessions</div>
+                        <div className="text-[11px] font-medium text-zinc-400">Sessions</div>
                         <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.05]">
                           {activeUser.sessions.map((s, i) => (
                             <div key={i} className="px-3.5 py-2 text-[11px] font-mono text-zinc-300 flex justify-between gap-2">
                               <span className="truncate">{String(s.ip_address)} ({String(s.location)})</span>
-                              <span className={s.is_active ? "text-emerald-400" : "text-zinc-500"}>
+                              <span className={s.is_active ? "text-emerald-400" : "text-zinc-400"}>
                                 {s.is_active ? "active" : "revoked"}
                               </span>
                             </div>
@@ -289,16 +289,16 @@ export function InspectorDrawer({
                     )}
                   </div>
                 ) : (
-                  <p className="text-zinc-500">Waiting for CRM state...</p>
+                  <p className="text-zinc-400">Waiting for CRM state...</p>
                 ))}
 
               {inspectorTab === "memory" &&
                 (memories.length === 0 ? (
-                  <p className="text-zinc-500">No memories recorded for {selectedEmail}.</p>
+                  <p className="text-zinc-400">No memories recorded for {selectedEmail}.</p>
                 ) : (
                   memories.map((mem) => (
                     <div key={mem.id} className="bg-white/[0.02] p-3 rounded-xl border border-white/[0.08] space-y-1">
-                      <div className="text-[10px] text-zinc-500 font-mono">{mem.created_at}</div>
+                      <div className="text-[10px] text-zinc-400 font-mono">{mem.created_at}</div>
                       <p className="text-zinc-200 leading-relaxed">{mem.summary}</p>
                     </div>
                   ))
@@ -306,12 +306,12 @@ export function InspectorDrawer({
 
               {inspectorTab === "audit" &&
                 (auditLogs.length === 0 ? (
-                  <p className="text-zinc-500">No audit records yet.</p>
+                  <p className="text-zinc-400">No audit records yet.</p>
                 ) : (
                   auditLogs.map((a) => (
                     <div key={a.id} className="bg-white/[0.02] p-3 rounded-xl border border-white/[0.08] space-y-1">
                       <div className="flex justify-between font-mono text-[11px]">
-                        <span className="text-[#FFE2D4]">{a.tool_name}</span>
+                        <span className="text-zinc-100">{a.tool_name}</span>
                         <span
                           className={
                             a.approval_status === "approved"
@@ -324,7 +324,7 @@ export function InspectorDrawer({
                           {a.risk_tier} / {a.approval_status}
                         </span>
                       </div>
-                      {a.operator_note && <p className="text-[#F3CE7D] text-[11px]">Note: {a.operator_note}</p>}
+                      {a.operator_note && <p className="text-zinc-300 text-[11px]">Note: {a.operator_note}</p>}
                     </div>
                   ))
                 ))}
