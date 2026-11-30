@@ -56,7 +56,7 @@ export function TopBar({
       <div className="flex items-center">
         <span
           style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}
-          className="text-2xl font-bold tracking-[-0.035em] bg-gradient-to-r from-[#FFE2D4] via-[#F3CE7D] to-[#D99A28] bg-clip-text text-transparent select-none"
+          className="text-2xl font-bold tracking-[-0.035em] bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent select-none"
         >
           Troy.
         </span>
@@ -107,7 +107,7 @@ export function TopBar({
             aria-expanded={menuOpen}
             className={`h-8 w-8 rounded-full border flex items-center justify-center transition active:scale-[0.96] ${
               menuOpen
-                ? "border-[#F3CE7D]/60 bg-white/15 text-[#FFE2D4]"
+                ? "border-white/45 bg-white/15 text-white"
                 : "border-white/[0.14] bg-white/[0.06] text-zinc-200 hover:bg-white/[0.12] hover:border-white/25"
             }`}
           >
@@ -121,9 +121,9 @@ export function TopBar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: 4, scale: 0.98 }}
                 transition={{ duration: 0.14 }}
-                className="absolute right-0 mt-2 w-64 rounded-xl border border-white/[0.14] bg-white/[0.06] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_60px_rgba(0,0,0,0.75)] p-1.5 z-40"
+                className="absolute right-0 mt-2 w-64 rounded-2xl border border-white/[0.14] bg-[#09090b]/92 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_60px_rgba(0,0,0,0.85)] p-1.5 z-40"
               >
-                <div className="px-2.5 py-1.5 text-[11px] font-medium text-zinc-500">
+                <div className="px-2.5 py-1.5 text-[11px] font-medium text-zinc-400">
                   Switch User
                 </div>
                 <div className="max-h-72 overflow-y-auto space-y-0.5">
