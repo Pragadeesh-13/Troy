@@ -7,8 +7,8 @@ export function SilkWaveBackground() {
 
   useEffect(() => {
     if (videoRef.current) {
-      videoRef.current.defaultPlaybackRate = 0.45;
-      videoRef.current.playbackRate = 0.45;
+      videoRef.current.defaultPlaybackRate = 0.75;
+      videoRef.current.playbackRate = 0.75;
     }
   }, []);
 
@@ -25,8 +25,8 @@ export function SilkWaveBackground() {
         playsInline
         preload="auto"
         onLoadedMetadata={(e) => {
-          e.currentTarget.defaultPlaybackRate = 0.45;
-          e.currentTarget.playbackRate = 0.45;
+          e.currentTarget.defaultPlaybackRate = 0.75;
+          e.currentTarget.playbackRate = 0.75;
         }}
         className="absolute inset-0 h-full w-full object-cover scale-[1.02]"
         src="/backgrounds/waves-loop.mp4"
