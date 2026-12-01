@@ -135,9 +135,38 @@ export default function TroyWorkbenchPage() {
   }, [selectedEmail]);
 
   useEffect(() => {
-    setThreadId(`troy-${Date.now()}`);
     refreshInspector();
   }, [refreshInspector]);
+
+  useEffect(() => {
+    const key = `troy_thread_${selectedEmail.toLowerCase()}`;
+    const existing = typeof window !== "undefined" ? sessionStorage.getItem(key) : null;
+    if (existing) {
+      setThreadId(existing);
+      fetchThread(existing)
+        .then((data) => {
+          setMessages(data.messages || []);
+          setActiveTools(data.active_tools || []);
+          setTrace(data.trace || []);
+          setInterrupt(data.interrupt_payload || null);
+        })
+        .catch(() => {
+          setMessages([]);
+          setActiveTools([]);
+          setTrace([]);
+          setInterrupt(null);
+        });
+    } else {
+      const fresh = `troy-${Date.now()}`;
+      if (typeof window !== "undefined") sessionStorage.setItem(key, fresh);
+      setThreadId(fresh);
+      setMessages([]);
+      setActiveTools([]);
+      setTrace([]);
+      setInterrupt(null);
+      setQuickReplies([]);
+    }
+  }, [selectedEmail]);
 
   const activeUser = useMemo(
     () => crmUsers.find((u) => u.email.toLowerCase() === selectedEmail.toLowerCase()) || null,
@@ -260,11 +289,21 @@ export default function TroyWorkbenchPage() {
     setError(null);
     try {
       await resetAndSeed();
+      if (typeof window !== "undefined") {
+        Object.keys(sessionStorage)
+          .filter((k) => k.startsWith("troy_thread_"))
+          .forEach((k) => sessionStorage.removeItem(k));
+      }
+      const fresh = `troy-${Date.now()}`;
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem(`troy_thread_${selectedEmail.toLowerCase()}`, fresh);
+      }
       setMessages([]);
       setActiveTools([]);
       setTrace([]);
       setInterrupt(null);
-      setThreadId(`troy-${Date.now()}`);
+      setQuickReplies([]);
+      setThreadId(fresh);
       await refreshInspector();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Reset failed.");
@@ -272,7 +311,11 @@ export default function TroyWorkbenchPage() {
   }
 
   function handleNewThread() {
-    setThreadId(`troy-${Date.now()}`);
+    const fresh = `troy-${Date.now()}`;
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(`troy_thread_${selectedEmail.toLowerCase()}`, fresh);
+    }
+    setThreadId(fresh);
     setMessages([]);
     setActiveTools([]);
     setTrace([]);
