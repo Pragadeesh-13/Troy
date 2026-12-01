@@ -10,6 +10,7 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from app.agent.graph import build_troy_graph
+from app.agent.suggestions import generate_quick_replies
 from app.config import settings
 from app.mcp_server.catalog import TOOL_CATALOG
 from app.memory.checkpointer import create_async_checkpointer
@@ -221,7 +222,12 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
 
     snapshot = await graph.aget_state(config)
     _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
-    return _build_chat_response(req.thread_id, snapshot)
+    resp = _build_chat_response(req.thread_id, snapshot)
+    if resp["status"] == "completed" and resp["reply"]:
+        resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
+    else:
+        resp["suggestions"] = []
+    return resp
 
 
 def _sse_event(event: str, payload: dict[str, Any]) -> str:
@@ -270,7 +276,12 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
 
             snapshot = await graph.aget_state(config)
             _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
-            yield _sse_event("done", _build_chat_response(req.thread_id, snapshot))
+            resp = _build_chat_response(req.thread_id, snapshot)
+            if resp["status"] == "completed" and resp["reply"]:
+                resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
+            else:
+                resp["suggestions"] = []
+            yield _sse_event("done", resp)
         except Exception as exc:
             yield _sse_event("error", {"detail": str(exc)})
 
