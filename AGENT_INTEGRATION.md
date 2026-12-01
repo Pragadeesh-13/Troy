@@ -42,7 +42,7 @@ Send customer messages from your app's chat UI to Troy:
   Handle SSE events:
   - `event: status` -> `{ "message": "Classifying request..." }`
   - `event: token` -> `{ "token": "..." }` (append to assistant bubble)
-  - `event: done` -> full `ChatResponse` (`messages`, `interrupt_payload`, `suggestions`, `conversation_closed`)
+  - `event: done` -> full `ChatResponse` (`messages`, `interrupt_payload`, `suggestions`, `conversation_closed`). When `interrupt_payload` is non-null, render a read-only **Pending Support Specialist Review** notice in the customer UI (never expose `Approve`/`Reject` controls to customers) and let operators approve/reject in `/support`.
 - **Typing indicator**: `POST /api/tickets/typing` with `{ "thread_id", "user_email", "is_typing": true|false }`.
 - **Sync resolved/human-takeover updates**: Poll `GET /api/threads/{thread_id}` while an approval is pending or a ticket is active.
 
@@ -50,6 +50,6 @@ Send customer messages from your app's chat UI to Troy:
 Point an `<iframe>` at `http://localhost:3000` for customers and give your support team `http://localhost:3000/support` for live ticket monitoring, human takeover replies, and HITL approvals.
 
 ### Step 4: Verify Integration
-1. Run Troy's backend tests: `cd backend && .venv/bin/pytest -q`
+1. Run Troy's backend tests: `uv --directory backend run pytest -q` (or `cd backend && .venv/bin/pytest -q`)
 2. Check health & metrics: `GET http://localhost:8000/health` and `GET http://localhost:8000/api/metrics`
-3. Trigger a high-risk tool from the customer chat and verify it pauses, appears under **Approvals** in `/support`, and resumes cleanly when approved.
+3. Trigger a high-risk tool from the customer chat and verify it shows a read-only pending-review notice to the customer, appears under **Approvals** in `/support`, and resumes cleanly when approved by an operator.

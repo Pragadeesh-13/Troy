@@ -6,8 +6,8 @@ This file guides AI coding agents working inside the **Troy** repository.
 Troy is a full-stack **Human-in-the-Loop (HITL)** CRM support agent built with:
 - **Backend (`backend/`)**: FastAPI + LangGraph (`StateGraph` with SQLite checkpointer) + MCP Server (`50` tools across `10` support categories) + SQLite simulator (`simulator/`).
 - **Frontend (`frontend/`)**: Next.js 16 App Router + Tailwind CSS + `react-markdown` + SSE streaming:
-  - `/` — Customer Chat Workbench + Runtime Inspector Drawer (`CRM`, `Domains`, `Memory`, `Audit`).
-  - `/support` — Support Desk (live active tickets, typing & thinking indicators, HITL approval/rejection console, human takeover reply).
+  - `/` — Customer Chat Workbench (shows a read-only **Pending Support Specialist Review** banner during HITL `interrupt()`, never client-side Approve/Reject controls) + Runtime Inspector Drawer (`CRM`, `Domains`, `Memory`, `Audit`).
+  - `/support` — Operator Support Desk (live active tickets, typing & thinking indicators, exclusive HITL approval/rejection console, human takeover reply).
 
 ## Directory Map
 - `backend/app/main.py` — FastAPI routes (`/api/chat`, `/api/chat/stream`, `/api/approvals/{thread_id}/stream`, `/api/tickets`, `/api/metrics`, `/api/crm/records`).
@@ -27,6 +27,6 @@ Troy is a full-stack **Human-in-the-Loop (HITL)** CRM support agent built with:
 4. Add unit tests in `backend/tests/` using isolated `tmp_path` SQLite DBs.
 
 ## Verification Commands
-- **Backend tests**: `cd backend && .venv/bin/pytest -q`
+- **Backend tests**: `uv --directory backend run pytest -q` (or `cd backend && .venv/bin/pytest -q`)
 - **Frontend production build**: `npm run build`
-- **Dev servers**: `npm run dev` (or `.venv/bin/uvicorn app.main:app --reload --port 8000` + `npm --prefix frontend run dev`)
+- **Dev servers**: `npm run dev` (or `npm run dev:backend` + `npm run dev:frontend`)
