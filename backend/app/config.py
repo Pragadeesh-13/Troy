@@ -28,8 +28,9 @@ class Settings(BaseSettings):
     memory_db_path: Path = Path("./data/troy_memory.db")
     checkpoint_db_path: Path = Path("./data/troy_checkpoints.db")
 
-    # Execution loop guardrails
+    # Execution loop guardrails & CORS
     max_iterations: int = 12
+    allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     def ensure_data_dir(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)

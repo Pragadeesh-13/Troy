@@ -1,0 +1,106 @@
+# Troy — Human-in-the-Loop (HITL) CRM Support Agent
+
+**Troy** is a full-stack, open-source **AI Customer Support & Operations Agent** built with **LangGraph**, **Model Context Protocol (MCP)**, **FastAPI**, and **Next.js**. It handles **50 MCP tools across 10 CRM support categories**, streams responses over SSE, pauses high-risk mutations at a **Human-in-the-Loop (HITL)** approval gate, and includes a live **Support Desk (`/support`)** for operators to monitor active tickets, approve/reject actions, or take over conversations.
+
+> **Using an AI coding agent to integrate Troy into your own app?**  
+> Point your agent at [`AGENT_INTEGRATION.md`](./AGENT_INTEGRATION.md) (and [`AGENTS.md`](./AGENTS.md) for Troy internals).
+
+---
+
+## Live Execution Demo
+
+> **Full End-to-End Video:** [`docs/media/troy-full-execution.mp4`](./docs/media/troy-full-execution.mp4)
+
+### 1. Customer Workbench (`/`)
+![Customer Home](docs/media/01-customer-home.png)
+
+### 2. Inline Human-in-the-Loop (HITL) Approval Gate
+![Customer HITL Pending](docs/media/02-customer-hitl-pending.png)
+
+### 3. Support Desk (`/support`) — Active Tickets & Operator Approval
+![Support Desk Approval](docs/media/03-support-desk-approval.png)
+
+### 4. Streaming Post-Approval Resolution & Conversation Closure
+![Support Desk Resolved](docs/media/04-support-desk-resolved.png)
+
+### 5. Runtime Inspector (`CRM`, `Domains`, `Memory`, `Audit`)
+![Runtime Inspector](docs/media/05-runtime-inspector.png)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Customer["Customer UI (/)<br/>SSE Stream + Markdown"] -->|POST /api/chat/stream| API["FastAPI Backend"]
+    Support["Support Desk (/support)<br/>Live Tickets + HITL + Takeover"] -->|POST /api/approvals/:id/stream| API
+
+    subgraph Graph["LangGraph StateGraph (SQLite Checkpointer)"]
+        Load["load_context<br/>Memory + Optional Jev 2B Router"] --> Agent["agent_node<br/>Primary LLM (OpenAI-Compatible)"]
+        Agent --> Tools["tool_executor<br/>Low-Risk Auto / High-Risk interrupt()"]
+        Tools --> Agent
+        Agent --> Save["save_memory + request_metrics"]
+    end
+
+    API --> Graph
+    Tools --> MCP["MCP Server (50 Tools / 10 Categories)"]
+    MCP --> DB["CRM SQLite Simulator / Host App Adapter"]
+```
+
+### Key Capabilities
+- **10 Support Categories (50 MCP Tools):**
+  1. `account_auth` (Login, password reset, OTP, unlock, 2FA, RBAC, deletion)
+  2. `billing_payments` (Duplicate charges, refunds, tax/coupons, invoices, disputes)
+  3. `orders_delivery` (Tracking, address updates, cancellations, replacements)
+  4. `subscription_management` (Plan changes, renewals, trials, license activation)
+  5. `technical_support` (Diagnostics, data resync, engineering escalations)
+  6. `product_enquiries` (Catalog search, comparisons, bulk/demo requests)
+  7. `returns_warranty` (Eligibility, warranty repairs, pickups, refund disputes)
+  8. `customer_complaints` (Complaint logging, manager escalation, goodwill credit)
+  9. `security_privacy` (Suspicious logins, phishing, GDPR data export/deletion)
+  10. `feature_feedback` (Feature requests, integrations, UX/accessibility feedback)
+- **Optional Dual-Model Routing:** Pair a fast 2B decision model (e.g. `Jev-Style-Qwen3.5-2B-Decision-GGUF`) for multi-label category pre-loading with a primary reasoning model (or run any single OpenAI-compatible model with `ENABLE_CLASSIFIER=false`).
+- **LLMOps Metrics (`GET /api/metrics`):** Tracks total turns, average & p95 latency, average tool calls, `search_tools` fallback rate, HITL trigger rate, and per-category volume.
+
+---
+
+## Dual-Model Routing Benchmark (Jev 2B + Gemma 4B)
+
+Evaluated across 12 live end-to-end scenarios (all 10 categories + multi-intent + HITL):
+
+| Metric | Baseline (`v1`) | Refined (`v2` — Constrained JSON + Prompt Fix) | Delta |
+| :--- | :--- | :--- | :--- |
+| **Clean Category Classification** | 4 / 11 (36%) | **11 / 12 (92%)** *(100% w/ fallback)* | **+56 pts** |
+| **10-Category Prompt Explosions** | 5 / 11 (45%) | **0 / 12 (0%)** | Eliminated |
+| **Redundant `search_tools` Calls** | 7 / 11 (64%) | **0 / 11** | Eliminated |
+| **Average Turn Latency** | 18.91s | **12.97s** | **-31.4%** |
+
+---
+
+## Quickstart
+
+### 1. Configure Environment
+```bash
+cp backend/.env.example backend/.env
+# Edit backend/.env with your OpenAI / OpenRouter / Ollama / LM Studio / Unsloth Studio endpoint
+```
+
+### 2. Install & Run
+```bash
+npm run install:all
+npm run dev
+```
+- **Customer Workbench:** `http://localhost:3000`
+- **Support Desk:** `http://localhost:3000/support`
+- **Backend API & Metrics:** `http://localhost:8000/health`, `http://localhost:8000/api/metrics`
+
+### 3. Verify
+```bash
+cd backend && .venv/bin/pytest -q
+npm run build
+```
+
+---
+
+## License
+MIT — see [`LICENSE`](./LICENSE).
