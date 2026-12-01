@@ -88,7 +88,6 @@ flowchart LR
 - **Dual-Model Latency & Tool-Routing Efficiency:** Reduced average end-to-end turn latency by **31.4%** (`18.91s` → `12.97s`) and eliminated **100%** of redundant `search_tools` fallback calls (`7/11` → `0/11`) across 12 live E2E scenarios by pairing a `2B` constrained-JSON router (`Jev-Style-Qwen3.5-2B-Decision-GGUF`) with a `4B` primary agent (`gemma-4-E4B-it-GGUF`) for dynamic per-turn MCP tool pre-loading.
 - **Intent Classification & Prompt Control:** Improved clean multi-label category classification by **+56 percentage points** (`36%` → `92%`, `100%` with fallback) and eliminated **100%** of 10-category prompt explosions (`5/11` → `0/12`) by enforcing strict JSON-schema routing across **50 MCP tools in 10 CRM support domains**.
 - **Deterministic HITL Safety & Auditability:** Enforced human-in-the-loop approval gating on **100%** of high-risk financial, security, and account mutations using LangGraph `interrupt()` checkpoints and persistent SQLite `audit_logs`, paired with live operator review and takeover in the `/support` Support Desk.
-- **Real-Time Streaming & LLMOps Observability:** Delivered sub-second SSE token/status streaming (`/api/chat/stream`, `/api/approvals/{thread_id}/stream`) and live telemetry (`GET /api/metrics` for avg/p95 latency, tool-call volume, fallback rate, and HITL rate), verified by **18 automated backend tests** and a full Next.js 16 production build.
 
 ---
 
