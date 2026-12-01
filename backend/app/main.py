@@ -18,6 +18,7 @@ from app.memory.store import (
     clear_support_tickets,
     get_audit_logs,
     get_customer_memories,
+    get_support_ticket,
     init_memory_db,
     list_support_tickets,
     set_ticket_typing,
@@ -86,6 +87,8 @@ def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
     values = getattr(snapshot, "values", {}) or {}
     messages = values.get("messages", [])
     interrupt_payload = _extract_interrupt(snapshot)
+    ticket = get_support_ticket(thread_id)
+    ticket_status = ticket["status"] if ticket else "active"
 
     reply = ""
     for m in reversed(messages):
@@ -101,7 +104,12 @@ def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
         "active_tools": values.get("active_tools", []),
         "trace": values.get("trace", []),
         "messages": _serialize_messages(messages),
+        "conversation_closed": ticket_status == "resolved" and not interrupt_payload,
+        "streaming_reply": LIVE_STREAMS.get(thread_id, ""),
     }
+
+
+LIVE_STREAMS: dict[str, str] = {}
 
 
 def _sync_ticket_from_snapshot(
@@ -250,6 +258,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
     )
 
     async def event_generator():
+        LIVE_STREAMS[req.thread_id] = ""
         yield _sse_event("status", {"message": "Classifying request..."})
         try:
             async for ev in graph.astream_events(
@@ -272,8 +281,10 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
                     chunk = (ev.get("data") or {}).get("chunk")
                     text = getattr(chunk, "content", "") if chunk is not None else ""
                     if isinstance(text, str) and text:
+                        LIVE_STREAMS[req.thread_id] = LIVE_STREAMS.get(req.thread_id, "") + text
                         yield _sse_event("token", {"token": text})
 
+            LIVE_STREAMS.pop(req.thread_id, None)
             snapshot = await graph.aget_state(config)
             _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
             resp = _build_chat_response(req.thread_id, snapshot)
@@ -283,6 +294,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
                 resp["suggestions"] = []
             yield _sse_event("done", resp)
         except Exception as exc:
+            LIVE_STREAMS.pop(req.thread_id, None)
             yield _sse_event("error", {"detail": str(exc)})
 
     return StreamingResponse(
@@ -313,8 +325,68 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
         raise HTTPException(status_code=500, detail=f"Approval resume failed: {exc}") from exc
 
     updated = await graph.aget_state(config)
-    _sync_ticket_from_snapshot(thread_id, updated, resolved=True)
+    _sync_ticket_from_snapshot(thread_id, updated, resolved=req.approved)
     return _build_chat_response(thread_id, updated)
+
+
+@app.post("/api/approvals/{thread_id}/stream")
+async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> StreamingResponse:
+    """Stream Troy's post-approval execution and reply tokens over Server-Sent Events."""
+    graph = app.state.troy_graph
+    config = {"configurable": {"thread_id": thread_id}}
+    snapshot = await graph.aget_state(config)
+    if not _extract_interrupt(snapshot):
+        raise HTTPException(status_code=400, detail="Thread has no pending approval interrupt.")
+
+    existing_ticket = get_support_ticket(thread_id)
+    upsert_support_ticket(
+        thread_id=thread_id,
+        user_email=(existing_ticket or {}).get("user_email", ""),
+        customer_name=(existing_ticket or {}).get("customer_name", ""),
+        category=(existing_ticket or {}).get("category", "general_support"),
+        last_message=(existing_ticket or {}).get("last_message", ""),
+        status="troy_thinking",
+        is_typing=False,
+    )
+
+    async def event_generator():
+        LIVE_STREAMS[thread_id] = ""
+        yield _sse_event("status", {"message": "Resuming action..."})
+        try:
+            async for ev in graph.astream_events(
+                Command(resume={"approved": req.approved, "note": req.note}),
+                config=config,
+                version="v2",
+            ):
+                kind = ev.get("event")
+                meta = ev.get("metadata") or {}
+                node = meta.get("langgraph_node")
+                if kind == "on_chat_model_stream" and node == "agent":
+                    chunk = (ev.get("data") or {}).get("chunk")
+                    text = getattr(chunk, "content", "") if chunk is not None else ""
+                    if isinstance(text, str) and text:
+                        LIVE_STREAMS[thread_id] = LIVE_STREAMS.get(thread_id, "") + text
+                        yield _sse_event("token", {"token": text})
+
+            LIVE_STREAMS.pop(thread_id, None)
+            updated = await graph.aget_state(config)
+            _sync_ticket_from_snapshot(thread_id, updated, resolved=req.approved)
+            resp = _build_chat_response(thread_id, updated)
+            resp["suggestions"] = []
+            yield _sse_event("done", resp)
+        except Exception as exc:
+            LIVE_STREAMS.pop(thread_id, None)
+            yield _sse_event("error", {"detail": str(exc)})
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @app.get("/api/tickets")

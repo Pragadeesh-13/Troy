@@ -30,8 +30,8 @@ import {
   fetchTickets,
   fetchUserMemory,
   resetAndSeed,
-  resolveApproval,
   sendTypingStatus,
+  streamApproval,
   streamChat,
 } from "@/lib/api";
 import { InspectorDrawer } from "@/components/InspectorDrawer";
@@ -113,6 +113,7 @@ export default function TroyWorkbenchPage() {
   const [streamingText, setStreamingText] = useState<string>("");
   const [streamingStatus, setStreamingStatus] = useState<string>("");
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
+  const [conversationClosed, setConversationClosed] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -166,12 +167,14 @@ export default function TroyWorkbenchPage() {
           setActiveTools(data.active_tools || []);
           setTrace(data.trace || []);
           setInterrupt(data.interrupt_payload || null);
+          setConversationClosed(Boolean(data.conversation_closed));
         })
         .catch(() => {
           setMessages([]);
           setActiveTools([]);
           setTrace([]);
           setInterrupt(null);
+          setConversationClosed(false);
         });
     } else {
       const fresh = `troy-${Date.now()}`;
@@ -182,6 +185,7 @@ export default function TroyWorkbenchPage() {
       setTrace([]);
       setInterrupt(null);
       setQuickReplies([]);
+      setConversationClosed(false);
     }
   }, [selectedEmail, hydratedEmail]);
 
@@ -227,19 +231,30 @@ export default function TroyWorkbenchPage() {
     const timer = setInterval(async () => {
       try {
         const latest = await fetchThread(threadId);
-        if (latest.messages.length > messages.length || (interrupt && !latest.interrupt_payload)) {
+        if (latest.streaming_reply) {
+          setStreamingText(latest.streaming_reply);
+        } else {
+          setStreamingText("");
+        }
+        if (
+          latest.messages.length > messages.length ||
+          (interrupt && !latest.interrupt_payload) ||
+          Boolean(latest.conversation_closed) !== conversationClosed
+        ) {
           setMessages(latest.messages);
           setActiveTools(latest.active_tools);
           setTrace(latest.trace);
           setInterrupt(latest.interrupt_payload);
+          setConversationClosed(Boolean(latest.conversation_closed));
+          if (latest.conversation_closed) setQuickReplies([]);
           await refreshInspector();
         }
       } catch {
         // Ignore transient poll errors
       }
-    }, 3000);
+    }, interrupt ? 1200 : 3000);
     return () => clearInterval(timer);
-  }, [messages.length, loading, interrupt, threadId, refreshInspector]);
+  }, [messages.length, loading, interrupt, conversationClosed, threadId, refreshInspector]);
 
   async function handleSend(customPrompt?: string, overrideEmail?: string) {
     const text = (customPrompt ?? input).trim();
@@ -266,6 +281,7 @@ export default function TroyWorkbenchPage() {
           setTrace(res.trace);
           setInterrupt(res.interrupt_payload);
           setQuickReplies(res.suggestions || []);
+          setConversationClosed(Boolean(res.conversation_closed));
           setStreamingText("");
           setStreamingStatus("");
           await refreshInspector();
@@ -287,17 +303,34 @@ export default function TroyWorkbenchPage() {
     if (loading) return;
     setError(null);
     setLoading(true);
+    setStreamingText("");
+    setStreamingStatus("Resuming...");
     try {
-      const res = await resolveApproval(threadId, approved, approvalNote);
-      setMessages(res.messages);
-      setActiveTools(res.active_tools);
-      setTrace(res.trace);
-      setInterrupt(res.interrupt_payload);
-      setApprovalNote("");
-      await refreshInspector();
+      await streamApproval(threadId, approved, approvalNote, {
+        onStatus: (s) => setStreamingStatus(s),
+        onToken: (token) => {
+          setStreamingStatus("");
+          setStreamingText((prev) => prev + token);
+        },
+        onDone: async (res) => {
+          setMessages(res.messages);
+          setActiveTools(res.active_tools);
+          setTrace(res.trace);
+          setInterrupt(res.interrupt_payload);
+          setConversationClosed(Boolean(res.conversation_closed));
+          setQuickReplies([]);
+          setApprovalNote("");
+          setStreamingText("");
+          setStreamingStatus("");
+          await refreshInspector();
+        },
+        onError: (detail) => setError(detail),
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Approval resume failed.");
     } finally {
+      setStreamingText("");
+      setStreamingStatus("");
       setLoading(false);
     }
   }
@@ -320,6 +353,7 @@ export default function TroyWorkbenchPage() {
       setTrace([]);
       setInterrupt(null);
       setQuickReplies([]);
+      setConversationClosed(false);
       setThreadId(fresh);
       await refreshInspector();
     } catch (err) {
@@ -338,6 +372,7 @@ export default function TroyWorkbenchPage() {
     setTrace([]);
     setInterrupt(null);
     setQuickReplies([]);
+    setConversationClosed(false);
     setError(null);
   }
 
@@ -558,7 +593,7 @@ export default function TroyWorkbenchPage() {
                 })}
               </AnimatePresence>
 
-              {loading && (
+              {(loading || streamingText) && (
                 <div className="flex items-start gap-3">
                   <div className="h-9 w-9 rounded-full overflow-hidden bg-black ring-1 ring-white/15 shrink-0 mt-0.5">
                     <img
@@ -662,8 +697,25 @@ export default function TroyWorkbenchPage() {
               )}
             </div>
 
+            {/* Conversation Ended Banner */}
+            {conversationClosed && (
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-emerald-200">
+                  <CheckCircle size={15} weight="fill" className="shrink-0" />
+                  <span>Issue resolved — conversation ended.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleNewThread}
+                  className="px-2.5 py-1 rounded-lg bg-white text-zinc-950 text-[11px] font-semibold hover:bg-zinc-200 transition shrink-0"
+                >
+                  New Message
+                </button>
+              </div>
+            )}
+
             {/* Dynamic Quick Chat Bubbles generated by Troy */}
-            {!loading && !interrupt && quickReplies.length > 0 && (
+            {!loading && !interrupt && !conversationClosed && quickReplies.length > 0 && (
               <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
                 {quickReplies.map((quickMsg) => (
                   <button
@@ -727,14 +779,20 @@ export default function TroyWorkbenchPage() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  disabled={loading || !!interrupt}
-                  placeholder={interrupt ? "Resolve pending approval above..." : "Message Troy..."}
+                  disabled={loading || !!interrupt || conversationClosed}
+                  placeholder={
+                    conversationClosed
+                      ? "Issue resolved. Click New Message to start a new chat."
+                      : interrupt
+                      ? "Resolve pending approval above..."
+                      : "Message Troy..."
+                  }
                   className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-300/80 disabled:opacity-50 focus:outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Send message"
-                  disabled={loading || !!interrupt || !input.trim()}
+                  disabled={loading || !!interrupt || conversationClosed || !input.trim()}
                   className="h-8 w-8 rounded-full bg-gradient-to-r from-white via-zinc-200 to-zinc-400 text-zinc-950 flex items-center justify-center hover:opacity-90 disabled:opacity-40 active:scale-[0.96] transition shrink-0"
                 >
                   <ArrowUp size={16} weight="bold" />

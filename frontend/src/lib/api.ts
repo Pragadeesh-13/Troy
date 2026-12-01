@@ -24,6 +24,8 @@ export interface ChatResponse {
   trace: Array<Record<string, unknown>>;
   messages: ChatMessage[];
   suggestions?: string[];
+  conversation_closed?: boolean;
+  streaming_reply?: string;
 }
 
 export interface CrmUser {
@@ -95,17 +97,7 @@ export interface StreamHandlers {
   onError?: (detail: string) => void;
 }
 
-export async function streamChat(
-  threadId: string,
-  message: string,
-  userEmail: string,
-  handlers: StreamHandlers
-): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/chat/stream`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ thread_id: threadId, message, user_email: userEmail }),
-  });
+async function consumeSse(res: Response, handlers: StreamHandlers): Promise<void> {
   if (!res.ok || !res.body) {
     const text = await res.text();
     throw new Error(`API ${res.status}: ${text}`);
@@ -146,6 +138,34 @@ export async function streamChat(
       }
     }
   }
+}
+
+export async function streamChat(
+  threadId: string,
+  message: string,
+  userEmail: string,
+  handlers: StreamHandlers
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/chat/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ thread_id: threadId, message, user_email: userEmail }),
+  });
+  return consumeSse(res, handlers);
+}
+
+export async function streamApproval(
+  threadId: string,
+  approved: boolean,
+  note: string,
+  handlers: StreamHandlers
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/approvals/${encodeURIComponent(threadId)}/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ approved, note }),
+  });
+  return consumeSse(res, handlers);
 }
 
 export function resolveApproval(threadId: string, approved: boolean, note: string): Promise<ChatResponse> {

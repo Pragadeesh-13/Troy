@@ -24,8 +24,8 @@ import {
   clearTickets,
   fetchThread,
   fetchTickets,
-  resolveApproval,
   sendSupportReply,
+  streamApproval,
 } from "@/lib/api";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
 import { SilkWaveBackground } from "@/components/SilkWaveBackground";
@@ -86,6 +86,7 @@ export default function SupportDeskPage() {
   const [threadData, setThreadData] = useState<ChatResponse | null>(null);
   const [approvalNote, setApprovalNote] = useState<string>("");
   const [replyInput, setReplyInput] = useState<string>("");
+  const [streamingText, setStreamingText] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -112,11 +113,21 @@ export default function SupportDeskPage() {
     }
   }, []);
 
+  const filteredTickets = useMemo(() => {
+    if (filter === "all") return tickets;
+    return tickets.filter((t) => t.status === filter);
+  }, [tickets, filter]);
+
   useEffect(() => {
     loadTickets();
     const timer = setInterval(loadTickets, 1500);
     return () => clearInterval(timer);
   }, [loadTickets]);
+
+  const selectedTicket = useMemo(
+    () => tickets.find((t) => t.thread_id === selectedThreadId) || null,
+    [tickets, selectedThreadId]
+  );
 
   useEffect(() => {
     if (!selectedThreadId) {
@@ -124,32 +135,33 @@ export default function SupportDeskPage() {
       return;
     }
     loadThread(selectedThreadId);
-    const timer = setInterval(() => loadThread(selectedThreadId), 1500);
+    const intervalMs = selectedTicket?.status === "troy_thinking" ? 700 : 1500;
+    const timer = setInterval(() => loadThread(selectedThreadId), intervalMs);
     return () => clearInterval(timer);
-  }, [selectedThreadId, loadThread]);
-
-  const filteredTickets = useMemo(() => {
-    if (filter === "all") return tickets;
-    return tickets.filter((t) => t.status === filter);
-  }, [tickets, filter]);
-
-  const selectedTicket = useMemo(
-    () => tickets.find((t) => t.thread_id === selectedThreadId) || null,
-    [tickets, selectedThreadId]
-  );
+  }, [selectedThreadId, selectedTicket?.status, loadThread]);
 
   async function handleApproval(approved: boolean) {
     if (!selectedThreadId || submitting) return;
     setError(null);
     setSubmitting(true);
+    setStreamingText("");
     try {
-      const updated = await resolveApproval(selectedThreadId, approved, approvalNote);
-      setThreadData(updated);
-      setApprovalNote("");
-      await loadTickets();
+      await streamApproval(selectedThreadId, approved, approvalNote, {
+        onToken: (token) => {
+          setStreamingText((prev) => prev + token);
+        },
+        onDone: async (updated) => {
+          setThreadData(updated);
+          setApprovalNote("");
+          setStreamingText("");
+          await loadTickets();
+        },
+        onError: (detail) => setError(detail),
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to submit approval decision.");
     } finally {
+      setStreamingText("");
       setSubmitting(false);
     }
   }
@@ -422,8 +434,8 @@ export default function SupportDeskPage() {
                   </div>
                 )}
 
-                {/* Live Troy Thinking Dots */}
-                {selectedTicket.status === "troy_thinking" && (
+                {/* Live Troy Thinking Dots + Animated Bars / Streaming Text */}
+                {(selectedTicket.status === "troy_thinking" || submitting || streamingText || threadData?.streaming_reply) && (
                   <div className="flex items-start gap-3">
                     <div className="h-8 w-8 rounded-full overflow-hidden bg-black ring-1 ring-white/15 shrink-0 mt-0.5">
                       <img
@@ -432,14 +444,24 @@ export default function SupportDeskPage() {
                         className="h-full w-full object-cover scale-[1.85]"
                       />
                     </div>
-                    <div className="pt-2.5">
-                      <AnimatedDots label="Troy is thinking" />
+                    <div className="flex-1 min-w-0">
+                      {streamingText || threadData?.streaming_reply ? (
+                        <MarkdownMessage content={streamingText || threadData?.streaming_reply || ""} />
+                      ) : (
+                        <div className="space-y-2.5 pt-2">
+                          <AnimatedDots label="Troy is thinking" />
+                          <div className="w-56 space-y-2">
+                            <div className="h-2.5 w-24 rounded bg-white/10 animate-pulse" />
+                            <div className="h-2.5 w-full rounded bg-white/[0.06] animate-pulse" />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
 
                 {/* Frosted White Glass Human Approval Card */}
-                {threadData?.interrupt_payload && (
+                {!submitting && threadData?.interrupt_payload && (
                   <div className="ml-11 rounded-2xl border border-white/[0.18] bg-white/[0.08] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.45)] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-zinc-100">
@@ -483,6 +505,13 @@ export default function SupportDeskPage() {
                         Reject
                       </button>
                     </div>
+                  </div>
+                )}
+
+                {threadData?.conversation_closed && !submitting && (
+                  <div className="ml-11 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
+                    <CheckCircle size={14} weight="fill" />
+                    <span>Issue resolved — conversation ended</span>
                   </div>
                 )}
 
