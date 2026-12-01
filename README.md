@@ -9,9 +9,11 @@
 
 ## Live Execution Demo
 
+![Troy Full Execution Preview](docs/media/troy-full-execution.gif)
+
 <video src="https://github.com/Pragadeesh-13/Troy/raw/master/docs/media/troy-full-execution.mp4" controls muted playsinline width="100%"></video>
 
-> **Direct Video Link (if your viewer blocks inline `<video>`):** [Watch `troy-full-execution.mp4` on GitHub](https://github.com/Pragadeesh-13/Troy/blob/master/docs/media/troy-full-execution.mp4)
+> **HD Full-Speed Video:** [Watch `troy-full-execution.mp4` on GitHub](https://github.com/Pragadeesh-13/Troy/blob/master/docs/media/troy-full-execution.mp4)
 
 ### 1. Customer Workbench (`/`)
 ![Customer Home](docs/media/01-customer-home.png)
