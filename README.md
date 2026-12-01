@@ -103,6 +103,8 @@ Evaluated across 12 live end-to-end scenarios (all 10 categories + multi-intent 
 | **Redundant `search_tools` Calls** | 7 / 11 (64%) | **0 / 11** | Eliminated |
 | **Average Turn Latency** | 18.91s | **12.97s** | **-31.4%** |
 
+> **Hardware Note:** All local dual-model benchmarks and demo recordings were run on an **AMD Radeon RX 6700** (`10 GB` VRAM), so turn latency reflects local consumer GPU inference. Better hardware or hosted inference endpoints will deliver significantly faster performance.
+
 ---
 
 ## Quickstart
