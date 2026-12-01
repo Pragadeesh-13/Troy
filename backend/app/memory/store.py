@@ -264,3 +264,16 @@ def clear_support_tickets(db_path: Path | None = None) -> int:
     with get_memory_conn(db_path) as conn:
         cur = conn.execute("DELETE FROM support_tickets")
         return int(cur.rowcount)
+
+
+def get_support_ticket(thread_id: str, db_path: Path | None = None) -> dict[str, Any] | None:
+    """Fetch a single support ticket by thread_id."""
+    with get_memory_conn(db_path) as conn:
+        row = conn.execute("SELECT * FROM support_tickets WHERE thread_id = ?", (thread_id,)).fetchone()
+    if not row:
+        return None
+    item = dict(row)
+    raw_args = item.pop("pending_args_json", None)
+    item["pending_args"] = json.loads(raw_args) if raw_args else None
+    item["is_typing"] = bool(item.get("is_typing", 0))
+    return item
