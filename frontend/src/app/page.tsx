@@ -87,6 +87,22 @@ export default function TroyWorkbenchPage() {
   const shouldReduceMotion = useReducedMotion();
   const [threadId, setThreadId] = useState<string>("troy-session");
   const [selectedEmail, setSelectedEmail] = useState<string>(SCENARIO_PRESETS[0].email);
+  const [hydratedEmail, setHydratedEmail] = useState<boolean>(false);
+
+  useEffect(() => {
+    const saved = typeof window !== "undefined" ? sessionStorage.getItem("troy_selected_email") : null;
+    if (saved) {
+      setSelectedEmail(saved);
+    }
+    setHydratedEmail(true);
+  }, []);
+
+  const handleSelectEmail = useCallback((email: string) => {
+    setSelectedEmail(email);
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("troy_selected_email", email);
+    }
+  }, []);
   const [input, setInput] = useState<string>("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activeTools, setActiveTools] = useState<string[]>([]);
@@ -139,6 +155,7 @@ export default function TroyWorkbenchPage() {
   }, [refreshInspector]);
 
   useEffect(() => {
+    if (!hydratedEmail) return;
     const key = `troy_thread_${selectedEmail.toLowerCase()}`;
     const existing = typeof window !== "undefined" ? sessionStorage.getItem(key) : null;
     if (existing) {
@@ -166,7 +183,7 @@ export default function TroyWorkbenchPage() {
       setInterrupt(null);
       setQuickReplies([]);
     }
-  }, [selectedEmail]);
+  }, [selectedEmail, hydratedEmail]);
 
   const activeUser = useMemo(
     () => crmUsers.find((u) => u.email.toLowerCase() === selectedEmail.toLowerCase()) || null,
@@ -337,7 +354,7 @@ export default function TroyWorkbenchPage() {
       <TopBar
         presets={SCENARIO_PRESETS}
         selectedEmail={selectedEmail}
-        onSelectEmail={setSelectedEmail}
+        onSelectEmail={handleSelectEmail}
         inspectorOpen={inspectorOpen}
         onToggleInspector={() => setInspectorOpen((v) => !v)}
         onNewThread={handleNewThread}
