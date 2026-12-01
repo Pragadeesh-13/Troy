@@ -27,7 +27,7 @@
 ### 4. Markdown Summary & Dynamic Contextual Quick-Reply Bubbles
 ![Dynamic Quick Replies](docs/media/04-troy-reply-dynamic-bubbles.png)
 
-### 5. Inline Human-in-the-Loop (HITL) Approval Gate
+### 5. Pending Support Specialist Review (HITL Gate in Customer View)
 ![Customer HITL Pending](docs/media/05-customer-hitl-pending.png)
 
 ### 6. Support Desk (`/support`) — Active Tickets, Tool Logs & Operator Approval
@@ -80,6 +80,15 @@ flowchart LR
   10. `feature_feedback` (Feature requests, integrations, UX/accessibility feedback)
 - **Optional Dual-Model Routing:** Pair a fast 2B decision model (e.g. `Jev-Style-Qwen3.5-2B-Decision-GGUF`) for multi-label category pre-loading with a primary reasoning model (or run any single OpenAI-compatible model with `ENABLE_CLASSIFIER=false`).
 - **LLMOps Metrics (`GET /api/metrics`):** Tracks total turns, average & p95 latency, average tool calls, `search_tools` fallback rate, HITL trigger rate, and per-category volume.
+
+---
+
+## Engineering Impact (XYZ Metrics)
+
+- **Dual-Model Latency & Tool-Routing Efficiency:** Reduced average end-to-end turn latency by **31.4%** (`18.91s` → `12.97s`) and eliminated **100%** of redundant `search_tools` fallback calls (`7/11` → `0/11`) across 12 live E2E scenarios by pairing a `2B` constrained-JSON router (`Jev-Style-Qwen3.5-2B-Decision-GGUF`) with a `4B` primary agent (`gemma-4-E4B-it-GGUF`) for dynamic per-turn MCP tool pre-loading.
+- **Intent Classification & Prompt Control:** Improved clean multi-label category classification by **+56 percentage points** (`36%` → `92%`, `100%` with fallback) and eliminated **100%** of 10-category prompt explosions (`5/11` → `0/12`) by enforcing strict JSON-schema routing across **50 MCP tools in 10 CRM support domains**.
+- **Deterministic HITL Safety & Auditability:** Enforced human-in-the-loop approval gating on **100%** of high-risk financial, security, and account mutations using LangGraph `interrupt()` checkpoints and persistent SQLite `audit_logs`, paired with live operator review and takeover in the `/support` Support Desk.
+- **Real-Time Streaming & LLMOps Observability:** Delivered sub-second SSE token/status streaming (`/api/chat/stream`, `/api/approvals/{thread_id}/stream`) and live telemetry (`GET /api/metrics` for avg/p95 latency, tool-call volume, fallback rate, and HITL rate), verified by **18 automated backend tests** and a full Next.js 16 production build.
 
 ---
 

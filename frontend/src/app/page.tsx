@@ -13,7 +13,6 @@ import {
   ShieldWarning,
   UserCheck,
   Wrench,
-  XCircle,
 } from "@phosphor-icons/react";
 import {
   AuditItem,
@@ -31,7 +30,6 @@ import {
   fetchUserMemory,
   resetAndSeed,
   sendTypingStatus,
-  streamApproval,
   streamChat,
 } from "@/lib/api";
 import { InspectorDrawer } from "@/components/InspectorDrawer";
@@ -108,7 +106,6 @@ export default function TroyWorkbenchPage() {
   const [activeTools, setActiveTools] = useState<string[]>([]);
   const [trace, setTrace] = useState<Array<Record<string, unknown>>>([]);
   const [interrupt, setInterrupt] = useState<InterruptPayload | null>(null);
-  const [approvalNote, setApprovalNote] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [streamingText, setStreamingText] = useState<string>("");
   const [streamingStatus, setStreamingStatus] = useState<string>("");
@@ -292,42 +289,6 @@ export default function TroyWorkbenchPage() {
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reach Troy backend.");
-    } finally {
-      setStreamingText("");
-      setStreamingStatus("");
-      setLoading(false);
-    }
-  }
-
-  async function handleApproval(approved: boolean) {
-    if (loading) return;
-    setError(null);
-    setLoading(true);
-    setStreamingText("");
-    setStreamingStatus("Resuming...");
-    try {
-      await streamApproval(threadId, approved, approvalNote, {
-        onStatus: (s) => setStreamingStatus(s),
-        onToken: (token) => {
-          setStreamingStatus("");
-          setStreamingText((prev) => prev + token);
-        },
-        onDone: async (res) => {
-          setMessages(res.messages);
-          setActiveTools(res.active_tools);
-          setTrace(res.trace);
-          setInterrupt(res.interrupt_payload);
-          setConversationClosed(Boolean(res.conversation_closed));
-          setQuickReplies([]);
-          setApprovalNote("");
-          setStreamingText("");
-          setStreamingStatus("");
-          await refreshInspector();
-        },
-        onError: (detail) => setError(detail),
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Approval resume failed.");
     } finally {
       setStreamingText("");
       setStreamingStatus("");
@@ -632,7 +593,7 @@ export default function TroyWorkbenchPage() {
 
               <div ref={messagesEndRef} />
 
-              {/* Inline HITL Approval Card */}
+              {/* Customer-facing Pending Support Review Banner (operators approve in /support) */}
               <AnimatePresence>
                 {interrupt && (
                   <motion.div
@@ -640,46 +601,20 @@ export default function TroyWorkbenchPage() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.99 }}
                     transition={transitionSpring}
-                    className="ml-9 rounded-2xl border border-white/[0.18] bg-white/[0.08] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.45)] p-4 space-y-3"
+                    className="ml-9 rounded-2xl border border-amber-400/25 bg-amber-500/[0.07] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-zinc-100">
-                        <LockKey size={15} weight="fill" className="text-zinc-200" />
-                        <span className="text-xs font-semibold">Human Approval Required</span>
+                      <div className="flex items-center gap-2 text-amber-100">
+                        <LockKey size={15} weight="fill" className="text-amber-300" />
+                        <span className="text-xs font-semibold">Pending Support Specialist Review</span>
                       </div>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.10] border border-white/[0.16] text-zinc-100">
-                        {interrupt.tool_name}
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200">
+                        Awaiting Approval
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-200 leading-relaxed">{interrupt.risk_reason}</p>
-                    <pre className="text-[11px] font-mono bg-black/45 p-2.5 rounded-lg border border-white/[0.1] overflow-x-auto text-zinc-200">
-                      {JSON.stringify(interrupt.args, null, 2)}
-                    </pre>
-                    <input
-                      type="text"
-                      value={approvalNote}
-                      onChange={(e) => setApprovalNote(e.target.value)}
-                      placeholder="Optional operator note (e.g. Verified ticket #104)"
-                      className="w-full bg-black/35 border border-white/[0.14] rounded-lg px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-white/35"
-                    />
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleApproval(true)}
-                        disabled={loading}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 disabled:opacity-50 active:scale-[0.98] transition"
-                      >
-                        <CheckCircle size={14} weight="bold" />
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => handleApproval(false)}
-                        disabled={loading}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white disabled:opacity-50 active:scale-[0.98] transition"
-                      >
-                        <XCircle size={14} weight="bold" />
-                        Reject
-                      </button>
-                    </div>
+                    <p className="text-xs text-zinc-300 leading-relaxed">
+                      This request requires human verification before execution. A support specialist is reviewing your case and this chat will update automatically once approved.
+                    </p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -778,7 +713,7 @@ export default function TroyWorkbenchPage() {
                     conversationClosed
                       ? "Issue resolved. Click New Message to start a new chat."
                       : interrupt
-                      ? "Resolve pending approval above..."
+                      ? "Awaiting support specialist review..."
                       : "Message Troy..."
                   }
                   className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-300/80 disabled:opacity-50 focus:outline-none"
