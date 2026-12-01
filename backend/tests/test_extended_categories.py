@@ -148,3 +148,12 @@ def test_jev_classifier_parsing_and_tool_mapping():
     assert "track_shipment" in tools
     assert parse_categories_json("not json") == []
 
+
+def test_suggestions_json_parsing():
+    from app.agent.suggestions import parse_suggestions_json
+
+    out = parse_suggestions_json('{"suggestions": ["Check my duplicate charge", "Request a refund", "View my invoices"]}')
+    assert out == ["Check my duplicate charge", "Request a refund", "View my invoices"]
+    assert parse_suggestions_json("invalid") == []
+
+

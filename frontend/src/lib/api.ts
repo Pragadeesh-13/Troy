@@ -23,6 +23,7 @@ export interface ChatResponse {
   active_tools: string[];
   trace: Array<Record<string, unknown>>;
   messages: ChatMessage[];
+  suggestions?: string[];
 }
 
 export interface CrmUser {
