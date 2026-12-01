@@ -87,6 +87,66 @@ export function sendChat(threadId: string, message: string, userEmail: string): 
   });
 }
 
+export interface StreamHandlers {
+  onStatus?: (message: string) => void;
+  onToken?: (token: string) => void;
+  onDone?: (response: ChatResponse) => void;
+  onError?: (detail: string) => void;
+}
+
+export async function streamChat(
+  threadId: string,
+  message: string,
+  userEmail: string,
+  handlers: StreamHandlers
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/chat/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ thread_id: threadId, message, user_email: userEmail }),
+  });
+  if (!res.ok || !res.body) {
+    const text = await res.text();
+    throw new Error(`API ${res.status}: ${text}`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const frames = buffer.split("\n\n");
+    buffer = frames.pop() ?? "";
+
+    for (const frame of frames) {
+      let eventName = "message";
+      const dataLines: string[] = [];
+      for (const line of frame.split("\n")) {
+        if (line.startsWith("event:")) {
+          eventName = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trim());
+        }
+      }
+      if (dataLines.length === 0) continue;
+      const payload = JSON.parse(dataLines.join("\n"));
+      if (eventName === "status") {
+        handlers.onStatus?.(payload.message ?? "");
+      } else if (eventName === "token") {
+        handlers.onToken?.(payload.token ?? "");
+      } else if (eventName === "done") {
+        handlers.onDone?.(payload as ChatResponse);
+      } else if (eventName === "error") {
+        handlers.onError?.(payload.detail ?? "Stream error");
+      }
+    }
+  }
+}
+
 export function resolveApproval(threadId: string, approved: boolean, note: string): Promise<ChatResponse> {
   return request<ChatResponse>(`/api/approvals/${encodeURIComponent(threadId)}`, {
     method: "POST",
@@ -116,4 +176,56 @@ export function resetAndSeed(): Promise<{ status: string; users_seeded: number }
   return request<{ status: string; users_seeded: number }>("/api/admin/reset-seed", {
     method: "POST",
   });
+}
+
+export interface SupportTicket {
+  thread_id: string;
+  user_email: string;
+  customer_name: string;
+  category: string;
+  last_message: string;
+  status: "active" | "troy_thinking" | "awaiting_approval" | "resolved";
+  pending_tool: string | null;
+  pending_args: Record<string, unknown> | null;
+  pending_risk_reason: string | null;
+  is_typing: boolean;
+  updated_at: string;
+}
+
+export function fetchTickets(): Promise<{ tickets: SupportTicket[]; pending_approvals: number }> {
+  return request<{ tickets: SupportTicket[]; pending_approvals: number }>("/api/tickets");
+}
+
+export function fetchThread(threadId: string): Promise<ChatResponse> {
+  return request<ChatResponse>(`/api/threads/${encodeURIComponent(threadId)}`);
+}
+
+export function sendTypingStatus(threadId: string, userEmail: string, isTyping: boolean): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/api/tickets/typing", {
+    method: "POST",
+    body: JSON.stringify({ thread_id: threadId, user_email: userEmail, is_typing: isTyping }),
+  });
+}
+
+export function sendSupportReply(
+  threadId: string,
+  message: string,
+  operatorName = "Support Agent"
+): Promise<ChatResponse> {
+  return request<ChatResponse>(`/api/tickets/${encodeURIComponent(threadId)}/reply`, {
+    method: "POST",
+    body: JSON.stringify({ message, operator_name: operatorName }),
+  });
+}
+
+export function clearTickets(): Promise<{ cleared: number }> {
+  return request<{ cleared: number }>("/api/tickets/clear", {
+    method: "POST",
+  });
+}
+
+export type CrmDomainRecords = Record<string, Array<Record<string, unknown>>>;
+
+export function fetchCrmRecords(): Promise<CrmDomainRecords> {
+  return request<CrmDomainRecords>("/api/crm/records");
 }

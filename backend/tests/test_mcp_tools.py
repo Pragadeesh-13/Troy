@@ -13,9 +13,9 @@ def isolated_crm_db(tmp_path, monkeypatch):
     return db_path
 
 
-async def test_mcp_lists_all_16_account_tools():
+async def test_mcp_lists_all_50_support_tools():
     schemas = await list_mcp_tools_schema()
-    assert len(schemas) == 16
+    assert len(schemas) == 50
     assert "get_user_account" in schemas
     assert "lock_and_revoke_sessions" in schemas
 

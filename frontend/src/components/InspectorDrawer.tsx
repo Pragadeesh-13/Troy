@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ClockCounterClockwise,
   Database,
   ShieldWarning,
+  SquaresFour,
   Wrench,
   X,
 } from "@phosphor-icons/react";
-import { AuditItem, CrmUser, MemoryItem } from "@/lib/api";
+import { AuditItem, CrmDomainRecords, CrmUser, MemoryItem } from "@/lib/api";
+
+type InspectorTab = "crm" | "domains" | "memory" | "audit";
 
 interface InspectorDrawerProps {
   open: boolean;
@@ -16,12 +20,13 @@ interface InspectorDrawerProps {
   threadId: string;
   activeTools: string[];
   trace: Array<Record<string, unknown>>;
-  inspectorTab: "crm" | "memory" | "audit";
-  onTabChange: (tab: "crm" | "memory" | "audit") => void;
+  inspectorTab: InspectorTab;
+  onTabChange: (tab: InspectorTab) => void;
   activeUser: CrmUser | null;
   selectedEmail: string;
   memories: MemoryItem[];
   auditLogs: AuditItem[];
+  domainRecords?: CrmDomainRecords;
 }
 
 function TraceTimelineRow({ step, isLast }: { step: Record<string, unknown>; isLast: boolean }) {
@@ -105,8 +110,10 @@ export function InspectorDrawer({
   selectedEmail,
   memories,
   auditLogs,
+  domainRecords = {},
 }: InspectorDrawerProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [selectedDomain, setSelectedDomain] = useState<string>("transactions");
 
   return (
     <AnimatePresence>
@@ -179,43 +186,96 @@ export function InspectorDrawer({
 
           {/* Segmented Inspector Tabs + State */}
           <div className="p-5 flex-1 flex flex-col overflow-hidden">
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07] mb-3.5">
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07] mb-3.5">
               <button
                 onClick={() => onTabChange("crm")}
-                className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
+                className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium rounded-lg transition ${
                   inspectorTab === "crm"
                     ? "bg-white/[0.12] text-zinc-100"
                     : "text-zinc-300 hover:text-zinc-200"
                 }`}
               >
-                <Database size={13} />
+                <Database size={12} />
                 CRM
               </button>
               <button
+                onClick={() => onTabChange("domains")}
+                className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium rounded-lg transition ${
+                  inspectorTab === "domains"
+                    ? "bg-white/[0.12] text-zinc-100"
+                    : "text-zinc-300 hover:text-zinc-200"
+                }`}
+              >
+                <SquaresFour size={12} />
+                Domains
+              </button>
+              <button
                 onClick={() => onTabChange("memory")}
-                className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
+                className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium rounded-lg transition ${
                   inspectorTab === "memory"
                     ? "bg-white/[0.12] text-zinc-100"
                     : "text-zinc-300 hover:text-zinc-200"
                 }`}
               >
-                <ClockCounterClockwise size={13} />
-                Memory ({memories.length})
+                <ClockCounterClockwise size={12} />
+                Mem ({memories.length})
               </button>
               <button
                 onClick={() => onTabChange("audit")}
-                className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition ${
+                className={`inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium rounded-lg transition ${
                   inspectorTab === "audit"
                     ? "bg-white/[0.12] text-zinc-100"
                     : "text-zinc-300 hover:text-zinc-200"
                 }`}
               >
-                <ShieldWarning size={13} />
+                <ShieldWarning size={12} />
                 Audit ({auditLogs.length})
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
+              {inspectorTab === "domains" && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-1">
+                    {[
+                      "transactions",
+                      "orders",
+                      "subscriptions",
+                      "diagnostics",
+                      "products",
+                      "returns",
+                      "complaints",
+                      "security",
+                      "feedback",
+                    ].map((domain) => (
+                      <button
+                        key={domain}
+                        type="button"
+                        onClick={() => setSelectedDomain(domain)}
+                        className={`px-2 py-1 rounded-md text-[10px] font-mono border transition ${
+                          selectedDomain === domain
+                            ? "bg-white text-zinc-950 border-white"
+                            : "bg-white/[0.04] text-zinc-300 border-white/[0.08] hover:bg-white/[0.08]"
+                        }`}
+                      >
+                        {domain} ({(domainRecords[domain] || []).length})
+                      </button>
+                    ))}
+                  </div>
+                  {(domainRecords[selectedDomain] || []).length === 0 ? (
+                    <p className="text-zinc-400">No records in {selectedDomain}.</p>
+                  ) : (
+                    (domainRecords[selectedDomain] || []).map((rec, idx) => (
+                      <pre
+                        key={idx}
+                        className="font-mono text-[10px] bg-black/45 border border-white/[0.08] rounded-xl p-2.5 text-zinc-200 overflow-x-auto"
+                      >
+                        {JSON.stringify(rec, null, 2)}
+                      </pre>
+                    ))
+                  )}
+                </div>
+              )}
               {inspectorTab === "crm" &&
                 (activeUser ? (
                   <div className="space-y-3">

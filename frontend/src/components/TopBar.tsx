@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowClockwise, Check, Plus, SidebarSimple, User } from "@phosphor-icons/react";
+import { ArrowClockwise, Check, Headset, Plus, SidebarSimple, User } from "@phosphor-icons/react";
 
 export interface TopBarPreset {
   id: number;
@@ -20,6 +21,7 @@ interface TopBarProps {
   onNewThread: () => void;
   onResetSeed: () => void;
   activeToolsCount: number;
+  pendingApprovals?: number;
 }
 
 export function TopBar({
@@ -31,6 +33,7 @@ export function TopBar({
   onNewThread,
   onResetSeed,
   activeToolsCount,
+  pendingApprovals = 0,
 }: TopBarProps) {
   const shouldReduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,7 +72,7 @@ export function TopBar({
           className="inline-flex items-center gap-1 hover:text-zinc-100 transition whitespace-nowrap"
         >
           <Plus size={13} />
-          New Thread
+          New Message
         </button>
 
         <button
@@ -79,6 +82,19 @@ export function TopBar({
           <ArrowClockwise size={13} />
           Reset DB
         </button>
+
+        <Link
+          href="/support"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:text-zinc-100 transition whitespace-nowrap"
+        >
+          <Headset size={13} />
+          <span>Support Desk</span>
+          {pendingApprovals > 0 && (
+            <span className="font-mono text-[10px] px-1.5 rounded-full bg-rose-500/25 border border-rose-500/40 text-rose-200">
+              {pendingApprovals}
+            </span>
+          )}
+        </Link>
 
         <button
           onClick={onToggleInspector}
