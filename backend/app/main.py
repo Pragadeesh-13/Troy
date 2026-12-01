@@ -1,4 +1,5 @@
 import json
+import time
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -18,9 +19,11 @@ from app.memory.store import (
     clear_support_tickets,
     get_audit_logs,
     get_customer_memories,
+    get_metrics_summary,
     get_support_ticket,
     init_memory_db,
     list_support_tickets,
+    record_request_metric,
     set_ticket_typing,
     upsert_support_ticket,
 )
@@ -190,13 +193,37 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Troy CRM Agent API", version="0.1.0", lifespan=lifespan)
 
+_cors_origins = [o.strip() for o in settings.allowed_origins.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def _record_turn_metric(thread_id: str, snapshot: Any, elapsed_ms: int) -> None:
+    values = getattr(snapshot, "values", {}) or {}
+    trace = values.get("trace") or []
+    tool_calls = [tc for t in trace if t.get("node") == "agent" for tc in (t.get("tool_calls") or [])]
+    used_fallback = "search_tools" in tool_calls
+    hitl_triggered = _extract_interrupt(snapshot) is not None
+    active = values.get("active_tools") or []
+    category = "general_support"
+    for tool_name in reversed(active):
+        meta = TOOL_CATALOG.get(tool_name)
+        if meta:
+            category = meta.category
+            break
+    record_request_metric(
+        thread_id=thread_id,
+        category=category,
+        total_ms=elapsed_ms,
+        tool_calls_count=len(tool_calls),
+        used_fallback=used_fallback,
+        hitl_triggered=hitl_triggered,
+    )
 
 
 @app.get("/health")
@@ -206,6 +233,7 @@ async def health() -> dict[str, str]:
 
 @app.post("/api/chat")
 async def chat(req: ChatRequest) -> dict[str, Any]:
+    t0 = time.monotonic()
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
     upsert_support_ticket(
@@ -230,6 +258,7 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
 
     snapshot = await graph.aget_state(config)
     _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
+    _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
     resp = _build_chat_response(req.thread_id, snapshot)
     if resp["status"] == "completed" and resp["reply"]:
         resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
@@ -258,6 +287,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
     )
 
     async def event_generator():
+        t0 = time.monotonic()
         LIVE_STREAMS[req.thread_id] = ""
         yield _sse_event("status", {"message": "Classifying request..."})
         try:
@@ -287,6 +317,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
             LIVE_STREAMS.pop(req.thread_id, None)
             snapshot = await graph.aget_state(config)
             _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
+            _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
             resp = _build_chat_response(req.thread_id, snapshot)
             if resp["status"] == "completed" and resp["reply"]:
                 resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
@@ -500,6 +531,12 @@ async def get_user_memory(user_key: str) -> dict[str, Any]:
 @app.get("/api/audit")
 async def list_audit_logs(limit: int = 50) -> dict[str, Any]:
     return {"audit_logs": get_audit_logs(limit=limit)}
+
+
+@app.get("/api/metrics")
+async def get_metrics() -> dict[str, Any]:
+    """Return aggregate LLMOps metrics (latency, tool calls, fallback rate, HITL rate)."""
+    return get_metrics_summary()
 
 
 @app.post("/api/admin/reset-seed")

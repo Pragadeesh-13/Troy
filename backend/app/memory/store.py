@@ -46,6 +46,17 @@ CREATE TABLE IF NOT EXISTS support_tickets (
     is_typing INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS request_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread_id TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'general_support',
+    total_ms INTEGER NOT NULL,
+    tool_calls_count INTEGER NOT NULL DEFAULT 0,
+    used_fallback INTEGER NOT NULL DEFAULT 0,
+    hitl_triggered INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 
@@ -277,3 +288,63 @@ def get_support_ticket(thread_id: str, db_path: Path | None = None) -> dict[str,
     item["pending_args"] = json.loads(raw_args) if raw_args else None
     item["is_typing"] = bool(item.get("is_typing", 0))
     return item
+
+
+def record_request_metric(
+    thread_id: str,
+    category: str,
+    total_ms: int,
+    tool_calls_count: int,
+    used_fallback: bool,
+    hitl_triggered: bool,
+    db_path: Path | None = None,
+) -> None:
+    """Record per-turn latency, tool usage, fallback, and HITL metrics."""
+    with get_memory_conn(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO request_metrics (
+                thread_id, category, total_ms, tool_calls_count, used_fallback, hitl_triggered
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                thread_id,
+                category,
+                max(0, int(total_ms)),
+                max(0, int(tool_calls_count)),
+                1 if used_fallback else 0,
+                1 if hitl_triggered else 0,
+            ),
+        )
+
+
+def get_metrics_summary(db_path: Path | None = None) -> dict[str, Any]:
+    """Compute aggregate LLMOps metrics across recorded Troy turns."""
+    with get_memory_conn(db_path) as conn:
+        rows = conn.execute("SELECT * FROM request_metrics ORDER BY id DESC LIMIT 500").fetchall()
+    if not rows:
+        return {
+            "total_turns": 0,
+            "avg_latency_ms": 0,
+            "p95_latency_ms": 0,
+            "avg_tool_calls": 0.0,
+            "fallback_rate": 0.0,
+            "hitl_rate": 0.0,
+            "categories": {},
+        }
+    latencies = sorted(int(r["total_ms"]) for r in rows)
+    n = len(rows)
+    p95_idx = min(n - 1, int(0.95 * n))
+    cats: dict[str, int] = {}
+    for r in rows:
+        c = str(r["category"])
+        cats[c] = cats.get(c, 0) + 1
+    return {
+        "total_turns": n,
+        "avg_latency_ms": round(sum(latencies) / n),
+        "p95_latency_ms": latencies[p95_idx],
+        "avg_tool_calls": round(sum(int(r["tool_calls_count"]) for r in rows) / n, 2),
+        "fallback_rate": round(sum(int(r["used_fallback"]) for r in rows) / n, 3),
+        "hitl_rate": round(sum(int(r["hitl_triggered"]) for r in rows) / n, 3),
+        "categories": cats,
+    }
