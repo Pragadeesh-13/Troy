@@ -83,7 +83,7 @@ flowchart LR
 
 ---
 
-## Engineering Impact (XYZ Metrics)
+## Engineering Impact & Key Metrics
 
 - **Dual-Model Latency & Tool-Routing Efficiency:** Reduced average end-to-end turn latency by **31.4%** (`18.91s` → `12.97s`) and eliminated **100%** of redundant `search_tools` fallback calls (`7/11` → `0/11`) across 12 live E2E scenarios by pairing a `2B` constrained-JSON router (`Jev-Style-Qwen3.5-2B-Decision-GGUF`) with a `4B` primary agent (`gemma-4-E4B-it-GGUF`) for dynamic per-turn MCP tool pre-loading.
 - **Intent Classification & Prompt Control:** Improved clean multi-label category classification by **+56 percentage points** (`36%` → `92%`, `100%` with fallback) and eliminated **100%** of 10-category prompt explosions (`5/11` → `0/12`) by enforcing strict JSON-schema routing across **50 MCP tools in 10 CRM support domains**.
