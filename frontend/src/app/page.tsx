@@ -383,7 +383,7 @@ export default function TroyWorkbenchPage() {
   const isEmpty = messages.length === 0;
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#050506] text-zinc-100 flex flex-col overflow-x-hidden">
+    <div className="relative h-[100dvh] bg-[#050506] text-zinc-100 flex flex-col overflow-hidden">
       <SilkWaveBackground />
 
       <TopBar
@@ -414,7 +414,7 @@ export default function TroyWorkbenchPage() {
       />
 
       {/* Main Centered Canvas */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-8">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center px-4 pb-6 overflow-hidden">
         {isEmpty ? (
           /* Hero-First Centered Composer */
           <motion.div
@@ -534,8 +534,8 @@ export default function TroyWorkbenchPage() {
           </motion.div>
         ) : (
           /* Active Conversation Canvas */
-          <div className="w-full max-w-[760px] flex-1 flex flex-col h-[calc(100dvh-96px)] rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] p-4 sm:p-5 gap-3 overflow-hidden">
-            <div className="flex-1 overflow-y-auto space-y-4 pr-1.5">
+          <div className="w-full max-w-[760px] h-[calc(100dvh-96px)] max-h-[calc(100dvh-96px)] min-h-0 flex flex-col rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] p-4 sm:p-5 gap-3 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1.5">
               <AnimatePresence initial={false}>
                 {messages.map((m, idx) => {
                   if (m.role === "tool") {
