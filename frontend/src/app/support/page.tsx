@@ -185,7 +185,7 @@ export default function SupportDeskPage() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#050506] text-zinc-100 flex flex-col overflow-x-hidden">
+    <div className="relative h-[100dvh] bg-[#050506] text-zinc-100 flex flex-col overflow-hidden">
       <SilkWaveBackground />
 
       {/* Support Desk Header */}
@@ -231,9 +231,9 @@ export default function SupportDeskPage() {
       </header>
 
       {/* Main Split View */}
-      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 h-[calc(100dvh-56px)]">
+      <main className="relative z-10 flex-1 min-h-0 max-w-6xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 overflow-hidden">
         {/* Left: Active Tickets Queue */}
-        <section className="md:col-span-4 rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+        <section className="md:col-span-4 min-h-0 h-full rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
           <div className="p-4 border-b border-white/[0.08] space-y-3">
             <div className="flex items-center justify-between">
               <h1 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
@@ -336,7 +336,7 @@ export default function SupportDeskPage() {
         </section>
 
         {/* Right: Ticket Transcript & Approval Console */}
-        <section className="md:col-span-8 rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+        <section className="md:col-span-8 min-h-0 h-full rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
           {!selectedTicket ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-zinc-500 space-y-2">
               <Ticket size={28} className="text-zinc-600" />
