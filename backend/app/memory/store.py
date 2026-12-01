@@ -32,6 +32,20 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_thread ON audit_logs(thread_id);
+
+CREATE TABLE IF NOT EXISTS support_tickets (
+    thread_id TEXT PRIMARY KEY,
+    user_email TEXT NOT NULL DEFAULT '',
+    customer_name TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT 'general_support',
+    last_message TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active',
+    pending_tool TEXT,
+    pending_args_json TEXT,
+    pending_risk_reason TEXT,
+    is_typing INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 
@@ -40,6 +54,9 @@ def init_memory_db(db_path: Path | None = None) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(target) as conn:
         conn.executescript(MEMORY_SCHEMA_SQL)
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(support_tickets)").fetchall()}
+        if "is_typing" not in cols:
+            conn.execute("ALTER TABLE support_tickets ADD COLUMN is_typing INTEGER NOT NULL DEFAULT 0")
         conn.commit()
     return target
 
@@ -147,3 +164,103 @@ def get_audit_logs(
             params,
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def upsert_support_ticket(
+    thread_id: str,
+    user_email: str,
+    customer_name: str,
+    category: str,
+    last_message: str,
+    status: str,
+    pending_tool: str | None = None,
+    pending_args: dict[str, Any] | None = None,
+    pending_risk_reason: str | None = None,
+    is_typing: bool = False,
+    db_path: Path | None = None,
+) -> None:
+    """Insert or update an active support ticket/thread for the Support Desk queue."""
+    with get_memory_conn(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO support_tickets (
+                thread_id, user_email, customer_name, category, last_message,
+                status, pending_tool, pending_args_json, pending_risk_reason, is_typing, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+            ON CONFLICT(thread_id) DO UPDATE SET
+                user_email = CASE WHEN excluded.user_email != '' THEN excluded.user_email ELSE support_tickets.user_email END,
+                customer_name = CASE WHEN excluded.customer_name != '' THEN excluded.customer_name ELSE support_tickets.customer_name END,
+                category = CASE WHEN excluded.category != 'general_support' THEN excluded.category ELSE support_tickets.category END,
+                last_message = CASE WHEN excluded.last_message != '' THEN excluded.last_message ELSE support_tickets.last_message END,
+                status = excluded.status,
+                pending_tool = excluded.pending_tool,
+                pending_args_json = excluded.pending_args_json,
+                pending_risk_reason = excluded.pending_risk_reason,
+                is_typing = excluded.is_typing,
+                updated_at = datetime('now')
+            """,
+            (
+                thread_id,
+                user_email.strip().lower(),
+                customer_name.strip(),
+                category,
+                last_message.strip()[:280],
+                status,
+                pending_tool,
+                json.dumps(pending_args) if pending_args is not None else None,
+                pending_risk_reason,
+                1 if is_typing else 0,
+            ),
+        )
+
+
+def set_ticket_typing(
+    thread_id: str,
+    user_email: str,
+    customer_name: str,
+    is_typing: bool,
+    db_path: Path | None = None,
+) -> None:
+    """Update whether the customer is currently typing on a support thread."""
+    with get_memory_conn(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO support_tickets (
+                thread_id, user_email, customer_name, category, last_message, status, is_typing, updated_at
+            ) VALUES (?, ?, ?, 'general_support', '', 'active', ?, datetime('now'))
+            ON CONFLICT(thread_id) DO UPDATE SET
+                user_email = CASE WHEN excluded.user_email != '' THEN excluded.user_email ELSE support_tickets.user_email END,
+                customer_name = CASE WHEN excluded.customer_name != '' THEN excluded.customer_name ELSE support_tickets.customer_name END,
+                is_typing = excluded.is_typing,
+                updated_at = datetime('now')
+            """,
+            (thread_id, user_email.strip().lower(), customer_name.strip(), 1 if is_typing else 0),
+        )
+
+
+def list_support_tickets(limit: int = 50, db_path: Path | None = None) -> list[dict[str, Any]]:
+    """List support tickets with awaiting_approval prioritized first, then most recently updated."""
+    with get_memory_conn(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM support_tickets
+            ORDER BY CASE WHEN status = 'awaiting_approval' THEN 0 ELSE 1 END, updated_at DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    tickets: list[dict[str, Any]] = []
+    for r in rows:
+        item = dict(r)
+        raw_args = item.pop("pending_args_json", None)
+        item["pending_args"] = json.loads(raw_args) if raw_args else None
+        item["is_typing"] = bool(item.get("is_typing", 0))
+        tickets.append(item)
+    return tickets
+
+
+def clear_support_tickets(db_path: Path | None = None) -> int:
+    """Delete all rows from support_tickets and return deleted count."""
+    with get_memory_conn(db_path) as conn:
+        cur = conn.execute("DELETE FROM support_tickets")
+        return int(cur.rowcount)

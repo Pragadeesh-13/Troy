@@ -4,14 +4,24 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from langchain_core.messages import HumanMessage
+from fastapi.responses import StreamingResponse
+from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel
 
 from app.agent.graph import build_troy_graph
 from app.config import settings
+from app.mcp_server.catalog import TOOL_CATALOG
 from app.memory.checkpointer import create_async_checkpointer
-from app.memory.store import get_audit_logs, get_customer_memories, init_memory_db
+from app.memory.store import (
+    clear_support_tickets,
+    get_audit_logs,
+    get_customer_memories,
+    init_memory_db,
+    list_support_tickets,
+    set_ticket_typing,
+    upsert_support_ticket,
+)
 from simulator.db import get_crm_conn, init_crm_db
 from simulator.seed import seed_crm_db
 
@@ -25,6 +35,25 @@ class ChatRequest(BaseModel):
 class ApprovalRequest(BaseModel):
     approved: bool
     note: str = ""
+
+
+class TypingRequest(BaseModel):
+    thread_id: str
+    user_email: str = ""
+    is_typing: bool = False
+
+
+class SupportReplyRequest(BaseModel):
+    message: str
+    operator_name: str = "Support Agent"
+
+
+def _lookup_customer_name(email: str) -> str:
+    if not email:
+        return ""
+    with get_crm_conn() as conn:
+        row = conn.execute("SELECT name FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
+        return str(row["name"]) if row else ""
 
 
 def _extract_interrupt(snapshot: Any) -> dict[str, Any] | None:
@@ -74,14 +103,71 @@ def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
     }
 
 
+def _sync_ticket_from_snapshot(
+    thread_id: str,
+    snapshot: Any,
+    user_email: str = "",
+    last_message: str = "",
+    resolved: bool = False,
+) -> None:
+    values = getattr(snapshot, "values", {}) or {}
+    email = (values.get("user_email") or user_email or "").strip()
+    customer_name = ""
+    if email:
+        with get_crm_conn() as conn:
+            row = conn.execute("SELECT name FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
+            if row:
+                customer_name = str(row["name"])
+
+    active = values.get("active_tools") or []
+    category = "general_support"
+    for tool_name in reversed(active):
+        meta = TOOL_CATALOG.get(tool_name)
+        if meta:
+            category = meta.category
+            break
+
+    msg_preview = last_message
+    if not msg_preview:
+        for m in reversed(values.get("messages") or []):
+            if getattr(m, "type", "") == "human" and getattr(m, "content", ""):
+                msg_preview = str(m.content)
+                break
+
+    interrupt_payload = _extract_interrupt(snapshot)
+    if interrupt_payload:
+        status = "awaiting_approval"
+        pending_tool = interrupt_payload.get("tool_name")
+        pending_args = interrupt_payload.get("args")
+        pending_reason = interrupt_payload.get("risk_reason")
+    else:
+        status = "resolved" if resolved else "active"
+        pending_tool = None
+        pending_args = None
+        pending_reason = None
+
+    upsert_support_ticket(
+        thread_id=thread_id,
+        user_email=email,
+        customer_name=customer_name,
+        category=category,
+        last_message=msg_preview,
+        status=status,
+        pending_tool=pending_tool,
+        pending_args=pending_args,
+        pending_risk_reason=pending_reason,
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings.ensure_data_dir()
     init_crm_db()
     init_memory_db()
     with get_crm_conn() as conn:
-        count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-    if count == 0:
+        user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        txn_count = conn.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
+    if user_count == 0 or txn_count == 0:
         seed_crm_db(reset=True)
 
     checkpointer, conn = await create_async_checkpointer()
@@ -113,6 +199,15 @@ async def health() -> dict[str, str]:
 async def chat(req: ChatRequest) -> dict[str, Any]:
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
+    upsert_support_ticket(
+        thread_id=req.thread_id,
+        user_email=req.user_email,
+        customer_name=_lookup_customer_name(req.user_email),
+        category="general_support",
+        last_message=req.message,
+        status="troy_thinking",
+        is_typing=False,
+    )
     try:
         await graph.ainvoke(
             {
@@ -125,7 +220,69 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
         raise HTTPException(status_code=500, detail=f"Agent execution failed: {exc}") from exc
 
     snapshot = await graph.aget_state(config)
+    _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
     return _build_chat_response(req.thread_id, snapshot)
+
+
+def _sse_event(event: str, payload: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload)}\n\n"
+
+
+@app.post("/api/chat/stream")
+async def chat_stream(req: ChatRequest) -> StreamingResponse:
+    """Stream Troy's response tokens, tool progress, and final state over Server-Sent Events."""
+    graph = app.state.troy_graph
+    config = {"configurable": {"thread_id": req.thread_id}}
+    upsert_support_ticket(
+        thread_id=req.thread_id,
+        user_email=req.user_email,
+        customer_name=_lookup_customer_name(req.user_email),
+        category="general_support",
+        last_message=req.message,
+        status="troy_thinking",
+        is_typing=False,
+    )
+
+    async def event_generator():
+        yield _sse_event("status", {"message": "Classifying request..."})
+        try:
+            async for ev in graph.astream_events(
+                {
+                    "messages": [HumanMessage(content=req.message)],
+                    "user_email": req.user_email,
+                },
+                config=config,
+                version="v2",
+            ):
+                kind = ev.get("event")
+                meta = ev.get("metadata") or {}
+                node = meta.get("langgraph_node")
+
+                if kind == "on_chain_start" and node == "agent":
+                    yield _sse_event("status", {"message": "Thinking..."})
+                elif kind == "on_chain_start" and node == "tool_executor":
+                    yield _sse_event("status", {"message": "Running CRM tools..."})
+                elif kind == "on_chat_model_stream" and node == "agent":
+                    chunk = (ev.get("data") or {}).get("chunk")
+                    text = getattr(chunk, "content", "") if chunk is not None else ""
+                    if isinstance(text, str) and text:
+                        yield _sse_event("token", {"token": text})
+
+            snapshot = await graph.aget_state(config)
+            _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
+            yield _sse_event("done", _build_chat_response(req.thread_id, snapshot))
+        except Exception as exc:
+            yield _sse_event("error", {"detail": str(exc)})
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @app.post("/api/approvals/{thread_id}")
@@ -145,7 +302,50 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
         raise HTTPException(status_code=500, detail=f"Approval resume failed: {exc}") from exc
 
     updated = await graph.aget_state(config)
+    _sync_ticket_from_snapshot(thread_id, updated, resolved=True)
     return _build_chat_response(thread_id, updated)
+
+
+@app.get("/api/tickets")
+async def get_tickets() -> dict[str, Any]:
+    """List active and awaiting-approval support tickets engaged by Troy."""
+    tickets = list_support_tickets(limit=50)
+    pending_count = sum(1 for t in tickets if t.get("status") == "awaiting_approval")
+    return {"tickets": tickets, "pending_approvals": pending_count}
+
+
+@app.post("/api/tickets/typing")
+async def update_ticket_typing(req: TypingRequest) -> dict[str, Any]:
+    """Update live customer-is-typing indicator for a support ticket."""
+    set_ticket_typing(
+        thread_id=req.thread_id,
+        user_email=req.user_email,
+        customer_name=_lookup_customer_name(req.user_email),
+        is_typing=req.is_typing,
+    )
+    return {"ok": True}
+
+
+@app.post("/api/tickets/{thread_id}/reply")
+async def support_reply(thread_id: str, req: SupportReplyRequest) -> dict[str, Any]:
+    """Allow a human support operator to post a direct takeover reply into a thread."""
+    text = req.message.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Reply message cannot be empty.")
+    graph = app.state.troy_graph
+    config = {"configurable": {"thread_id": thread_id}}
+    formatted = f"**[{req.operator_name}]** {text}"
+    await graph.aupdate_state(config, {"messages": [AIMessage(content=formatted)]})
+    updated = await graph.aget_state(config)
+    _sync_ticket_from_snapshot(thread_id, updated, last_message=text)
+    return _build_chat_response(thread_id, updated)
+
+
+@app.post("/api/tickets/clear")
+async def clear_tickets() -> dict[str, Any]:
+    """Clear all support tickets from the Support Desk queue."""
+    deleted = clear_support_tickets()
+    return {"cleared": deleted}
 
 
 @app.get("/api/threads/{thread_id}")
@@ -188,6 +388,23 @@ async def list_crm_users() -> dict[str, Any]:
     return {"users": users}
 
 
+@app.get("/api/crm/records")
+async def list_crm_domain_records() -> dict[str, Any]:
+    """Return domain records across Categories 2-10 for the extended CRM Inspector."""
+    with get_crm_conn() as conn:
+        return {
+            "transactions": [dict(r) for r in conn.execute("SELECT * FROM transactions ORDER BY id").fetchall()],
+            "orders": [dict(r) for r in conn.execute("SELECT * FROM orders ORDER BY id").fetchall()],
+            "subscriptions": [dict(r) for r in conn.execute("SELECT * FROM subscriptions ORDER BY id").fetchall()],
+            "diagnostics": [dict(r) for r in conn.execute("SELECT * FROM system_diagnostics ORDER BY id").fetchall()],
+            "products": [dict(r) for r in conn.execute("SELECT * FROM products ORDER BY id").fetchall()],
+            "returns": [dict(r) for r in conn.execute("SELECT * FROM returns_warranty ORDER BY id").fetchall()],
+            "complaints": [dict(r) for r in conn.execute("SELECT * FROM complaints ORDER BY id").fetchall()],
+            "security": [dict(r) for r in conn.execute("SELECT * FROM security_incidents ORDER BY id").fetchall()],
+            "feedback": [dict(r) for r in conn.execute("SELECT * FROM feedback_requests ORDER BY id").fetchall()],
+        }
+
+
 @app.get("/api/memory/{user_key}")
 async def get_user_memory(user_key: str) -> dict[str, Any]:
     return {
@@ -205,4 +422,5 @@ async def list_audit_logs(limit: int = 50) -> dict[str, Any]:
 @app.post("/api/admin/reset-seed")
 async def reset_and_seed() -> dict[str, Any]:
     result = seed_crm_db(reset=True)
-    return {"status": "reset_and_seeded", **result}
+    cleared_tickets = clear_support_tickets()
+    return {"status": "reset_and_seeded", "cleared_tickets": cleared_tickets, **result}

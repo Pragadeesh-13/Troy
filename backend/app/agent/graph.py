@@ -6,6 +6,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.agent.classifier import classify_categories, tools_for_categories
 from app.agent.prompts import TROY_SYSTEM_PROMPT
 from app.agent.state import TroyState
 from app.agent.tool_discovery import build_openai_tool_definitions, search_tools
@@ -16,26 +17,45 @@ from app.memory.store import add_customer_memory, get_customer_memories, log_too
 
 
 def get_default_llm() -> ChatOpenAI:
-    """Create the ChatOpenAI client pointing at the local Bionic OpenAI-compatible endpoint."""
+    """Create the ChatOpenAI client pointing at the local Unsloth Studio OpenAI-compatible endpoint."""
     return ChatOpenAI(
         base_url=settings.llm_base_url,
         model=settings.llm_model,
         api_key=settings.llm_api_key,
         temperature=settings.llm_temperature,
+        streaming=True,
     )
 
 
 def build_troy_graph(
     checkpointer: Any,
     llm_factory: Callable[[], Any] | None = None,
+    classifier_fn: Callable[[str], Any] | None = None,
 ):
-    """Compile Troy's LangGraph StateGraph with dynamic tool discovery, HITL approval, and memory."""
+    """Compile Troy's LangGraph StateGraph with Jev-style routing, dynamic tool discovery, HITL approval, and memory."""
     get_llm = llm_factory or get_default_llm
 
     async def load_context(state: TroyState) -> dict[str, Any]:
         user_email = (state.get("user_email") or "").strip()
         memories = get_customer_memories(user_email, limit=5) if user_email else []
-        return {
+
+        classified_cats: list[str] = []
+        preloaded_tools: list[str] = []
+        should_classify = classifier_fn is not None or (llm_factory is None and settings.enable_classifier)
+        if should_classify:
+            latest_user_text = ""
+            for msg in reversed(state.get("messages") or []):
+                if getattr(msg, "type", "") == "human" and getattr(msg, "content", ""):
+                    latest_user_text = str(msg.content)
+                    break
+            if latest_user_text:
+                if classifier_fn is not None:
+                    classified_cats = await classifier_fn(latest_user_text)
+                else:
+                    classified_cats = await classify_categories(latest_user_text)
+                preloaded_tools = tools_for_categories(classified_cats)
+
+        result: dict[str, Any] = {
             "memory_context": memories,
             "iterations": 0,
             "trace": [
@@ -43,9 +63,14 @@ def build_troy_graph(
                     "node": "load_context",
                     "user_email": user_email,
                     "memories_loaded": len(memories),
+                    "classified_categories": classified_cats,
+                    "preloaded_tools": preloaded_tools,
                 }
             ],
         }
+        if preloaded_tools:
+            result["active_tools"] = preloaded_tools
+        return result
 
     async def agent_node(state: TroyState) -> dict[str, Any]:
         iterations = state.get("iterations", 0)
@@ -218,10 +243,17 @@ def build_troy_graph(
         if isinstance(content, str) and content.strip():
             thread_id = config.get("configurable", {}).get("thread_id", "default")
             summary = content.strip()[:280]
+            active = state.get("active_tools") or []
+            inferred_cat = "general_support"
+            for tool_name in reversed(active):
+                meta = TOOL_CATALOG.get(tool_name)
+                if meta:
+                    inferred_cat = meta.category
+                    break
             add_customer_memory(
                 user_key=user_email,
                 summary=summary,
-                category="account_auth",
+                category=inferred_cat,
                 thread_id=thread_id,
             )
             return {"trace": [{"node": "save_memory", "saved": True}]}

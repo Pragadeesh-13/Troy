@@ -5,14 +5,16 @@ from app.mcp_server.catalog import TOOL_CATALOG, search_catalog
 
 
 @tool
-def search_tools(query: str, category: str | None = "account_auth") -> dict[str, Any]:
+def search_tools(query: str, category: str | None = None) -> dict[str, Any]:
     """Search and dynamically load CRM MCP tools matching a query.
 
     Args:
-        query: Keywords describing what you need to do (e.g. 'otp delivery', 'unlock suspended account', '2fa reset').
-        category: Optional CRM category filter (default: 'account_auth').
+        query: Keywords describing what you need to do (e.g. 'billing refund', 'track order', 'subscription cancel').
+        category: Optional CRM category filter (e.g. 'account_auth', 'billing_payments', 'orders_delivery',
+            'subscription_management', 'technical_support', 'product_enquiries', 'returns_warranty',
+            'customer_complaints', 'security_privacy', 'feature_feedback'). Leave empty to search all categories.
     """
-    matches = search_catalog(query=query, category=category, limit=6)
+    matches = search_catalog(query=query, category=category, limit=8)
     return {
         "loaded_tools": [
             {
@@ -46,7 +48,11 @@ def build_openai_tool_definitions(
                         },
                         "category": {
                             "type": "string",
-                            "description": "Optional CRM category filter, e.g. 'account_auth'.",
+                            "description": (
+                                "Optional CRM category filter: 'account_auth', 'billing_payments', 'orders_delivery', "
+                                "'subscription_management', 'technical_support', 'product_enquiries', 'returns_warranty', "
+                                "'customer_complaints', 'security_privacy', or 'feature_feedback'."
+                            ),
                         },
                     },
                     "required": ["query"],

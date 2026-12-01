@@ -11,11 +11,16 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Local Bionic / OpenAI-compatible LLM settings
-    llm_base_url: str = "http://localhost:11434/v1"
-    llm_model: str = "bionic"
+    # Local Unsloth Studio / OpenAI-compatible LLM settings
+    llm_base_url: str = "http://192.168.0.116:8888/v1"
+    llm_model: str = "gemma-4-E4B-it-GGUF"
     llm_api_key: str = "not-needed"
     llm_temperature: float = 0.1
+
+    # Jev-style decision model for fast multi-label category routing
+    enable_classifier: bool = True
+    classifier_model: str = "Jev-Style-Qwen3.5-2B-Decision-GGUF"
+    classifier_base_url: str = ""
 
     # SQLite database paths
     data_dir: Path = Path("./data")
