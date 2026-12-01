@@ -18,17 +18,32 @@
 ### 1. Customer Workbench (`/`)
 ![Customer Home](docs/media/01-customer-home.png)
 
-### 2. Inline Human-in-the-Loop (HITL) Approval Gate
-![Customer HITL Pending](docs/media/02-customer-hitl-pending.png)
+### 2. Switch Customer Persona (`Switch User`)
+![Switch User](docs/media/02-switch-user.png)
 
-### 3. Support Desk (`/support`) — Active Tickets & Operator Approval
-![Support Desk Approval](docs/media/03-support-desk-approval.png)
+### 3. Live Investigation Indicator (No Raw Tool Clutter in Customer View)
+![Troy Investigating](docs/media/03-troy-investigating.png)
 
-### 4. Streaming Post-Approval Resolution & Conversation Closure
-![Support Desk Resolved](docs/media/04-support-desk-resolved.png)
+### 4. Markdown Summary & Dynamic Contextual Quick-Reply Bubbles
+![Dynamic Quick Replies](docs/media/04-troy-reply-dynamic-bubbles.png)
 
-### 5. Runtime Inspector (`CRM`, `Domains`, `Memory`, `Audit`)
-![Runtime Inspector](docs/media/05-runtime-inspector.png)
+### 5. Inline Human-in-the-Loop (HITL) Approval Gate
+![Customer HITL Pending](docs/media/05-customer-hitl-pending.png)
+
+### 6. Support Desk (`/support`) — Active Tickets, Tool Logs & Operator Approval
+![Support Desk Approval](docs/media/06-support-desk-approval.png)
+
+### 7. Support Desk — Live Post-Approval Thinking & Streaming
+![Support Desk Thinking](docs/media/07-support-desk-thinking-stream.png)
+
+### 8. Support Desk — Streaming Resolution & Ticket Closure
+![Support Desk Resolved](docs/media/08-support-desk-resolved.png)
+
+### 9. Customer View — Synced Resolution & Conversation Ended Banner
+![Customer Resolved](docs/media/09-customer-resolved-view.png)
+
+### 10. Runtime Inspector (`CRM`, `Domains`, `Memory`, `Audit`)
+![Runtime Inspector](docs/media/10-runtime-inspector.png)
 
 ---
 
