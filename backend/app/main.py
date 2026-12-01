@@ -267,6 +267,74 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
     return resp
 
 
+TOOL_STATUS_LABELS: dict[str, str] = {
+    "search_tools": "Finding the right tools",
+    "get_user_account": "Checking your account",
+    "get_login_attempts": "Reviewing login attempts",
+    "get_otp_logs": "Checking OTP delivery logs",
+    "check_email_availability": "Checking email availability",
+    "get_2fa_status": "Checking 2FA status",
+    "get_active_sessions": "Inspecting active sessions",
+    "check_deletion_eligibility": "Checking deletion eligibility",
+    "get_user_permissions": "Checking your permissions",
+    "send_password_reset": "Sending password reset",
+    "resend_otp": "Resending OTP code",
+    "unlock_account": "Unlocking your account",
+    "update_user_email": "Updating your email address",
+    "reset_2fa": "Resetting 2FA settings",
+    "lock_and_revoke_sessions": "Securing your account",
+    "request_account_deletion": "Processing account deletion",
+    "update_user_permissions": "Updating user permissions",
+    "get_billing_transactions": "Checking your billing transactions",
+    "get_invoice_details": "Checking invoice details",
+    "generate_invoice": "Generating your invoice",
+    "issue_refund": "Preparing your refund",
+    "apply_billing_adjustment": "Applying billing adjustment",
+    "open_payment_dispute": "Opening payment dispute",
+    "get_user_orders": "Checking your orders",
+    "track_shipment": "Tracking your shipment",
+    "cancel_order": "Cancelling your order",
+    "update_delivery_address": "Updating delivery address",
+    "create_replacement_order": "Creating replacement order",
+    "get_subscription_details": "Checking your subscription",
+    "cancel_subscription": "Cancelling your subscription",
+    "change_subscription_plan": "Updating subscription plan",
+    "repair_subscription_access": "Repairing subscription access",
+    "get_system_diagnostics": "Running system diagnostics",
+    "trigger_data_resync": "Resyncing your data",
+    "create_engineering_ticket": "Escalating to engineering",
+    "search_products": "Searching product catalog",
+    "compare_products": "Comparing products",
+    "schedule_product_demo": "Scheduling product demo",
+    "get_return_warranty_records": "Checking return & warranty records",
+    "initiate_return_or_warranty": "Processing return or warranty",
+    "schedule_return_pickup": "Scheduling return pickup",
+    "adjust_return_refund": "Adjusting return refund",
+    "get_customer_complaints": "Reviewing complaint history",
+    "log_customer_complaint": "Logging your complaint",
+    "escalate_to_manager": "Escalating to a manager",
+    "issue_goodwill_compensation": "Issuing goodwill compensation",
+    "get_security_incidents": "Checking security logs",
+    "report_security_incident": "Logging security incident",
+    "process_privacy_request": "Processing privacy request",
+    "get_feedback_requests": "Checking feedback history",
+    "submit_feedback_request": "Submitting your feedback",
+}
+
+
+def _tool_status_from_event(ev: dict[str, Any]) -> str:
+    state_input = (ev.get("data") or {}).get("input") or {}
+    msgs = state_input.get("messages") if isinstance(state_input, dict) else None
+    if msgs:
+        last_msg = msgs[-1]
+        tool_calls = getattr(last_msg, "tool_calls", None) or []
+        if tool_calls:
+            first_name = str(tool_calls[0].get("name", ""))
+            if first_name in TOOL_STATUS_LABELS:
+                return TOOL_STATUS_LABELS[first_name]
+    return "Investigating issue"
+
+
 def _sse_event(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload)}\n\n"
 
@@ -304,9 +372,9 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
                 node = meta.get("langgraph_node")
 
                 if kind == "on_chain_start" and node == "agent":
-                    yield _sse_event("status", {"message": "Thinking..."})
+                    yield _sse_event("status", {"message": "Investigating issue"})
                 elif kind == "on_chain_start" and node == "tool_executor":
-                    yield _sse_event("status", {"message": "Running CRM tools..."})
+                    yield _sse_event("status", {"message": _tool_status_from_event(ev)})
                 elif kind == "on_chat_model_stream" and node == "agent":
                     chunk = (ev.get("data") or {}).get("chunk")
                     text = getattr(chunk, "content", "") if chunk is not None else ""
@@ -392,7 +460,9 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
                 kind = ev.get("event")
                 meta = ev.get("metadata") or {}
                 node = meta.get("langgraph_node")
-                if kind == "on_chat_model_stream" and node == "agent":
+                if kind == "on_chain_start" and node == "tool_executor":
+                    yield _sse_event("status", {"message": _tool_status_from_event(ev)})
+                elif kind == "on_chat_model_stream" and node == "agent":
                     chunk = (ev.get("data") or {}).get("chunk")
                     text = getattr(chunk, "content", "") if chunk is not None else ""
                     if isinstance(text, str) and text:

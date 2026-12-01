@@ -539,7 +539,7 @@ export default function TroyWorkbenchPage() {
               <AnimatePresence initial={false}>
                 {messages.map((m, idx) => {
                   if (m.role === "tool") {
-                    return <ToolResultRow key={idx} message={m} />;
+                    return null;
                   }
                   const isHuman = m.role === "human";
                   if (isHuman) {
@@ -557,6 +557,9 @@ export default function TroyWorkbenchPage() {
                       </motion.div>
                     );
                   }
+                  if (!m.content) {
+                    return null;
+                  }
                   return (
                     <motion.div
                       key={idx}
@@ -572,21 +575,8 @@ export default function TroyWorkbenchPage() {
                           className="h-full w-full object-cover scale-[1.85]"
                         />
                       </div>
-                      <div className="flex-1 min-w-0 space-y-2">
-                        {m.content && <MarkdownMessage content={m.content} />}
-                        {m.tool_calls && m.tool_calls.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {m.tool_calls.map((tc) => (
-                              <span
-                                key={tc.id}
-                                className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-300 border border-white/[0.08]"
-                              >
-                                <Wrench size={10} className="text-zinc-400" />
-                                {tc.name}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                      <div className="flex-1 min-w-0">
+                        <MarkdownMessage content={m.content} />
                       </div>
                     </motion.div>
                   );
@@ -602,34 +592,38 @@ export default function TroyWorkbenchPage() {
                       className="h-full w-full object-cover scale-[1.85]"
                     />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    {streamingText ? (
-                      <MarkdownMessage content={streamingText} />
-                    ) : (
-                      <div className="space-y-2 pt-2">
-                        <div className="inline-flex items-center gap-1.5" aria-label="Troy is thinking">
-                          {[0, 1, 2].map((dot) => (
-                            <motion.span
-                              key={dot}
-                              className="h-1.5 w-1.5 rounded-full bg-zinc-300"
-                              animate={
-                                shouldReduceMotion
-                                  ? { opacity: 0.7 }
-                                  : { opacity: [0.25, 1, 0.25], y: [0, -3, 0] }
-                              }
-                              transition={{
-                                duration: 0.9,
-                                repeat: Infinity,
-                                delay: dot * 0.18,
-                                ease: "easeInOut",
-                              }}
-                            />
-                          ))}
+                  <div className="flex-1 min-w-0 space-y-2.5">
+                    {streamingText && <MarkdownMessage content={streamingText} />}
+                    {loading && (streamingStatus || !streamingText) && (
+                      <div className="space-y-2 pt-1">
+                        <div className="inline-flex items-center gap-1.5 text-xs text-zinc-400" aria-label="Troy is investigating">
+                          <span>{(streamingStatus || "Investigating issue").replace(/\.+$/, "")}</span>
+                          <span className="inline-flex items-center gap-1" aria-hidden="true">
+                            {[0, 1, 2].map((dot) => (
+                              <motion.span
+                                key={dot}
+                                className="h-1.5 w-1.5 rounded-full bg-zinc-300"
+                                animate={
+                                  shouldReduceMotion
+                                    ? { opacity: 0.7 }
+                                    : { opacity: [0.25, 1, 0.25], y: [0, -3, 0] }
+                                }
+                                transition={{
+                                  duration: 0.9,
+                                  repeat: Infinity,
+                                  delay: dot * 0.18,
+                                  ease: "easeInOut",
+                                }}
+                              />
+                            ))}
+                          </span>
                         </div>
-                        <div className="w-56 space-y-2">
-                          <div className="h-2.5 w-24 rounded bg-white/10 animate-pulse" />
-                          <div className="h-2.5 w-full rounded bg-white/[0.06] animate-pulse" />
-                        </div>
+                        {!streamingText && (
+                          <div className="w-56 space-y-2">
+                            <div className="h-2.5 w-24 rounded bg-white/10 animate-pulse" />
+                            <div className="h-2.5 w-full rounded bg-white/[0.06] animate-pulse" />
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
