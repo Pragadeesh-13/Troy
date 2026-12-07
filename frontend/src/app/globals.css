@@ -41,25 +41,23 @@ body {
 }
 
 
-.troy-thinking-shimmer {
-  color: #b8c7d9;
-  background: linear-gradient(100deg, #899aaf 30%, #fff0e6 48%, #899aaf 66%);
-  background-size: 250% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: troy-thinking-shimmer 2.2s linear infinite;
+/* One highlight crosses the entire icon-and-text row, then travels back. */
+.troy-activity-shimmer {
+  color: #fff0e6;
+  mask-image: linear-gradient(90deg, transparent, black 50%, transparent);
+  mask-size: 48px 100%;
+  mask-repeat: no-repeat;
+  animation: troy-activity-sweep 2s ease-in-out infinite alternate;
 }
 
-@keyframes troy-thinking-shimmer {
-  from { background-position: 180% 0; }
-  to { background-position: -80% 0; }
+@keyframes troy-activity-sweep {
+  from { mask-position: -48px 0; }
+  to { mask-position: calc(100% + 48px) 0; }
 }
 
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .troy-thinking-shimmer {
+  .troy-activity-shimmer {
+    display: none;
     animation: none;
-    background: none;
-    -webkit-text-fill-color: currentColor;
   }
 }
