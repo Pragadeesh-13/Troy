@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useSession, signOut } from "./AuthGate";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowClockwise, Check, Headset, Plus, SidebarSimple, User } from "@phosphor-icons/react";
+import { ModelConfigButton } from "./ModelConfigButton";
+import { NotePencil, SignOut, User } from "@phosphor-icons/react";
 
 export interface TopBarPreset {
   id: number;
@@ -12,34 +13,14 @@ export interface TopBarPreset {
   email: string;
 }
 
-interface TopBarProps {
-  presets: TopBarPreset[];
-  selectedEmail: string;
-  onSelectEmail: (email: string) => void;
-  inspectorOpen: boolean;
-  onToggleInspector: () => void;
-  onNewThread: () => void;
-  onResetSeed: () => void;
-  activeToolsCount: number;
-  pendingApprovals?: number;
-}
-
-export function TopBar({
-  presets,
-  selectedEmail,
-  onSelectEmail,
-  inspectorOpen,
-  onToggleInspector,
-  onNewThread,
-  onResetSeed,
-  activeToolsCount,
-  pendingApprovals = 0,
-}: TopBarProps) {
+export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () => void; newChatDisabled?: boolean }) {
+  const session = useSession();
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState("");
   const shouldReduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const currentPreset = presets.find((p) => p.email === selectedEmail) || presets[0];
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -65,61 +46,22 @@ export function TopBar({
         </span>
       </div>
 
-      {/* Right: Actions, Inspector & Switch User PFP Popover */}
+      {/* Account profile menu */}
       <nav className="flex items-center gap-3.5 text-xs text-zinc-400">
-        <button
-          onClick={onNewThread}
-          className="inline-flex items-center gap-1 hover:text-zinc-100 transition whitespace-nowrap"
-        >
-          <Plus size={13} />
-          New Message
-        </button>
-
-        <button
-          onClick={onResetSeed}
-          className="inline-flex items-center gap-1 hover:text-zinc-100 transition whitespace-nowrap"
-        >
-          <ArrowClockwise size={13} />
-          Reset DB
-        </button>
-
-        <Link
-          href="/support"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:text-zinc-100 transition whitespace-nowrap"
-        >
-          <Headset size={13} />
-          <span>Support Desk</span>
-          {pendingApprovals > 0 && (
-            <span className="font-mono text-[10px] px-1.5 rounded-full bg-rose-500/25 border border-rose-500/40 text-rose-200">
-              {pendingApprovals}
-            </span>
-          )}
-        </Link>
-
-        <button
-          onClick={onToggleInspector}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border transition whitespace-nowrap ${
-            inspectorOpen
-              ? "border-white/20 bg-white/10 text-zinc-100"
-              : "border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07]"
-          }`}
-        >
-          <SidebarSimple size={13} />
-          <span>Inspector</span>
-          {activeToolsCount > 0 && (
-            <span className="font-mono text-[10px] px-1 rounded bg-white/10 text-zinc-200">
-              {activeToolsCount}
-            </span>
-          )}
-        </button>
-
-        {/* PFP Switch User Trigger + Popover */}
+        {session?.role === 'customer' && onNewChat && (
+          <button type="button" title="New chat" aria-label="New chat" onClick={onNewChat} disabled={newChatDisabled}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-peach hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach disabled:opacity-40 disabled:pointer-events-none transition-colors">
+            <NotePencil size={19} />
+          </button>
+        )}
+        <ModelConfigButton />
+        {/* PFP Account Trigger + Popover */}
         <div ref={menuRef} className="relative">
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            title={currentPreset ? `Switch user (${currentPreset.name})` : "Switch user"}
-            aria-label="Switch user"
+            title={session ? `Account (${session.name})` : "Account"}
+            aria-label="Account"
             aria-expanded={menuOpen}
             className={`h-8 w-8 rounded-full border flex items-center justify-center transition active:scale-[0.96] ${
               menuOpen
@@ -140,36 +82,24 @@ export function TopBar({
                 className="absolute right-0 mt-2 w-64 rounded-2xl border border-white/[0.14] bg-white/[0.06] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_24px_80px_rgba(0,0,0,0.65)] p-1.5 z-40"
               >
                 <div className="px-2.5 py-1.5 text-[11px] font-medium text-zinc-300">
-                  Switch User
+                  Account
                 </div>
-                <div className="max-h-72 overflow-y-auto space-y-0.5">
-                  {presets.map((p) => {
-                    const active = p.email === selectedEmail;
-                    return (
-                      <button
-                        key={p.email}
-                        type="button"
-                        onClick={() => {
-                          onSelectEmail(p.email);
-                          setMenuOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition ${
-                          active
-                            ? "bg-white/[0.12] text-zinc-100 font-medium"
-                            : "text-zinc-300 hover:bg-white/[0.06]"
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <div className="text-xs font-medium truncate">{p.name}</div>
-                          <div className={`text-[11px] truncate ${active ? "text-zinc-400" : "text-zinc-500"}`}>
-                            {p.label}
-                          </div>
-                        </div>
-                        {active && <Check size={13} weight="bold" className="text-zinc-100 shrink-0" />}
-                      </button>
-                    );
-                  })}
+                <div className="px-2.5 py-3 border-b border-white/10 mb-1">
+                  <p className="text-sm text-troy-text truncate">{session?.name}</p>
+                  <p className="text-xs text-troy-muted truncate">{session?.email}</p>
                 </div>
+                <button
+                  type="button"
+                  disabled={signingOut}
+                  onClick={async () => {
+                    setSigningOut(true); setError("");
+                    try { await signOut(); } catch { setError("Unable to sign out. Try again."); setSigningOut(false); }
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-troy-muted hover:bg-troy-peach hover:text-black disabled:opacity-50 transition"
+                >
+                  <SignOut size={16} />{signingOut ? "Signing out…" : "Sign out"}
+                </button>
+                {error && <p role="alert" className="px-2.5 py-2 text-xs text-rose-300">{error}</p>}
               </motion.div>
             )}
           </AnimatePresence>

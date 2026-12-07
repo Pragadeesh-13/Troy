@@ -114,7 +114,43 @@ cp backend/.env.example backend/.env
 # Edit backend/.env with your OpenAI / OpenRouter / Ollama / LM Studio / Unsloth Studio endpoint
 ```
 
-### 2. Install & Run
+### 2. Run with Docker (recommended)
+
+Install and start Docker Desktop (or Docker Engine with the Compose plugin on Linux), then run from the repository root:
+
+```bash
+docker compose up --build -d
+```
+
+This starts both services in development mode, waits for the backend to be healthy before starting the frontend, and restarts them automatically when Docker restarts. No local Node.js or Python installation is needed. Frontend edits appear automatically through Next.js Fast Refresh, and backend Python edits restart the API automatically.
+
+If your LLM runs on this computer, update `backend/.env` to use `host.docker.internal` instead of `localhost` or `127.0.0.1` (for example, `LLM_BASE_URL=http://host.docker.internal:11434/v1`). Do the same for `CLASSIFIER_BASE_URL` when applicable. Hosted providers and endpoints on another machine keep their existing URLs. Your LLM provider still needs to be running separately.
+
+- **Customer Workbench:** `http://localhost:3000`
+- **Support Desk:** `http://localhost:3000/support`
+- **Backend API & Metrics:** `http://localhost:8000/health`, `http://localhost:8000/api/metrics`
+
+```bash
+docker compose logs -f        # View both services' logs
+docker compose stop           # Stop both services
+docker compose up -d          # Start them again
+docker compose down           # Remove containers; keep SQLite data
+docker compose up --build -d --renew-anon-volumes  # Rebuild after dependency changes
+```
+
+SQLite databases remain in `backend/data` on your computer, including any existing CRM data, memory, and checkpoints. Compose sets all database paths to that mounted directory. Keep `backend/.env` private; it is loaded at runtime and excluded from the images. After changing backend environment settings, run `docker compose up -d` to recreate the backend with the new settings.
+
+The default setup is for local use and binds ports 3000 and 8000 to this computer. Stop any existing Troy dev servers before starting Docker so those ports are available. `compose.override.yaml` automatically enables development servers and mounts source files; edit and save to see changes without rebuilding or refreshing. Frontend dependencies and build cache stay in Docker volumes, separate from host files.
+
+To run the optimized production build instead (without hot reload), omit the development override:
+
+```bash
+docker compose -f compose.yaml up --build -d
+```
+
+The frontend API URL is configured at runtime for development in `compose.override.yaml` and at build time for production in `compose.yaml`.
+
+### Alternative: Run without Docker
 ```bash
 npm run install:all
 npm run dev
@@ -133,3 +169,83 @@ npm run build
 
 ## License
 MIT — see [`LICENSE`](./LICENSE).
+
+
+## Demo logins and customer database
+
+Credentials are documented here only; login screens never display or prefill them.
+These are local demonstration accounts. The portal login is separate from simulated
+CRM account status, so locked personas can sign in to ask for help.
+
+| Portal | URL | Email | Password |
+|---|---|---|---|
+| Customer | http://localhost:3000/login | Any customer email below | `TroyCustomer!2026` |
+| Support | http://localhost:3000/support/login | `support@troy.local` | `TroySupport!2026` |
+| Administrator | http://localhost:3000/admin/login | `admin@troy.local` | `TroyAdmin!2026` |
+
+| Customer | Email |
+|---|---|
+| Alex Mercer | `alex.login@example.com` |
+| Beth Harmon | `beth.forgot@example.com` |
+| Carlos Mendez | `carlos.otp@example.com` |
+| Dana Scully | `dana.suspended@example.com` |
+| Evan Wright | `evan.email@example.com` |
+| Existing Account | `taken@example.com` |
+| Fiona Gallagher | `fiona.2fa@example.com` |
+| George Orwell | `george.hacked@example.com` |
+| Hannah Abbott | `hannah.delete@example.com` |
+| Ivan Drago | `ivan.hold@example.com` |
+| Ian Malcolm | `ian.perms@example.com` |
+| Claire Underwood | `claire.billing@example.com` |
+| Marcus Vance | `marcus.orders@example.com` |
+| Elena Rostova | `elena.sub@example.com` |
+| Devon Brooks | `devon.tech@example.com` |
+| Nina Patel | `nina.product@example.com` |
+| Omar Farooq | `omar.returns@example.com` |
+| Rachel Zane | `rachel.complaint@example.com` |
+| Victor Stone | `victor.security@example.com` |
+| Sophia Chen | `sophia.feedback@example.com` |
+
+After administrator sign-in, open `/database` to search customers, inspect their
+CRM records, and save name/phone changes directly to PostgreSQL. Support accounts
+can use the Support Desk but cannot edit customers through the administrator API.
+Customer requests are bound to their signed-in identity and owned conversations;
+CRM tool access is restricted to their customer records.
+
+Docker Compose now starts PostgreSQL automatically. CRM reads and writes use its
+persistent `postgres_data` volume. The previous SQLite CRM database is retained on
+disk but is not automatically imported; PostgreSQL starts with the demo seed data.
+Conversation checkpoints, audit/memory data, and hashed login/session records remain
+in `backend/data` (SQLite). Passwords are scrypt hashed. Authentication uses opaque bearer tokens stored in the
+current tab's `sessionStorage`, with no authentication cookies. Refreshing the tab
+preserves the login; closing the tab normally clears it. Server sessions have no
+automatic expiry and sign-out revokes the token.
+
+All three login pages offer **Sign in with demo account**. The customer page lets
+you choose a seeded customer by name without displaying their password. Support
+and administrator demo buttons sign in to their respective demo accounts.
+`ENABLE_DEMO_LOGIN=false` disables these passwordless demo endpoints and buttons;
+leave demo mode enabled only when intentionally offering public demo access.
+Sign out before changing portal accounts.
+
+Without Docker, set `DATABASE_URL` to a PostgreSQL connection URL to use the same
+CRM backend. Leaving it empty preserves SQLite for isolated tool tests; authenticated customer API access requires PostgreSQL. On a deployed
+system replace the demo account provisioning and configure HTTPS and real secrets.
+
+## Configure models from the site
+
+Sign in with any role and click **Model configuration** in the customer or support
+header, or on the administrator database page. Configuration is shared across Troy;
+changes made by any signed-in user apply globally. Enter the OpenAI-compatible API base URL, exact
+model ID, optional API key, and temperature. Use **Test connection** to list models
+from the server, then **Save configuration**. Listing a model confirms connectivity;
+it does not verify tool-calling support. Keep your model server running separately.
+
+For a server running on this computer, use `host.docker.internal` rather than
+`localhost` in the API URL. An optional separate classifier can be configured in the
+same form; it uses the same API key as the main model.
+
+Saved settings override environment defaults, persist in the backend data volume,
+and apply to new model calls without a restart. API keys are stored server-side in
+the local runtime settings database and are never returned by the configuration API.
+Leaving the API key field blank retains the saved key.

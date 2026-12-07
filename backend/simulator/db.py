@@ -222,6 +222,10 @@ CREATE TABLE IF NOT EXISTS feedback_requests (
 
 def init_crm_db(db_path: Path | None = None) -> Path:
     """Initialize the CRM simulator SQLite schema."""
+    if settings.database_url and db_path is None:
+        from app.crm_postgres import connect
+        connect(settings.database_url, SCHEMA_SQL).close()
+        return None
     target = db_path or settings.crm_db_path
     target.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(target) as conn:
@@ -233,6 +237,15 @@ def init_crm_db(db_path: Path | None = None) -> Path:
 @contextmanager
 def get_crm_conn(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
     """Yield a SQLite connection with Row factory enabled."""
+    if settings.database_url and db_path is None:
+        from app.crm_postgres import connect
+        conn = connect(settings.database_url)
+        try:
+            yield conn
+            conn.commit()
+        finally:
+            conn.close()
+        return
     target = db_path or settings.crm_db_path
     init_crm_db(target)
     conn = sqlite3.connect(target)

@@ -1,0 +1,27 @@
+# Compose loads this file automatically for local development.
+# Use `docker compose -f compose.yaml ...` for the production build.
+services:
+  backend:
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--reload-dir", "simulator"]
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/simulator:/app/simulator:ro
+
+  frontend:
+    build:
+      target: dependencies
+    command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      # Keep Linux dependencies and build cache separate from the host's files.
+      - /app/node_modules
+      - /app/.next
+    healthcheck:
+      start_period: 60s
+      timeout: 20s
