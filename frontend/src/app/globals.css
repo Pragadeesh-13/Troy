@@ -6,6 +6,10 @@
 }
 
 @theme inline {
+  --color-troy-navy: #0b1626;
+  --color-troy-peach: #ffc4a3;
+  --color-troy-text: #f4f7fb;
+  --color-troy-muted: #b8c7d9;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -34,4 +38,28 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
+}
+
+
+.troy-thinking-shimmer {
+  color: #b8c7d9;
+  background: linear-gradient(100deg, #899aaf 30%, #fff0e6 48%, #899aaf 66%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: troy-thinking-shimmer 2.2s linear infinite;
+}
+
+@keyframes troy-thinking-shimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -80% 0; }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .troy-thinking-shimmer {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
 }

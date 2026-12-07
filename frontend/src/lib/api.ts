@@ -1,3 +1,4 @@
+import { authFetch } from "@/lib/auth";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export interface InterruptPayload {
@@ -69,7 +70,7 @@ export interface AuditItem {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await authFetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -146,7 +147,7 @@ export async function streamChat(
   userEmail: string,
   handlers: StreamHandlers
 ): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/chat/stream`, {
+  const res = await authFetch(`${API_BASE}/api/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ thread_id: threadId, message, user_email: userEmail }),
@@ -160,7 +161,7 @@ export async function streamApproval(
   note: string,
   handlers: StreamHandlers
 ): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/approvals/${encodeURIComponent(threadId)}/stream`, {
+  const res = await authFetch(`${API_BASE}/api/approvals/${encodeURIComponent(threadId)}/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ approved, note }),

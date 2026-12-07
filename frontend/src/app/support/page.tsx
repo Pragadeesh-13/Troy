@@ -1,11 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
-  ArrowClockwise,
-  ArrowLeft,
   ArrowUp,
   CaretDown,
   CaretRight,
@@ -13,7 +10,6 @@ import {
   LockKey,
   ShieldWarning,
   Ticket,
-  Trash,
   Wrench,
   XCircle,
 } from "@phosphor-icons/react";
@@ -27,6 +23,8 @@ import {
   sendSupportReply,
   streamApproval,
 } from "@/lib/api";
+import { ThinkingIndicator } from "@/components/ThinkingIndicator";
+import { TopBar } from "@/components/TopBar";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
 import { SilkWaveBackground } from "@/components/SilkWaveBackground";
 
@@ -58,7 +56,7 @@ function AnimatedDots({ label }: { label: string }) {
 function SupportToolRow({ message }: { message: ChatMessage }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="pl-9">
+    <div className="">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -86,6 +84,7 @@ export default function SupportDeskPage() {
   const [threadData, setThreadData] = useState<ChatResponse | null>(null);
   const [approvalNote, setApprovalNote] = useState<string>("");
   const [replyInput, setReplyInput] = useState<string>("");
+  const [streamingStatus, setStreamingStatus] = useState("Thinking");
   const [streamingText, setStreamingText] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,7 +145,9 @@ export default function SupportDeskPage() {
     setSubmitting(true);
     setStreamingText("");
     try {
+      setStreamingStatus("Thinking");
       await streamApproval(selectedThreadId, approved, approvalNote, {
+        onStatus: setStreamingStatus,
         onToken: (token) => {
           setStreamingText((prev) => prev + token);
         },
@@ -200,47 +201,7 @@ export default function SupportDeskPage() {
     <div className="relative h-[100dvh] bg-[#050506] text-zinc-100 flex flex-col overflow-hidden">
       <SilkWaveBackground />
 
-      {/* Support Desk Header */}
-      <header className="relative z-30 h-14 px-5 flex items-center justify-between border-b border-white/[0.08] bg-black/40 backdrop-blur-xl shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-semibold tracking-tight text-white">Troy.</span>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          {pendingCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-200">
-              <ShieldWarning size={14} weight="fill" />
-              {pendingCount} Pending Approval{pendingCount > 1 ? "s" : ""}
-            </span>
-          )}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white transition px-2.5 py-1 rounded-md border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08]"
-          >
-            <ArrowLeft size={13} />
-            Customer View
-          </Link>
-          <button
-            type="button"
-            onClick={handleClearTickets}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white px-2.5 py-1 rounded-md border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] transition"
-          >
-            <Trash size={13} />
-            Clear Tickets
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              loadTickets();
-              if (selectedThreadId) loadThread(selectedThreadId);
-            }}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white px-2.5 py-1 rounded-md border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] transition"
-          >
-            <ArrowClockwise size={13} />
-            Refresh
-          </button>
-        </div>
-      </header>
+      <TopBar />
 
       {/* Main Split View */}
       <main className="relative z-10 flex-1 min-h-0 max-w-6xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 overflow-hidden">
@@ -397,13 +358,6 @@ export default function SupportDeskPage() {
                   }
                   return (
                     <div key={idx} className="flex items-start gap-3">
-                      <div className="h-8 w-8 rounded-full overflow-hidden bg-black ring-1 ring-white/15 shrink-0 mt-0.5">
-                        <img
-                          src="/troy-pfp.gif"
-                          alt="Troy"
-                          className="h-full w-full object-cover scale-[1.85]"
-                        />
-                      </div>
                       <div className="flex-1 min-w-0 space-y-2">
                         {m.content && <MarkdownMessage content={m.content} />}
                         {m.tool_calls && m.tool_calls.length > 0 && (
@@ -437,23 +391,12 @@ export default function SupportDeskPage() {
                 {/* Live Troy Thinking Dots + Animated Bars / Streaming Text */}
                 {(selectedTicket.status === "troy_thinking" || submitting || streamingText || threadData?.streaming_reply) && (
                   <div className="flex items-start gap-3">
-                    <div className="h-8 w-8 rounded-full overflow-hidden bg-black ring-1 ring-white/15 shrink-0 mt-0.5">
-                      <img
-                        src="/troy-pfp.gif"
-                        alt="Troy"
-                        className="h-full w-full object-cover scale-[1.85]"
-                      />
-                    </div>
                     <div className="flex-1 min-w-0">
                       {streamingText || threadData?.streaming_reply ? (
                         <MarkdownMessage content={streamingText || threadData?.streaming_reply || ""} />
                       ) : (
                         <div className="space-y-2.5 pt-2">
-                          <AnimatedDots label="Troy is thinking" />
-                          <div className="w-56 space-y-2">
-                            <div className="h-2.5 w-24 rounded bg-white/10 animate-pulse" />
-                            <div className="h-2.5 w-full rounded bg-white/[0.06] animate-pulse" />
-                          </div>
+                          <ThinkingIndicator label={streamingStatus} />
                         </div>
                       )}
                     </div>
@@ -462,7 +405,7 @@ export default function SupportDeskPage() {
 
                 {/* Frosted White Glass Human Approval Card */}
                 {!submitting && threadData?.interrupt_payload && (
-                  <div className="ml-11 rounded-2xl border border-white/[0.18] bg-white/[0.08] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.45)] p-4 space-y-3">
+                  <div className="rounded-2xl border border-white/[0.18] bg-white/[0.08] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.45)] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-zinc-100">
                         <LockKey size={15} weight="fill" className="text-zinc-200" />
@@ -509,14 +452,14 @@ export default function SupportDeskPage() {
                 )}
 
                 {threadData?.conversation_closed && !submitting && (
-                  <div className="ml-11 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
                     <CheckCircle size={14} weight="fill" />
                     <span>Issue resolved — conversation ended</span>
                   </div>
                 )}
 
                 {error && (
-                  <div className="ml-11 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+                  <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
                     {error}
                   </div>
                 )}

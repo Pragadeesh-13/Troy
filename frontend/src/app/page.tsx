@@ -35,7 +35,10 @@ import {
 import { InspectorDrawer } from "@/components/InspectorDrawer";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
 import { SilkWaveBackground } from "@/components/SilkWaveBackground";
+import { ThinkingIndicator } from "@/components/ThinkingIndicator";
 import { TopBar } from "@/components/TopBar";
+
+import { useSession } from "@/components/AuthGate";
 
 const SCENARIO_PRESETS = [
   { id: 1, tag: "Login", label: "Unable to log in", name: "Alex Mercer", email: "alex.login@example.com", prompt: "I cannot log into my account, it says locked." },
@@ -61,7 +64,7 @@ const SCENARIO_PRESETS = [
 function ToolResultRow({ message }: { message: ChatMessage }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="pl-9">
+    <div className="">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -82,18 +85,19 @@ function ToolResultRow({ message }: { message: ChatMessage }) {
 }
 
 export default function TroyWorkbenchPage() {
+  const session = useSession();
   const shouldReduceMotion = useReducedMotion();
   const [threadId, setThreadId] = useState<string>("troy-session");
-  const [selectedEmail, setSelectedEmail] = useState<string>(SCENARIO_PRESETS[0].email);
+  const [selectedEmail, setSelectedEmail] = useState<string>(session?.email || "");
   const [hydratedEmail, setHydratedEmail] = useState<boolean>(false);
 
   useEffect(() => {
-    const saved = typeof window !== "undefined" ? sessionStorage.getItem("troy_selected_email") : null;
+    const saved = session?.email;
     if (saved) {
       setSelectedEmail(saved);
     }
     setHydratedEmail(true);
-  }, []);
+  }, [session?.email]);
 
   const handleSelectEmail = useCallback((email: string) => {
     setSelectedEmail(email);
@@ -328,6 +332,9 @@ export default function TroyWorkbenchPage() {
       sessionStorage.setItem(`troy_thread_${selectedEmail.toLowerCase()}`, fresh);
     }
     setThreadId(fresh);
+    setInput("");
+    setStreamingText("");
+    setStreamingStatus("");
     setMessages([]);
     setActiveTools([]);
     setTrace([]);
@@ -347,17 +354,7 @@ export default function TroyWorkbenchPage() {
     <div className="relative h-[100dvh] bg-[#050506] text-zinc-100 flex flex-col overflow-hidden">
       <SilkWaveBackground />
 
-      <TopBar
-        presets={SCENARIO_PRESETS}
-        selectedEmail={selectedEmail}
-        onSelectEmail={handleSelectEmail}
-        inspectorOpen={inspectorOpen}
-        onToggleInspector={() => setInspectorOpen((v) => !v)}
-        onNewThread={handleNewThread}
-        onResetSeed={handleResetSeed}
-        activeToolsCount={activeTools.length}
-        pendingApprovals={pendingApprovals}
-      />
+      <TopBar onNewChat={isEmpty ? undefined : handleNewThread} newChatDisabled={loading} />
 
       <InspectorDrawer
         open={inspectorOpen}
@@ -385,59 +382,19 @@ export default function TroyWorkbenchPage() {
             className="w-full max-w-[680px] flex flex-col items-center text-center space-y-6"
           >
             <div className="space-y-2">
-              <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-zinc-100">
+              <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-troy-text">
                 What can Troy resolve today?
               </h1>
-              <p className="text-xs text-zinc-500">
-                Choose a customer persona and describe the issue, or pick a scenario below.
-              </p>
             </div>
 
-            {/* Troy Gradient Smoked-Glass Composer Card */}
-            <div className="relative w-full p-[1px] rounded-2xl bg-gradient-to-r from-white/40 via-zinc-300/30 to-zinc-500/35 shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">
-              {/* Perimeter-tracing white light dots (compact on top/bottom, full-height sweep on sides) */}
-              {!shouldReduceMotion && (
-                <>
-                  <motion.span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_22px_5px_rgba(244,244,245,0.65)] blur-[0.4px]"
-                    style={{ offsetPath: "inset(0 round 16px)" }}
-                    initial={{ offsetDistance: "0%", scaleX: 0.45, opacity: 0.75 }}
-                    animate={{
-                      offsetDistance: "100%",
-                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
-                      opacity: [0.75, 1, 0.75, 1, 0.75],
-                    }}
-                    transition={{
-                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
-                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                    }}
-                  />
-                  <motion.span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_22px_5px_rgba(244,244,245,0.65)] blur-[0.4px]"
-                    style={{ offsetPath: "inset(0 round 16px)" }}
-                    initial={{ offsetDistance: "50%", scaleX: 0.45, opacity: 0.75 }}
-                    animate={{
-                      offsetDistance: "150%",
-                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
-                      opacity: [0.75, 1, 0.75, 1, 0.75],
-                    }}
-                    transition={{
-                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
-                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                    }}
-                  />
-                </>
-              )}
+            {/* Troy Smoked-Glass Composer Card */}
+            <div className="relative w-full rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="relative w-full rounded-[15px] bg-[#09090b]/55 bg-gradient-to-br from-white/[0.08] via-zinc-300/[0.03] to-zinc-500/[0.06] backdrop-blur-xl p-3.5 text-left space-y-2"
+                className="relative w-full rounded-[15px] bg-troy-navy/90 backdrop-blur-xl p-3.5 text-left space-y-2"
               >
                 {/* Borderless Textarea */}
                 <textarea
@@ -451,7 +408,7 @@ export default function TroyWorkbenchPage() {
                     }
                   }}
                   placeholder="Try: I cannot log into my account, it says locked."
-                  className="w-full resize-none bg-transparent text-sm text-zinc-100 placeholder:text-zinc-300/80 focus:outline-none px-1 leading-relaxed"
+                  className="w-full resize-none bg-transparent text-sm text-troy-text placeholder:text-troy-muted focus:outline-none px-1 leading-relaxed"
                 />
 
                 {/* Bottom Action Bar */}
@@ -460,7 +417,7 @@ export default function TroyWorkbenchPage() {
                     type="submit"
                     aria-label="Send message"
                     disabled={loading || !input.trim()}
-                    className="h-8 w-8 rounded-full bg-gradient-to-r from-white via-zinc-200 to-zinc-400 text-zinc-950 flex items-center justify-center hover:opacity-90 disabled:opacity-40 active:scale-[0.96] transition"
+                    className="h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition"
                   >
                     <ArrowUp size={16} weight="bold" />
                   </button>
@@ -485,9 +442,9 @@ export default function TroyWorkbenchPage() {
                 <button
                   key={preset.id}
                   onClick={() => handleSend(`I need help with ${preset.tag.toLowerCase()}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/[0.1] bg-black/45 backdrop-blur-md hover:bg-white/[0.1] hover:border-white/[0.2] text-xs text-zinc-300 active:scale-[0.98] transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-troy-muted/20 bg-troy-navy/90 backdrop-blur-md hover:bg-troy-peach hover:border-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach text-xs text-troy-muted active:scale-[0.98] transition"
                 >
-                  <Icon size={13} className="text-zinc-400" />
+                  <Icon size={13} className="text-current" />
                   <span>{preset.tag}</span>
                 </button>
               ))}
@@ -529,13 +486,6 @@ export default function TroyWorkbenchPage() {
                       transition={transitionSpring}
                       className="flex items-start gap-3"
                     >
-                      <div className="h-9 w-9 rounded-full overflow-hidden bg-black ring-1 ring-white/15 shrink-0 mt-0.5">
-                        <img
-                          src="/troy-pfp.gif"
-                          alt="Troy"
-                          className="h-full w-full object-cover scale-[1.85]"
-                        />
-                      </div>
                       <div className="flex-1 min-w-0">
                         <MarkdownMessage content={m.content} />
                       </div>
@@ -546,46 +496,10 @@ export default function TroyWorkbenchPage() {
 
               {(loading || streamingText) && (
                 <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-full overflow-hidden bg-black ring-1 ring-white/15 shrink-0 mt-0.5">
-                    <img
-                      src="/troy-pfp.gif"
-                      alt="Troy"
-                      className="h-full w-full object-cover scale-[1.85]"
-                    />
-                  </div>
                   <div className="flex-1 min-w-0 space-y-2.5">
                     {streamingText && <MarkdownMessage content={streamingText} />}
                     {loading && (streamingStatus || !streamingText) && (
-                      <div className="space-y-2 pt-1">
-                        <div className="inline-flex items-center gap-1.5 text-xs text-zinc-400" aria-label="Troy is investigating">
-                          <span>{(streamingStatus || "Investigating issue").replace(/\.+$/, "")}</span>
-                          <span className="inline-flex items-center gap-1" aria-hidden="true">
-                            {[0, 1, 2].map((dot) => (
-                              <motion.span
-                                key={dot}
-                                className="h-1.5 w-1.5 rounded-full bg-zinc-300"
-                                animate={
-                                  shouldReduceMotion
-                                    ? { opacity: 0.7 }
-                                    : { opacity: [0.25, 1, 0.25], y: [0, -3, 0] }
-                                }
-                                transition={{
-                                  duration: 0.9,
-                                  repeat: Infinity,
-                                  delay: dot * 0.18,
-                                  ease: "easeInOut",
-                                }}
-                              />
-                            ))}
-                          </span>
-                        </div>
-                        {!streamingText && (
-                          <div className="w-56 space-y-2">
-                            <div className="h-2.5 w-24 rounded bg-white/10 animate-pulse" />
-                            <div className="h-2.5 w-full rounded bg-white/[0.06] animate-pulse" />
-                          </div>
-                        )}
-                      </div>
+                      <ThinkingIndicator label={streamingStatus || "Thinking"} />
                     )}
                   </div>
                 </div>
@@ -601,7 +515,7 @@ export default function TroyWorkbenchPage() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.99 }}
                     transition={transitionSpring}
-                    className="ml-9 rounded-2xl border border-amber-400/25 bg-amber-500/[0.07] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] p-4 space-y-2"
+                    className="rounded-2xl border border-amber-400/25 bg-amber-500/[0.07] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-amber-100">
@@ -620,7 +534,7 @@ export default function TroyWorkbenchPage() {
               </AnimatePresence>
 
               {error && (
-                <div className="ml-9 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
                   {error}
                 </div>
               )}
@@ -636,7 +550,7 @@ export default function TroyWorkbenchPage() {
                 <button
                   type="button"
                   onClick={handleNewThread}
-                  className="px-2.5 py-1 rounded-lg bg-white text-zinc-950 text-[11px] font-semibold hover:bg-zinc-200 transition shrink-0"
+                  className="px-2.5 py-1 rounded-lg bg-troy-peach text-troy-navy text-[11px] font-semibold hover:bg-[#ffd5be] transition shrink-0"
                 >
                   New Message
                 </button>
@@ -651,7 +565,7 @@ export default function TroyWorkbenchPage() {
                     key={quickMsg}
                     type="button"
                     onClick={() => handleSend(quickMsg)}
-                    className="shrink-0 px-3 py-1 rounded-full border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.1] hover:border-white/[0.2] text-[11px] text-zinc-300 active:scale-[0.98] transition"
+                    className="shrink-0 px-3 py-1 rounded-full border border-troy-muted/20 bg-troy-navy/90 hover:bg-troy-peach hover:border-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach text-[11px] text-troy-muted active:scale-[0.98] transition"
                   >
                     {quickMsg}
                   </button>
@@ -659,50 +573,14 @@ export default function TroyWorkbenchPage() {
               </div>
             )}
 
-            {/* Docked Troy Gradient Composer */}
-            <div className="relative p-[1px] rounded-2xl bg-gradient-to-r from-white/40 via-zinc-300/30 to-zinc-500/35 shadow-[0_16px_50px_rgba(0,0,0,0.65)] overflow-hidden">
-              {!shouldReduceMotion && (
-                <>
-                  <motion.span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_22px_5px_rgba(244,244,245,0.65)] blur-[0.4px]"
-                    style={{ offsetPath: "inset(0 round 16px)" }}
-                    initial={{ offsetDistance: "0%", scaleX: 0.45, opacity: 0.75 }}
-                    animate={{
-                      offsetDistance: "100%",
-                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
-                      opacity: [0.75, 1, 0.75, 1, 0.75],
-                    }}
-                    transition={{
-                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
-                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                    }}
-                  />
-                  <motion.span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 left-0 h-[3px] w-16 rounded-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_22px_5px_rgba(244,244,245,0.65)] blur-[0.4px]"
-                    style={{ offsetPath: "inset(0 round 16px)" }}
-                    initial={{ offsetDistance: "50%", scaleX: 0.45, opacity: 0.75 }}
-                    animate={{
-                      offsetDistance: "150%",
-                      scaleX: [0.45, 2.8, 0.45, 2.8, 0.45],
-                      opacity: [0.75, 1, 0.75, 1, 0.75],
-                    }}
-                    transition={{
-                      offsetDistance: { duration: 18, repeat: Infinity, ease: "linear" },
-                      scaleX: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                      opacity: { duration: 18, repeat: Infinity, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
-                    }}
-                  />
-                </>
-              )}
+            {/* Docked Troy Composer */}
+            <div className="relative rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.65)] overflow-hidden">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="relative rounded-[15px] bg-[#09090b]/55 bg-gradient-to-br from-white/[0.08] via-zinc-300/[0.03] to-zinc-500/[0.06] backdrop-blur-xl p-2.5 flex items-center gap-2"
+                className="relative rounded-[15px] bg-troy-navy/90 backdrop-blur-xl p-2.5 flex items-center gap-2"
               >
                 <input
                   type="text"
@@ -716,13 +594,13 @@ export default function TroyWorkbenchPage() {
                       ? "Awaiting support specialist review..."
                       : "Message Troy..."
                   }
-                  className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-300/80 disabled:opacity-50 focus:outline-none"
+                  className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-troy-text placeholder:text-troy-muted disabled:opacity-50 focus:outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Send message"
                   disabled={loading || !!interrupt || conversationClosed || !input.trim()}
-                  className="h-8 w-8 rounded-full bg-gradient-to-r from-white via-zinc-200 to-zinc-400 text-zinc-950 flex items-center justify-center hover:opacity-90 disabled:opacity-40 active:scale-[0.96] transition shrink-0"
+                  className="h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition shrink-0"
                 >
                   <ArrowUp size={16} weight="bold" />
                 </button>

@@ -1,0 +1,64 @@
+name: troy
+
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: troy
+      POSTGRES_DB: troy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troy-local-database}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U troy -d troy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://troy:${POSTGRES_PASSWORD:-troy-local-database}@postgres:5432/troy
+      DATA_DIR: /app/data
+      CRM_DB_PATH: /app/data/crm_simulator.db
+      MEMORY_DB_PATH: /app/data/troy_memory.db
+      CHECKPOINT_DB_PATH: /app/data/troy_checkpoints.db
+    volumes:
+      - ./backend/data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      start_period: 30s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      start_period: 30s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

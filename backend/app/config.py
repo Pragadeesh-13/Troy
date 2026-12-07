@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     classifier_model: str = "Jev-Style-Qwen3.5-2B-Decision-GGUF"
     classifier_base_url: str = ""
 
+    enable_demo_login: bool = True
+    database_url: str = ""
+
     # SQLite database paths
     data_dir: Path = Path("./data")
     crm_db_path: Path = Path("./data/crm_simulator.db")

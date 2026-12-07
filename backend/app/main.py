@@ -3,7 +3,7 @@ import time
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage
@@ -176,12 +176,16 @@ async def lifespan(app: FastAPI):
     settings.ensure_data_dir()
     init_crm_db()
     init_memory_db()
+    from app.model_config import load_model_config
+    load_model_config()
     with get_crm_conn() as conn:
         user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         txn_count = conn.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
     if user_count == 0 or txn_count == 0:
         seed_crm_db(reset=True)
 
+    from app.auth import init_auth
+    init_auth()
     checkpointer, conn = await create_async_checkpointer()
     app.state.ckpt_conn = conn
     app.state.troy_graph = build_troy_graph(checkpointer=checkpointer)
@@ -192,6 +196,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Troy CRM Agent API", version="0.1.0", lifespan=lifespan)
+
+from app.auth import router as auth_router
+from app.access import protect
+app.include_router(auth_router)
+from app.model_config import router as model_config_router
+app.include_router(model_config_router)
+app.middleware("http")(protect)
 
 _cors_origins = [o.strip() for o in settings.allowed_origins.split(",") if o.strip()]
 app.add_middleware(
@@ -491,9 +502,11 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
 
 
 @app.get("/api/tickets")
-async def get_tickets() -> dict[str, Any]:
+async def get_tickets(request: Request) -> dict[str, Any]:
     """List active and awaiting-approval support tickets engaged by Troy."""
     tickets = list_support_tickets(limit=50)
+    if request.state.user["role"] == "customer":
+        tickets = [t for t in tickets if t["user_email"].lower() == request.state.user["email"].lower()]
     pending_count = sum(1 for t in tickets if t.get("status") == "awaiting_approval")
     return {"tickets": tickets, "pending_approvals": pending_count}
 
@@ -599,8 +612,11 @@ async def get_user_memory(user_key: str) -> dict[str, Any]:
 
 
 @app.get("/api/audit")
-async def list_audit_logs(limit: int = 50) -> dict[str, Any]:
-    return {"audit_logs": get_audit_logs(limit=limit)}
+async def list_audit_logs(request: Request, limit: int = 50) -> dict[str, Any]:
+    logs = get_audit_logs(limit=limit)
+    if request.state.user["role"] == "customer":
+        logs = [row for row in logs if row.get("user_key", "").lower() == request.state.user["email"].lower()]
+    return {"audit_logs": logs}
 
 
 @app.get("/api/metrics")
@@ -614,3 +630,19 @@ async def reset_and_seed() -> dict[str, Any]:
     result = seed_crm_db(reset=True)
     cleared_tickets = clear_support_tickets()
     return {"status": "reset_and_seeded", "cleared_tickets": cleared_tickets, **result}
+
+
+class CustomerEdit(BaseModel):
+    name: str
+    phone: str | None = None
+
+
+@app.patch("/api/database/customers/{customer_id}")
+async def edit_customer(customer_id: str, body: CustomerEdit):
+    if not body.name.strip() or len(body.name) > 120 or (body.phone and len(body.phone) > 40):
+        raise HTTPException(422, "Enter a valid name and phone number.")
+    with get_crm_conn() as conn:
+        if not conn.execute("SELECT id FROM users WHERE id=?", (customer_id,)).fetchone():
+            raise HTTPException(404, "Customer not found.")
+        conn.execute("UPDATE users SET name=?, phone=? WHERE id=?", (body.name.strip(), body.phone, customer_id))
+    return {"ok": True}
