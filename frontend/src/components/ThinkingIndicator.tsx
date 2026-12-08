@@ -26,7 +26,8 @@ export function statusIcon(label: string) {
 
 export function ThinkingIndicator({ label = 'Thinking', icon, dots = false, bold = false }: { label?: string; icon?: PhosphorIcon; dots?: boolean; bold?: boolean }) {
   const Icon = icon ?? statusIcon(label);
-  const text = label.replace(/\.+$/, '');
+  const clean = label.trim().replace(/[.\u2026]+$/, "");
+  const text = /^investigating(?: issue)?$/i.test(clean) ? "Investigating" : /^thinking$/i.test(clean) ? "Thinking" : clean;
   return (
     <div role="status" aria-live="polite" aria-atomic="true" className={`relative grid w-fit py-1 text-sm ${bold ? "font-bold" : ""}`}>
       <span className="col-start-1 row-start-1 flex items-center gap-2 text-zinc-300">

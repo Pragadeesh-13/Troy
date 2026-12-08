@@ -2,7 +2,7 @@
 
 import { MinusCircle, WarningCircle } from "@phosphor-icons/react";
 import { statusIcon, ThinkingIndicator } from "./ThinkingIndicator";
-import type { ActivityStep } from "@/lib/activity-history";
+import { completedActivityLabel, type ActivityStep } from "@/lib/activity-history";
 
 export function ActivityHistory({ steps }: { steps: ActivityStep[] }) {
   if (!steps.length) return null;
@@ -14,7 +14,7 @@ export function ActivityHistory({ steps }: { steps: ActivityStep[] }) {
           {step.status === "running" ? <ThinkingIndicator label={step.label} /> : (
             <div className="flex items-center gap-2 py-1 text-sm text-zinc-300">
               <Icon size={16} className="shrink-0 text-zinc-300" aria-hidden="true" />
-              <span>{step.label}</span>
+              <span>{step.status === "completed" ? completedActivityLabel(step.label) : step.label}</span>
               {step.status === "completed" ? <span className="sr-only">Completed</span>
                 : step.status === "failed" ? <WarningCircle size={16} className="shrink-0 text-rose-300" aria-label="Not completed" />
                   : <MinusCircle size={16} className="shrink-0" aria-label="Interrupted" />}

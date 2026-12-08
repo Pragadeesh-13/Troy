@@ -1,17 +1,21 @@
 """Authenticated model settings, persisted independently of environment files."""
 import json
+import re
+from typing import Literal
 from urllib.parse import urlsplit
 import httpx
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from app.config import settings
+from app.agent.providers import get_vertex_llm, vertex_model_name
 from app.memory.store import get_memory_conn
 
 router = APIRouter(prefix='/api/model-config')
-FIELDS = ('llm_base_url', 'llm_model', 'llm_api_key', 'llm_temperature', 'enable_classifier', 'classifier_model', 'classifier_base_url')
+FIELDS = ('llm_provider', 'llm_base_url', 'llm_model', 'llm_api_key', 'llm_temperature', 'enable_classifier', 'classifier_model', 'classifier_base_url')
 
 class ModelConfig(BaseModel):
-    llm_base_url: str
+    llm_provider: Literal["openai", "vertex"] = "openai"
+    llm_base_url: str = "http://host.docker.internal:1234/v1"
     llm_model: str = Field(min_length=1, max_length=200)
     llm_api_key: str | None = Field(default=None, max_length=4096)
     llm_temperature: float = Field(default=0.1, ge=0, le=2)
@@ -37,6 +41,27 @@ class ModelConfig(BaseModel):
             raise ValueError('Model name is required.')
         return value.strip()
 
+    @model_validator(mode="after")
+    def valid_provider_models(self):
+        if self.llm_provider == "vertex":
+            self.llm_model = vertex_model_name(self.llm_model.strip())
+            if not re.fullmatch(r"gemini-[a-zA-Z0-9.-]+", self.llm_model):
+                raise ValueError("Enter a Gemini model ID, for example gemini-3.5-flash.")
+            if self.enable_classifier:
+                self.classifier_model = vertex_model_name(self.classifier_model.strip())
+                if not re.fullmatch(r"gemini-[a-zA-Z0-9.-]+", self.classifier_model):
+                    raise ValueError("Choose a Gemini classifier model or disable the separate classifier.")
+        return self
+
+
+def effective_api_key(body: ModelConfig) -> str:
+    if body.llm_provider != settings.llm_provider and not body.llm_api_key:
+        raise HTTPException(422, "Enter a new API key when changing providers.")
+    key = settings.llm_api_key if body.llm_api_key is None else body.llm_api_key.strip()
+    if body.llm_provider == "vertex" and (not key or key in ("not-needed", "ollama")):
+        raise HTTPException(422, "Enter your Google Cloud API key for Vertex AI.")
+    return key
+
 
 def load_model_config():
     with get_memory_conn() as conn:
@@ -57,7 +82,7 @@ def save_config(body: ModelConfig):
     if body.enable_classifier and not body.classifier_model.strip():
         raise HTTPException(422, 'Enter a classifier model or disable the classifier.')
     data = body.model_dump(exclude_none=True)
-    data.setdefault('llm_api_key', settings.llm_api_key)
+    data["llm_api_key"] = effective_api_key(body)
     with get_memory_conn() as conn:
         conn.execute("INSERT OR REPLACE INTO runtime_settings VALUES ('model', ?)", (json.dumps(data),))
     settings.__dict__.update(data)
@@ -66,7 +91,21 @@ def save_config(body: ModelConfig):
 
 @router.post('/test')
 async def test_config(body: ModelConfig):
-    key = body.llm_api_key if body.llm_api_key is not None else settings.llm_api_key
+    key = effective_api_key(body)
+    if body.llm_provider == "vertex":
+        try:
+            llm = get_vertex_llm(api_key=key, model=body.llm_model, temperature=0, max_tokens=128)
+            await llm.ainvoke("Reply with OK.")
+        except Exception as exc:
+            code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+            if code in (401, 403):
+                raise HTTPException(502, "Vertex denied access. Check the API key, API restrictions, enabled API, and billing.") from None
+            if code == 404:
+                raise HTTPException(502, "Vertex model not found. Check the model ID and its availability for your account.") from None
+            if code == 429:
+                raise HTTPException(502, "Vertex quota exceeded. Check your project's quota and billing.") from None
+            raise HTTPException(502, "Could not connect to Vertex AI. Check the Google Cloud key, model, API access, and billing.") from None
+        return {"models": [body.llm_model], "model_available": True, "message": "Connected. Vertex AI accepted your API key and model."}
     try:
         async with httpx.AsyncClient(timeout=15, follow_redirects=False) as client:
             response = await client.get(body.llm_base_url + '/models', headers={'Authorization': 'Bearer ' + key} if key else {})

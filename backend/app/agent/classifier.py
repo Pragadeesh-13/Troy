@@ -6,6 +6,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from app.config import settings
+from app.agent.providers import get_vertex_llm, message_text
 from app.mcp_server.catalog import TOOL_CATALOG
 
 VALID_CATEGORIES: tuple[str, ...] = (
@@ -98,25 +99,29 @@ async def classify_categories(message: str) -> list[str]:
         return []
     base_url = settings.classifier_base_url.strip() or settings.llm_base_url
     try:
-        clf = ChatOpenAI(
-            base_url=base_url,
-            model=settings.classifier_model,
-            api_key=settings.llm_api_key,
-            temperature=0.0,
-            max_tokens=80,
-            timeout=15.0,
-            extra_body={
-                "chat_template_kwargs": {"enable_thinking": False},
-                "response_format": CLASSIFIER_RESPONSE_FORMAT,
-            },
-        )
+        if settings.llm_provider == "vertex":
+            clf = get_vertex_llm(model=settings.classifier_model, temperature=0.0, max_tokens=1024,
+                                  schema=CLASSIFIER_RESPONSE_FORMAT["json_schema"]["schema"])
+        else:
+            clf = ChatOpenAI(
+                base_url=base_url,
+                model=settings.classifier_model,
+                api_key=settings.llm_api_key,
+                temperature=0.0,
+                max_tokens=80,
+                timeout=15.0,
+                extra_body={
+                    "chat_template_kwargs": {"enable_thinking": False},
+                    "response_format": CLASSIFIER_RESPONSE_FORMAT,
+                },
+            )
         res: Any = await clf.ainvoke(
             [
                 SystemMessage(content=CLASSIFIER_SYSTEM_PROMPT),
                 HumanMessage(content=message.strip()),
             ]
         )
-        cats = parse_categories_json(str(getattr(res, "content", "")))
+        cats = parse_categories_json(message_text(getattr(res, "content", "")))
         lowered = message.lower()
         if (re.search(r"\bret_\w+", lowered) or ("return" in lowered and "refund" in lowered)) and "returns_warranty" not in cats:
             cats.append("returns_warranty")

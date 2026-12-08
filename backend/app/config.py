@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +13,7 @@ class Settings(BaseSettings):
     )
 
     # Local Unsloth Studio / OpenAI-compatible LLM settings
+    llm_provider: Literal["openai", "vertex"] = "openai"
     llm_base_url: str = "http://host.docker.internal:1234/v1"
     llm_model: str = "gemma-4-E4B-it-GGUF"
     llm_api_key: str = "not-needed"

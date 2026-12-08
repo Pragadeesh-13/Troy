@@ -6,6 +6,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from app.config import settings
+from app.agent.providers import get_vertex_llm, message_text
 
 SUGGESTIONS_SYSTEM_PROMPT = """Write exactly 3 suggested CUSTOMER REPLIES to Troy's latest support message.
 You are writing what the customer will say next, NOT what the support agent will ask.
@@ -78,18 +79,22 @@ async def generate_quick_replies(user_message: str, assistant_reply: str) -> lis
         return []
     base_url = settings.llm_base_url
     try:
-        llm = ChatOpenAI(
-            base_url=base_url,
-            model=settings.llm_model,
-            api_key=settings.llm_api_key,
-            temperature=0.2,
-            max_tokens=180,
-            timeout=15.0,
-            extra_body={
-                "chat_template_kwargs": {"enable_thinking": False},
-                "response_format": SUGGESTIONS_SCHEMA,
-            },
-        )
+        if settings.llm_provider == "vertex":
+            llm = get_vertex_llm(model=settings.llm_model, temperature=0.2, max_tokens=1024,
+                                  schema=SUGGESTIONS_SCHEMA["json_schema"]["schema"])
+        else:
+            llm = ChatOpenAI(
+                base_url=base_url,
+                model=settings.llm_model,
+                api_key=settings.llm_api_key,
+                temperature=0.2,
+                max_tokens=180,
+                timeout=15.0,
+                extra_body={
+                    "chat_template_kwargs": {"enable_thinking": False},
+                    "response_format": SUGGESTIONS_SCHEMA,
+                },
+            )
         prompt = f"Customer: {user_message.strip()[:600]}\nTroy: {assistant_reply.strip()[-2000:]}"
         res: Any = await llm.ainvoke(
             [
@@ -97,7 +102,7 @@ async def generate_quick_replies(user_message: str, assistant_reply: str) -> lis
                 HumanMessage(content=prompt),
             ]
         )
-        return parse_suggestions_json(str(getattr(res, "content", ""))) or [
+        return parse_suggestions_json(message_text(getattr(res, "content", ""))) or [
             "I can share more details", "Help me find that information", "Let me check and confirm",
         ]
     except Exception:
