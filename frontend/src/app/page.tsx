@@ -110,6 +110,7 @@ export default function TroyWorkbenchPage() {
     try { sessionStorage.setItem("troy_activity_history", JSON.stringify(activityHistories)); } catch { /* Keep in memory. */ }
   }, [activityHistories, activityLoaded]);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
+  const [ticketClosed, setTicketClosed] = useState(false);
   const [conversationClosed, setConversationClosed] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const messagesViewportRef = useRef<HTMLDivElement | null>(null);
@@ -168,6 +169,7 @@ export default function TroyWorkbenchPage() {
           setTrace(data.trace || []);
           setInterrupt(data.interrupt_payload || null);
           setConversationClosed(Boolean(data.conversation_closed));
+          setTicketClosed(data.ticket_status === "closed");
         })
         .catch(() => {
           setMessages([]);
@@ -252,6 +254,7 @@ export default function TroyWorkbenchPage() {
           setTrace(latest.trace);
           setInterrupt(latest.interrupt_payload);
           setConversationClosed(Boolean(latest.conversation_closed));
+          setTicketClosed(latest.ticket_status === "closed");
           if (latest.conversation_closed) setQuickReplies([]);
           await refreshInspector();
         }
@@ -315,6 +318,7 @@ export default function TroyWorkbenchPage() {
           setInterrupt(res.interrupt_payload);
           setQuickReplies(res.suggestions || []);
           setConversationClosed(Boolean(res.conversation_closed));
+          setTicketClosed(res.ticket_status === "closed");
           setStreamingText("");
           updateActivity(steps => finishActivity(steps));
           await refreshInspector();
@@ -601,7 +605,7 @@ export default function TroyWorkbenchPage() {
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-emerald-200">
                   <CheckCircle size={15} weight="fill" className="shrink-0" />
-                  <span>Issue resolved — conversation ended.</span>
+                  <span>{ticketClosed ? "Conversation closed" : "Issue resolved"} — conversation ended.</span>
                 </div>
                 <button
                   type="button"
@@ -645,7 +649,7 @@ export default function TroyWorkbenchPage() {
                   disabled={loading || !!interrupt || conversationClosed}
                   placeholder={
                     conversationClosed
-                      ? "Issue resolved. Click New Message to start a new chat."
+                      ? `${ticketClosed ? "Conversation closed" : "Issue resolved"}. Click New Message to start a new chat.`
                       : interrupt
                       ? "Awaiting support specialist review..."
                       : "Message Troy..."
