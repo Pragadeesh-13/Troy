@@ -12,6 +12,12 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
+from app.agent.followup import (
+    followup_manager,
+    is_customer_confirmation,
+    pending_customer_action_from_messages,
+    record_simulated_password_reset,
+)
 from app.agent.providers import message_text
 from app.agent.graph import build_troy_graph
 from app.agent.suggestions import generate_quick_replies
@@ -129,6 +135,11 @@ def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
         "streaming_status": LIVE_STATUSES.get(thread_id, ""),
         "streaming_active": thread_id in LIVE_STREAMS,
         "review_state": LIVE_REVIEWS.get(thread_id) or (None if interrupt_payload else _completed_review(messages)),
+        "pending_customer_action": (
+            None
+            if ticket_status in ("resolved", "closed") or interrupt_payload
+            else pending_customer_action_from_messages(messages, followup_manager.completed_actions_for(thread_id))
+        ),
     }
 
 
@@ -236,9 +247,11 @@ async def lifespan(app: FastAPI):
     checkpointer, conn = await create_async_checkpointer()
     app.state.ckpt_conn = conn
     app.state.troy_graph = build_troy_graph(checkpointer=checkpointer)
+    followup_manager.start_watcher(lambda: app.state.troy_graph, _on_followup_update)
     try:
         yield
     finally:
+        await followup_manager.shutdown()
         await conn.close()
 
 
@@ -259,6 +272,62 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+async def _on_followup_update(thread_id: str, last_msg: str) -> None:
+    graph = app.state.troy_graph
+    snapshot = await graph.aget_state({"configurable": {"thread_id": thread_id}})
+    _sync_ticket_from_snapshot(thread_id, snapshot, last_message=last_msg)
+    thread_feed.publish(thread_id, "resync", {})
+
+
+def _sync_after_customer_turn(
+    thread_id: str,
+    snapshot: Any,
+    user_email: str,
+    customer_message: str,
+    graph: Any,
+) -> bool:
+    """Sync ticket state, auto-close on customer confirmation, or start event/inactivity tracking."""
+    values = getattr(snapshot, "values", {}) or {}
+    messages = values.get("messages", [])
+    interrupt_payload = _extract_interrupt(snapshot)
+    completed_actions = followup_manager.completed_actions_for(thread_id)
+    pending_action = pending_customer_action_from_messages(messages, completed_actions)
+    awaiting_confirmation = followup_manager.is_awaiting_confirmation(thread_id, messages)
+    auto_resolved = bool(
+        not interrupt_payload
+        and awaiting_confirmation
+        and is_customer_confirmation(customer_message)
+    )
+    _sync_ticket_from_snapshot(
+        thread_id,
+        snapshot,
+        user_email=user_email,
+        last_message=customer_message,
+        resolved=auto_resolved,
+    )
+    if auto_resolved or interrupt_payload:
+        followup_manager.stop_tracking(thread_id)
+    elif pending_action:
+        followup_manager.track_thread(
+            thread_id,
+            user_email or str(values.get("user_email") or ""),
+            pending_action["type"],
+            graph,
+            _on_followup_update,
+        )
+    elif followup_manager.get_tracked(thread_id):
+        tracked = followup_manager.get_tracked(thread_id)
+        assert tracked is not None
+        followup_manager.track_thread(
+            thread_id,
+            user_email or tracked.user_email,
+            tracked.action_type,
+            graph,
+            _on_followup_update,
+        )
+    return auto_resolved
 
 
 def _record_turn_metric(thread_id: str, snapshot: Any, elapsed_ms: int) -> None:
@@ -293,6 +362,7 @@ async def health() -> dict[str, str]:
 async def chat(req: ChatRequest) -> dict[str, Any]:
     t0 = time.monotonic()
     LIVE_REVIEWS.pop(req.thread_id, None)
+    followup_manager.cancel_timer(req.thread_id)
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
     upsert_support_ticket(
@@ -316,10 +386,10 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
         raise HTTPException(status_code=500, detail=f"Agent execution failed: {exc}") from exc
 
     snapshot = await graph.aget_state(config)
-    _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
+    _sync_after_customer_turn(req.thread_id, snapshot, req.user_email, req.message, graph)
     _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
     resp = _build_chat_response(req.thread_id, snapshot)
-    if resp["status"] == "completed" and resp["reply"]:
+    if resp["status"] == "completed" and resp["reply"] and not resp["conversation_closed"]:
         resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
     else:
         resp["suggestions"] = []
@@ -446,6 +516,7 @@ async def _finish_thread_stream(thread_id: str, graph: Any, config: dict) -> Non
 async def chat_stream(req: ChatRequest) -> StreamingResponse:
     """Stream Troy's response tokens, tool progress, and final state over Server-Sent Events."""
     LIVE_REVIEWS.pop(req.thread_id, None)
+    followup_manager.cancel_timer(req.thread_id)
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
     upsert_support_ticket(
@@ -489,7 +560,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
 
             LIVE_STREAMS.pop(req.thread_id, None)
             snapshot = await graph.aget_state(config)
-            _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
+            _sync_after_customer_turn(req.thread_id, snapshot, req.user_email, req.message, graph)
             _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
             resp = _build_chat_response(req.thread_id, snapshot)
             if resp["status"] == "completed" and resp["reply"] and not resp["conversation_closed"]:
@@ -716,8 +787,43 @@ async def close_ticket(thread_id: str, request: Request) -> dict[str, Any]:
         raise HTTPException(409, "Wait for Troy to finish and approve or reject pending actions before closing this ticket.")
     if not close_support_ticket(thread_id):
         raise HTTPException(409, "This ticket is still being processed. Try again once processing finishes.")
+    followup_manager.stop_tracking(thread_id)
     thread_feed.publish(thread_id, "resync", {})
     return {"closed": True, "thread_id": thread_id}
+
+
+class CustomerEventRequest(BaseModel):
+    event_type: str = "password_reset_completed"
+
+
+@app.post("/api/threads/{thread_id}/customer-event")
+async def trigger_customer_event(thread_id: str, body: CustomerEventRequest, request: Request) -> dict[str, Any]:
+    """Simulate or receive a CRM customer-action completion event (no LLM tool polling)."""
+    ticket = get_support_ticket(thread_id)
+    graph = app.state.troy_graph
+    config = {"configurable": {"thread_id": thread_id}}
+    snapshot = await graph.aget_state(config)
+    values = getattr(snapshot, "values", {}) or {}
+    email = (
+        (ticket or {}).get("user_email")
+        or str(values.get("user_email") or "")
+        or str(request.state.user.get("email") or "")
+    ).strip()
+    if not email:
+        raise HTTPException(400, "No customer email associated with this conversation.")
+    if body.event_type == "password_reset_completed":
+        crm_res = record_simulated_password_reset(email)
+        if not crm_res.get("ok"):
+            raise HTTPException(404, crm_res.get("error", "Customer not found in CRM."))
+    await followup_manager.handle_crm_event(
+        thread_id=thread_id,
+        user_email=email,
+        event_type=body.event_type,
+        graph=graph,
+        on_update=_on_followup_update,
+    )
+    updated = await graph.aget_state(config)
+    return _build_chat_response(thread_id, updated)
 
 
 @app.get("/api/threads/{thread_id}/events")

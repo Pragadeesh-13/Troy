@@ -8,10 +8,8 @@ import {
   CaretRight,
   CheckCircle,
   LockKey,
-  ShieldWarning,
   Ticket,
   Funnel,
-  Wrench,
   XCircle,
 } from "@phosphor-icons/react";
 import {
@@ -27,7 +25,9 @@ import {
   sendSupportReply,
   streamApproval,
 } from "@/lib/api";
-import { ThinkingIndicator } from "@/components/ThinkingIndicator";
+import { statusIcon, ThinkingIndicator } from "@/components/ThinkingIndicator";
+import { ReadableData } from "@/components/ReadableData";
+import { toolActivityLabel, toolCompletedLabel } from "@/lib/tool-format";
 import { TopBar } from "@/components/TopBar";
 import { MessageActions } from "@/components/MessageActions";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
@@ -43,9 +43,6 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 function readable(value: string) {
   return CATEGORY_LABELS[value] || value.replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
-}
-function ticketStatus(value: string) {
-  return value === "awaiting_approval" ? "Approval required" : value === "troy_thinking" ? "Troy working" : readable(value);
 }
 
 function AnimatedDots({ label }: { label: string }) {
@@ -75,22 +72,24 @@ function AnimatedDots({ label }: { label: string }) {
 
 function SupportToolRow({ message }: { message: ChatMessage }) {
   const [open, setOpen] = useState(false);
+  const activityLabel = toolActivityLabel(message.name);
+  const Icon = statusIcon(activityLabel);
   return (
-    <div className="">
+    <div>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 hover:text-troy-muted transition py-0.5"
+        aria-expanded={open}
+        className="inline-flex items-center gap-2 py-1 text-sm text-zinc-300 hover:text-troy-text transition"
       >
-        {open ? <CaretDown size={11} /> : <CaretRight size={11} />}
-        <Wrench size={11} className="text-troy-muted" />
-        <span className="text-troy-muted">{message.name}</span>
-        <span className="text-zinc-600">completed</span>
+        <Icon size={16} className="shrink-0 text-zinc-300" aria-hidden="true" />
+        <span>{toolCompletedLabel(message.name)}</span>
+        {open ? <CaretDown size={13} className="text-zinc-500" /> : <CaretRight size={13} className="text-zinc-500" />}
       </button>
       {open && (
-        <pre className="mt-1.5 text-[11px] font-mono bg-black/50 border border-white/[0.08] rounded-lg p-3 text-troy-muted overflow-x-auto max-h-40">
-          {message.content}
-        </pre>
+        <div className="mt-1 ml-6 pl-0.5 py-1">
+          <ReadableData data={message.content} />
+        </div>
       )}
     </div>
   );
@@ -325,9 +324,8 @@ export default function SupportDeskPage() {
                   }`}
                 >
                   <button type="button" disabled={submitting} onClick={() => setSelectedThreadId(t.thread_id)} aria-pressed={isSelected} className="flex-1 min-w-0 text-left p-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-troy-peach">
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="mb-2">
                     <span className="text-xs font-medium text-troy-peach tabular-nums">Ticket {String(index + 1).padStart(2, "0")}</span>
-                    <span className="text-xs text-troy-muted">{ticketStatus(t.status)}</span>
                   </div>
                   <div className="mb-1">
                     <span className="text-sm font-semibold text-troy-text truncate">
@@ -384,9 +382,6 @@ export default function SupportDeskPage() {
                   </h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                <span className={`text-xs px-2.5 py-1 rounded-full border ${["resolved", "closed"].includes(selectedTicket.status) ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-troy-peach/25 bg-troy-peach/10 text-troy-peach"}`}>
-                  {ticketStatus(selectedTicket.status)}
-                </span>
                   {!["closed", "resolved"].includes(selectedTicket.status) && <button type="button" disabled={closing || submitting || selectedTicket.status === "troy_thinking" || !!threadData?.streaming_active || !!threadData?.interrupt_payload || selectedTicket.status === "awaiting_approval"}
                     title={selectedTicket.status === "awaiting_approval" ? "Approve or reject the pending action before closing" : "Close this support ticket"}
                     onClick={handleCloseTicket} className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-troy-peach px-3 py-1.5 text-xs font-medium text-troy-navy hover:bg-[#ffd5be] disabled:cursor-default disabled:opacity-40">
@@ -459,23 +454,15 @@ export default function SupportDeskPage() {
                       </div>
                     );
                   }
+                  if (!m.content) {
+                    return null;
+                  }
                   return (
                     <div key={idx} className="flex items-start gap-3">
                       <div className="flex-1 min-w-0 space-y-2">
-                        {m.content && <><p className="text-xs text-troy-muted">{m.content.startsWith("**[") ? "Support specialist" : "Troy"}</p><MarkdownMessage content={m.content} /><MessageActions key={`${selectedThreadId}-${idx}`} content={m.content} threadId={selectedThreadId!} messageIndex={idx} streaming={submitting} /></>}
-                        {m.tool_calls && m.tool_calls.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {m.tool_calls.map((tc) => (
-                              <span
-                                key={tc.id}
-                                className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.05] text-troy-muted border border-white/[0.08]"
-                              >
-                                <Wrench size={10} className="text-troy-muted" />
-                                {tc.name}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                        <p className="text-xs text-troy-muted">{m.content.startsWith("**[") ? "Support specialist" : "Troy"}</p>
+                        <MarkdownMessage content={m.content} />
+                        <MessageActions key={`${selectedThreadId}-${idx}`} content={m.content} threadId={selectedThreadId!} messageIndex={idx} streaming={submitting} />
                       </div>
                     </div>
                   );
@@ -514,16 +501,16 @@ export default function SupportDeskPage() {
                         <LockKey size={15} weight="fill" className="text-troy-peach" />
                         <span className="text-xs font-semibold">Human Approval Required</span>
                       </div>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-troy-peach/10 border border-troy-peach/30 text-troy-peach">
-                        {threadData.interrupt_payload.tool_name}
+                      <span className="text-xs px-2.5 py-0.5 rounded-md bg-troy-peach/10 border border-troy-peach/30 text-troy-peach">
+                        {toolActivityLabel(threadData.interrupt_payload.tool_name)}
                       </span>
                     </div>
                     <p className="text-xs text-troy-text leading-relaxed">
                       {threadData.interrupt_payload.risk_reason}
                     </p>
-                    <pre className="text-[11px] font-mono bg-troy-navy p-2.5 rounded-lg border border-white/[0.1] overflow-x-auto text-troy-text">
-                      {JSON.stringify(threadData.interrupt_payload.args, null, 2)}
-                    </pre>
+                    <div className="bg-troy-navy p-3 rounded-lg border border-white/[0.1] overflow-x-auto">
+                      <ReadableData data={threadData.interrupt_payload.args} />
+                    </div>
                     <input
                       type="text"
                       value={approvalNote}
