@@ -2,12 +2,13 @@
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { customerReplyText, remarkReplyEmails } from "@/lib/reply-format";
 
 export function MarkdownMessage({ content }: { content: string }) {
   return (
     <div className="text-sm leading-relaxed text-zinc-200 space-y-2.5 break-words">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkReplyEmails]}
         components={{
           h1: ({ children }) => (
             <h1 className="text-base font-semibold text-zinc-100 mt-3 mb-1">{children}</h1>
@@ -78,7 +79,7 @@ export function MarkdownMessage({ content }: { content: string }) {
           hr: () => <hr className="border-white/10 my-2" />,
         }}
       >
-        {content}
+        {customerReplyText(content)}
       </ReactMarkdown>
     </div>
   );

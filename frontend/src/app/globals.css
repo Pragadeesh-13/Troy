@@ -43,16 +43,17 @@ body {
 
 /* A feathered highlight crosses the icon and text at a steady pace. */
 .troy-activity-shimmer {
-  color: #f4f4f5;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgb(255 255 255 / 0.4);
   mask-image: linear-gradient(
     90deg,
     transparent 0%,
     rgb(0 0 0 / 0.08) 12%,
-    rgb(0 0 0 / 0.35) 28%,
-    rgb(0 0 0 / 0.8) 42%,
+    rgb(0 0 0 / 0.5) 28%,
+    black 42%,
     black 50%,
-    rgb(0 0 0 / 0.8) 58%,
-    rgb(0 0 0 / 0.35) 72%,
+    black 58%,
+    rgb(0 0 0 / 0.5) 72%,
     rgb(0 0 0 / 0.08) 88%,
     transparent 100%
   );

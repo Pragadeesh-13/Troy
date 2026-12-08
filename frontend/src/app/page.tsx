@@ -112,7 +112,9 @@ export default function TroyWorkbenchPage() {
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [conversationClosed, setConversationClosed] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesViewportRef = useRef<HTMLDivElement | null>(null);
+  const followMessagesRef = useRef(true);
+  const responseControllerRef = useRef<AbortController | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingSentRef = useRef<number>(0);
   const [health, setHealth] = useState<{ online: boolean; model: string }>({ online: false, model: "bionic" });
@@ -195,8 +197,11 @@ export default function TroyWorkbenchPage() {
   );
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamingText, interrupt, activityHistories]);
+    const viewport = messagesViewportRef.current;
+    if (viewport && followMessagesRef.current) {
+      viewport.scrollTo({ top: viewport.scrollHeight, behavior: "auto" });
+    }
+  }, [messages, streamingText, interrupt, activityHistories, quickReplies, loading, conversationClosed]);
 
   useEffect(() => {
     const trimmed = input.trim();
@@ -263,6 +268,9 @@ export default function TroyWorkbenchPage() {
     if (!text || loading) return;
     setError(null);
     setReviewState(null);
+    followMessagesRef.current = true;
+    const controller = new AbortController();
+    responseControllerRef.current = controller;
     setLoading(true);
     setStreamingText("");
     const turn = messages.filter(message => message.role === "human").length + 1;
@@ -272,7 +280,7 @@ export default function TroyWorkbenchPage() {
     const updateActivity = (update: (steps: ActivityStep[]) => ActivityStep[]) => {
       setActivityHistories(previous => ({ ...previous, [threadId]: update(previous[threadId] || []) }));
     };
-    updateActivity(steps => startActivity(steps, turn, "Classifying request"));
+    updateActivity(steps => startActivity(steps, turn, "Thinking"));
     setQuickReplies([]);
     if (!customPrompt) setInput("");
 
@@ -315,13 +323,16 @@ export default function TroyWorkbenchPage() {
           updateActivity(steps => finishActivity(steps, "failed"));
           setError(detail);
         },
-      });
+      }, controller.signal);
     } catch (err) {
-      updateActivity(steps => finishActivity(steps, "failed"));
-      setError(err instanceof Error ? err.message : "Failed to reach Troy backend.");
+      if (!controller.signal.aborted) {
+        updateActivity(steps => finishActivity(steps, "failed"));
+        setError(err instanceof Error ? err.message : "Failed to reach Troy backend.");
+      }
     } finally {
       setStreamingText("");
       updateActivity(steps => finishActivity(steps, "interrupted"));
+      if (responseControllerRef.current === controller) responseControllerRef.current = null;
       setLoading(false);
     }
   }
@@ -479,8 +490,11 @@ export default function TroyWorkbenchPage() {
           </motion.div>
         ) : (
           /* Active Conversation Canvas */
-          <div className="w-full max-w-[760px] h-[calc(100dvh-96px)] max-h-[calc(100dvh-96px)] min-h-0 flex flex-col rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] p-4 sm:p-5 gap-3 overflow-hidden">
-            <div className="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1.5">
+          <div className="w-full max-w-[760px] min-h-0 flex-1 grid grid-rows-[minmax(0,1fr)_auto] rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] p-4 sm:p-5 gap-3 overflow-hidden">
+            <div ref={messagesViewportRef} onScroll={event => {
+              const viewport = event.currentTarget;
+              followMessagesRef.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80;
+            }} className="min-h-0 overflow-y-auto overscroll-contain space-y-4 pr-1.5 [overflow-anchor:none]">
               <AnimatePresence initial={false}>
                 {messages.map((m, idx) => {
                   if (m.role === "tool") {
@@ -540,7 +554,6 @@ export default function TroyWorkbenchPage() {
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
 
               {/* Customer-facing Pending Support Review Banner (operators approve in /support) */}
               <AnimatePresence>
@@ -582,6 +595,7 @@ export default function TroyWorkbenchPage() {
               )}
             </div>
 
+            <div className="min-w-0 space-y-3">
             {/* Conversation Ended Banner */}
             {conversationClosed && (
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between gap-3">
@@ -639,14 +653,17 @@ export default function TroyWorkbenchPage() {
                   className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-troy-text placeholder:text-troy-muted disabled:opacity-50 focus:outline-none"
                 />
                 <button
-                  type="submit"
-                  aria-label="Send message"
-                  disabled={loading || !!interrupt || conversationClosed || !input.trim()}
-                  className="h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition shrink-0"
+                  type={loading ? "button" : "submit"}
+                  aria-label={loading ? "Stop response" : "Send message"}
+                  title={loading ? "Stop response" : "Send message"}
+                  onClick={() => { if (loading) responseControllerRef.current?.abort(); }}
+                  disabled={!loading && (!!interrupt || conversationClosed || !input.trim())}
+                  className="cursor-pointer disabled:cursor-default h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition shrink-0"
                 >
-                  <ArrowUp size={16} weight="bold" />
+                  {loading ? <span aria-hidden="true" className="h-3 w-3 rounded-[2px] bg-black" /> : <ArrowUp size={16} weight="bold" />}
                 </button>
               </form>
+            </div>
             </div>
           </div>
         )}

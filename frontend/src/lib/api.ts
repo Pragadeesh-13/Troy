@@ -147,10 +147,12 @@ export async function streamChat(
   threadId: string,
   message: string,
   userEmail: string,
-  handlers: StreamHandlers
+  handlers: StreamHandlers,
+  signal?: AbortSignal
 ): Promise<void> {
   const res = await authFetch(`${API_BASE}/api/chat/stream`, {
     method: "POST",
+    signal,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ thread_id: threadId, message, user_email: userEmail }),
   });

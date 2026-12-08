@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Flag, X } from "@phosphor-icons/react";
+import { customerReplyText } from "@/lib/reply-format";
 import { reportAgentMessage } from "@/lib/api";
 
 export function MessageActions({ content, threadId, messageIndex, streaming = false }: {
@@ -31,7 +32,7 @@ export function MessageActions({ content, threadId, messageIndex, streaming = fa
     <div className="mt-2 flex items-center gap-1" role="group" aria-label="Reply actions">
       <button type="button" title={copied ? "Copied" : "Copy reply"} aria-label={copied ? "Copied" : "Copy reply"} className={iconButton} onClick={async () => {
         setCopyError("");
-        try { await navigator.clipboard.writeText(content); setCopied(true); }
+        try { await navigator.clipboard.writeText(customerReplyText(content)); setCopied(true); }
         catch { setCopyError("Could not copy. Please select and copy the reply."); }
       }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
       <button type="button" title={reported ? "Reply reported" : "Report reply"} aria-label={reported ? "Reply reported" : "Report reply"} disabled={streaming || reported} className={iconButton} onClick={() => {

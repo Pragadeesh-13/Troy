@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activitiesAfterResponse, startActivity, finishActivity, restoreActivity } from "../src/lib/activity-history.ts";
+import { activitiesAfterResponse, completedActivityLabel, startActivity, finishActivity, restoreActivity } from "../src/lib/activity-history.ts";
 
 test("advancing status retains earlier completed steps", () => {
   let steps = startActivity([], 1, "Retrieving account details");
@@ -43,7 +43,7 @@ test("activities stay between the replies that surrounded them in the stream", (
   let steps = startActivity([], 1, "Investigating issue", 0);
   steps = startActivity(steps, 1, "Retrieving account details", 1);
   steps = startActivity(steps, 1, "Investigating issue", 1);
-  steps = startActivity(steps, 1, "Preparing suggested replies", 2);
+  steps = startActivity(steps, 1, "Reviewing account permissions", 2);
   const order = [
     ...activitiesAfterResponse(steps, 1, 0).map(step => step.label),
     "I'll check your account",
@@ -53,10 +53,10 @@ test("activities stay between the replies that surrounded them in the stream", (
   ];
   assert.deepEqual(order, [
     "I'll check your account", "Retrieving account details",
-    "Here are your account details", "Preparing suggested replies",
+    "Here are your account details", "Reviewing account permissions",
   ]);
   const restored = restoreActivity(JSON.parse(JSON.stringify(steps)));
-  assert.equal(activitiesAfterResponse(restored, 1, 2)[0].label, "Preparing suggested replies");
+  assert.equal(activitiesAfterResponse(restored, 1, 2)[0].label, "Reviewing account permissions");
   assert.deepEqual(activitiesAfterResponse(restored, 2, 0), []);
 });
 
@@ -66,4 +66,37 @@ test("investigating is replaced by a reply or the next concrete status", () => {
   const next = startActivity(waiting, 1, "Retrieving account details");
   assert.deepEqual(next.map(step => step.label), ["Retrieving account details"]);
   assert.deepEqual(restoreActivity([{ turn: 1, label: "Investigating issue", status: "completed" }]), []);
+});
+
+test("suggestion preparation is hidden in live, restored and current history", () => {
+  assert.deepEqual(startActivity([], 1, "Preparing suggested replies"), []);
+  const old = [{ turn: 1, label: "Preparing suggested replies", status: "completed" }];
+  assert.deepEqual(restoreActivity(old), []);
+  assert.deepEqual(activitiesAfterResponse(old, 1, 0), []);
+});
+
+test("completed labels use past tense without changing running labels", () => {
+  assert.equal(completedActivityLabel("Retrieving account details"), "Retrieved account details");
+  assert.equal(completedActivityLabel("Reviewing recent sign-in activity"), "Reviewed recent sign-in activity");
+  assert.equal(completedActivityLabel("Sending a password reset link"), "Sent a password reset link");
+  assert.equal(completedActivityLabel("Classifying request"), "Request classified");
+  assert.equal(completedActivityLabel("Running system diagnostics"), "Ran system diagnostics");
+  assert.equal(startActivity([], 1, "Retrieving account details")[0].label, "Retrieving account details");
+});
+
+test("classification and investigation replace one another before the next reply", () => {
+  const classifying = startActivity([], 1, "Classifying request...");
+  const investigating = startActivity(classifying, 1, "Investigating issue");
+  assert.deepEqual(investigating.map(step => step.label), ["Investigating issue"]);
+  assert.deepEqual(finishActivity(investigating), []);
+  const saved = [{ turn: 1, label: "Classifying request", status: "completed" }];
+  assert.deepEqual(restoreActivity(saved), []);
+  assert.deepEqual(activitiesAfterResponse(saved, 1, 0), []);
+});
+
+test("general thinking and investigation remain temporary", () => {
+  const thinking = startActivity([], 1, "Thinking");
+  const investigating = startActivity(thinking, 1, "Investigating");
+  assert.deepEqual(investigating.map(step => step.label), ["Investigating"]);
+  assert.deepEqual(finishActivity(investigating), []);
 });

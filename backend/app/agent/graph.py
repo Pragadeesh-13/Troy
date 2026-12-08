@@ -7,6 +7,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.agent.providers import get_vertex_llm, message_text
 from app.agent.classifier import classify_categories, tools_for_categories
 from app.agent.prompts import TROY_SYSTEM_PROMPT
 from app.agent.state import TroyState
@@ -17,8 +18,10 @@ from app.mcp_server.server import call_mcp_tool, list_mcp_tools_schema
 from app.memory.store import add_customer_memory, get_customer_memories, log_tool_audit
 
 
-def get_default_llm() -> ChatOpenAI:
-    """Create the ChatOpenAI client pointing at the local Unsloth Studio OpenAI-compatible endpoint."""
+def get_default_llm() -> Any:
+    """Create the configured chat model with streaming and tool-call support."""
+    if settings.llm_provider == "vertex":
+        return get_vertex_llm()
     return ChatOpenAI(
         base_url=settings.llm_base_url,
         model=settings.llm_model,
@@ -243,7 +246,7 @@ def build_troy_graph(
             return {"trace": [{"node": "save_memory", "saved": False}]}
 
         last_msg = state["messages"][-1]
-        content = getattr(last_msg, "content", "")
+        content = message_text(getattr(last_msg, "content", ""))
         if isinstance(content, str) and content.strip():
             thread_id = config.get("configurable", {}).get("thread_id", "default")
             summary = content.strip()[:280]

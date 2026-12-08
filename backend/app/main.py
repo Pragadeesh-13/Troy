@@ -10,6 +10,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
+from app.agent.providers import message_text
 from app.agent.graph import build_troy_graph
 from app.agent.suggestions import generate_quick_replies
 from app.config import settings
@@ -78,7 +79,7 @@ def _serialize_messages(messages: list[Any]) -> list[dict[str, Any]]:
     serialized: list[dict[str, Any]] = []
     for m in messages:
         role = getattr(m, "type", "unknown")
-        content = getattr(m, "content", "")
+        content = message_text(getattr(m, "content", ""))
         tool_calls = getattr(m, "tool_calls", None)
         entry: dict[str, Any] = {"role": role, "content": content}
         if tool_calls:
@@ -99,7 +100,7 @@ def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
     reply = ""
     for m in reversed(messages):
         if getattr(m, "type", "") == "ai" and getattr(m, "content", ""):
-            reply = str(m.content)
+            reply = message_text(m.content)
             break
 
     return {
@@ -376,6 +377,15 @@ def _tool_status_from_event(ev: dict[str, Any]) -> str:
     return "Investigating issue"
 
 
+def _reasoning_status_from_event(ev: dict[str, Any]) -> str:
+    state_input = (ev.get("data") or {}).get("input") or {}
+    messages = state_input.get("messages", []) if isinstance(state_input, dict) else []
+    last = messages[-1] if messages else None
+    if getattr(last, "type", "") == "tool" and str(getattr(last, "name", "")).startswith(("get_", "check_", "track_", "compare_")):
+        return "Investigating"
+    return "Thinking"
+
+
 def _sse_event(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload)}\n\n"
 
@@ -399,7 +409,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
     async def event_generator():
         t0 = time.monotonic()
         LIVE_STREAMS[req.thread_id] = ""
-        yield _sse_event("status", {"message": "Classifying request..."})
+        yield _sse_event("status", {"message": "Classifying request" if settings.enable_classifier else "Thinking"})
         try:
             async for ev in graph.astream_events(
                 {
@@ -414,14 +424,14 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
                 node = meta.get("langgraph_node")
 
                 if kind == "on_chain_start" and node == "agent":
-                    yield _sse_event("status", {"message": "Investigating issue"})
+                    yield _sse_event("status", {"message": _reasoning_status_from_event(ev)})
                 elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
                     tool = (ev.get("data") or {}).get("tool", "")
                     label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
                     yield _sse_event("status", {"message": label})
                 elif kind == "on_chat_model_stream" and node == "agent":
                     chunk = (ev.get("data") or {}).get("chunk")
-                    text = getattr(chunk, "content", "") if chunk is not None else ""
+                    text = message_text(getattr(chunk, "content", "")) if chunk is not None else ""
                     if isinstance(text, str) and text:
                         LIVE_STREAMS[req.thread_id] = LIVE_STREAMS.get(req.thread_id, "") + text
                         yield _sse_event("token", {"token": text, "message_id": getattr(chunk, "id", None) or ev.get("run_id")})
@@ -432,7 +442,6 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
             _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
             resp = _build_chat_response(req.thread_id, snapshot)
             if resp["status"] == "completed" and resp["reply"] and not resp["conversation_closed"]:
-                yield _sse_event("status", {"message": "Preparing suggested replies"})
                 resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
             else:
                 resp["suggestions"] = []
@@ -511,13 +520,15 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
                 kind = ev.get("event")
                 meta = ev.get("metadata") or {}
                 node = meta.get("langgraph_node")
-                if kind == "on_custom_event" and ev.get("name") == "tool_progress":
+                if kind == "on_chain_start" and node == "agent":
+                    yield _sse_event("status", {"message": _reasoning_status_from_event(ev)})
+                elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
                     tool = (ev.get("data") or {}).get("tool", "")
                     label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
                     yield _sse_event("status", {"message": label})
                 elif kind == "on_chat_model_stream" and node == "agent":
                     chunk = (ev.get("data") or {}).get("chunk")
-                    text = getattr(chunk, "content", "") if chunk is not None else ""
+                    text = message_text(getattr(chunk, "content", "")) if chunk is not None else ""
                     if isinstance(text, str) and text:
                         LIVE_STREAMS[thread_id] = LIVE_STREAMS.get(thread_id, "") + text
                         yield _sse_event("token", {"token": text, "message_id": getattr(chunk, "id", None) or ev.get("run_id")})
@@ -624,11 +635,12 @@ async def report_message(thread_id: str, body: MessageReportRequest, request: Re
     if body.message_index >= len(messages):
         raise HTTPException(404, "Reply not found.")
     message = messages[body.message_index]
-    if getattr(message, "type", "") != "ai" or not isinstance(message.content, str) or not message.content.strip():
+    content = message_text(message.content)
+    if getattr(message, "type", "") != "ai" or not content.strip():
         raise HTTPException(422, "Only agent replies can be reported.")
-    if body.message_content is not None and body.message_content != message.content:
+    if body.message_content is not None and body.message_content != content:
         raise HTTPException(409, "The reply changed. Refresh the conversation and try again.")
-    report_id = report_agent_message(thread_id, body.message_index, request.state.user["email"], message.content, reason)
+    report_id = report_agent_message(thread_id, body.message_index, request.state.user["email"], content, reason)
     return {"id": report_id, "reported": True}
 
 
