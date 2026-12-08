@@ -25,7 +25,7 @@ async def protect(request: Request, call_next):
         from app.config import settings
         if not settings.database_url:
             return JSONResponse({'detail': 'Customer portal requires PostgreSQL. Configure DATABASE_URL.'}, 503)
-        if (request.method == 'DELETE' and path.startswith('/api/tickets/')) or path.startswith('/api/approvals') or path in ('/api/tickets/clear', '/api/metrics') or path.endswith(('/reply', '/close')):
+        if (request.method == 'DELETE' and path.startswith('/api/tickets/')) or path.startswith('/api/approvals') or path in ('/api/tickets/clear', '/api/metrics') or path.endswith(('/reply', '/close', '/troy-mode')):
             return JSONResponse({'detail': 'Support access required.'}, 403)
         if path.startswith('/api/memory/') and path.split('/api/memory/', 1)[1].lower() != user['email'].lower():
             return JSONResponse({'detail': 'Access denied.'}, 403)

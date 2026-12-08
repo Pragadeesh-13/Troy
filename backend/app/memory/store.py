@@ -55,6 +55,9 @@ CREATE TABLE IF NOT EXISTS support_tickets (
     pending_args_json TEXT,
     pending_risk_reason TEXT,
     is_typing INTEGER NOT NULL DEFAULT 0,
+    message_count INTEGER NOT NULL DEFAULT 0,
+    troy_paused INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -79,6 +82,13 @@ def init_memory_db(db_path: Path | None = None) -> Path:
         cols = {r[1] for r in conn.execute("PRAGMA table_info(support_tickets)").fetchall()}
         if "is_typing" not in cols:
             conn.execute("ALTER TABLE support_tickets ADD COLUMN is_typing INTEGER NOT NULL DEFAULT 0")
+        if "created_at" not in cols:
+            conn.execute("ALTER TABLE support_tickets ADD COLUMN created_at TEXT")
+            conn.execute("UPDATE support_tickets SET created_at = updated_at WHERE created_at IS NULL")
+        if "message_count" not in cols:
+            conn.execute("ALTER TABLE support_tickets ADD COLUMN message_count INTEGER NOT NULL DEFAULT 0")
+        if "troy_paused" not in cols:
+            conn.execute("ALTER TABLE support_tickets ADD COLUMN troy_paused INTEGER NOT NULL DEFAULT 0")
         conn.commit()
     return target
 
@@ -199,6 +209,7 @@ def upsert_support_ticket(
     pending_args: dict[str, Any] | None = None,
     pending_risk_reason: str | None = None,
     is_typing: bool = False,
+    message_count: int | None = None,
     db_path: Path | None = None,
 ) -> None:
     """Insert or update an active support ticket/thread for the Support Desk queue."""
@@ -207,8 +218,8 @@ def upsert_support_ticket(
             """
             INSERT INTO support_tickets (
                 thread_id, user_email, customer_name, category, last_message,
-                status, pending_tool, pending_args_json, pending_risk_reason, is_typing, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                status, pending_tool, pending_args_json, pending_risk_reason, is_typing, message_count, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
             ON CONFLICT(thread_id) DO UPDATE SET
                 user_email = CASE WHEN excluded.user_email != '' THEN excluded.user_email ELSE support_tickets.user_email END,
                 customer_name = CASE WHEN excluded.customer_name != '' THEN excluded.customer_name ELSE support_tickets.customer_name END,
@@ -219,6 +230,7 @@ def upsert_support_ticket(
                 pending_args_json = excluded.pending_args_json,
                 pending_risk_reason = excluded.pending_risk_reason,
                 is_typing = excluded.is_typing,
+                message_count = CASE WHEN ? IS NOT NULL THEN excluded.message_count ELSE support_tickets.message_count END,
                 updated_at = datetime('now')
             """,
             (
@@ -232,6 +244,8 @@ def upsert_support_ticket(
                 json.dumps(pending_args) if pending_args is not None else None,
                 pending_risk_reason,
                 1 if is_typing else 0,
+                int(message_count) if message_count is not None else 0,
+                message_count,
             ),
         )
 
@@ -248,8 +262,8 @@ def set_ticket_typing(
         conn.execute(
             """
             INSERT INTO support_tickets (
-                thread_id, user_email, customer_name, category, last_message, status, is_typing, updated_at
-            ) VALUES (?, ?, ?, 'general_support', '', 'active', ?, datetime('now'))
+                thread_id, user_email, customer_name, category, last_message, status, is_typing, created_at, updated_at
+            ) VALUES (?, ?, ?, 'general_support', '', 'active', ?, datetime('now'), datetime('now'))
             ON CONFLICT(thread_id) DO UPDATE SET
                 user_email = CASE WHEN excluded.user_email != '' THEN excluded.user_email ELSE support_tickets.user_email END,
                 customer_name = CASE WHEN excluded.customer_name != '' THEN excluded.customer_name ELSE support_tickets.customer_name END,
@@ -277,6 +291,7 @@ def list_support_tickets(limit: int = 50, db_path: Path | None = None) -> list[d
         raw_args = item.pop("pending_args_json", None)
         item["pending_args"] = json.loads(raw_args) if raw_args else None
         item["is_typing"] = bool(item.get("is_typing", 0))
+        item["troy_paused"] = bool(item.get("troy_paused", 0))
         tickets.append(item)
     return tickets
 
@@ -297,6 +312,32 @@ def close_support_ticket(thread_id: str, db_path: Path | None = None) -> bool:
         ).rowcount > 0
 
 
+def reset_stale_thinking_tickets(active_thread_ids: set[str] | None = None, db_path: Path | None = None) -> int:
+    """Recover tickets left in 'troy_thinking' after a stopped stream or server restart."""
+    active = active_thread_ids or set()
+    with get_memory_conn(db_path) as conn:
+        if active:
+            placeholders = ",".join("?" for _ in active)
+            cur = conn.execute(
+                f"UPDATE support_tickets SET status='active', is_typing=0, updated_at=datetime('now') WHERE status='troy_thinking' AND thread_id NOT IN ({placeholders})",
+                tuple(active),
+            )
+        else:
+            cur = conn.execute(
+                "UPDATE support_tickets SET status='active', is_typing=0, updated_at=datetime('now') WHERE status='troy_thinking'"
+            )
+        return int(cur.rowcount)
+
+
+def set_ticket_troy_paused(thread_id: str, paused: bool, db_path: Path | None = None) -> bool:
+    """Pause or resume Troy's automated replies on a support ticket (human takeover)."""
+    with get_memory_conn(db_path) as conn:
+        return conn.execute(
+            "UPDATE support_tickets SET troy_paused = ?, updated_at = datetime('now') WHERE thread_id = ?",
+            (1 if paused else 0, thread_id),
+        ).rowcount > 0
+
+
 def delete_support_ticket(thread_id: str, db_path: Path | None = None) -> bool:
     """Remove a queue entry without deleting its conversation or audit history."""
     with get_memory_conn(db_path) as conn:
@@ -313,6 +354,7 @@ def get_support_ticket(thread_id: str, db_path: Path | None = None) -> dict[str,
     raw_args = item.pop("pending_args_json", None)
     item["pending_args"] = json.loads(raw_args) if raw_args else None
     item["is_typing"] = bool(item.get("is_typing", 0))
+    item["troy_paused"] = bool(item.get("troy_paused", 0))
     return item
 
 

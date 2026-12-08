@@ -112,6 +112,7 @@ export default function TroyWorkbenchPage() {
   }, [activityHistories, activityLoaded]);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [pendingCustomerAction, setPendingCustomerAction] = useState<ChatResponse["pending_customer_action"]>(null);
+  const [troyPaused, setTroyPaused] = useState(false);
   const [triggeringEvent, setTriggeringEvent] = useState(false);
   const [ticketClosed, setTicketClosed] = useState(false);
   const [conversationClosed, setConversationClosed] = useState<boolean>(false);
@@ -172,6 +173,7 @@ export default function TroyWorkbenchPage() {
           setTrace(data.trace || []);
           setInterrupt(data.interrupt_payload || null);
           setPendingCustomerAction(data.pending_customer_action || null);
+          setTroyPaused(Boolean(data.troy_paused));
           setConversationClosed(Boolean(data.conversation_closed));
           setTicketClosed(data.ticket_status === "closed");
         })
@@ -244,6 +246,7 @@ export default function TroyWorkbenchPage() {
         const latest = await fetchThread(threadId);
         setReviewState(latest.review_state || null);
         setPendingCustomerAction(latest.pending_customer_action || null);
+        setTroyPaused(Boolean(latest.troy_paused));
         if (latest.streaming_reply) {
           setStreamingText(latest.streaming_reply);
         } else {
@@ -288,7 +291,9 @@ export default function TroyWorkbenchPage() {
     const updateActivity = (update: (steps: ActivityStep[]) => ActivityStep[]) => {
       setActivityHistories(previous => ({ ...previous, [threadId]: update(previous[threadId] || []) }));
     };
-    updateActivity(steps => startActivity(steps, turn, "Thinking"));
+    if (!troyPaused) {
+      updateActivity(steps => startActivity(steps, turn, "Thinking"));
+    }
     setQuickReplies([]);
     if (!customPrompt) setInput("");
 
@@ -322,6 +327,7 @@ export default function TroyWorkbenchPage() {
           setTrace(res.trace);
           setInterrupt(res.interrupt_payload);
           setPendingCustomerAction(res.pending_customer_action || null);
+          setTroyPaused(Boolean(res.troy_paused));
           setQuickReplies(res.suggestions || []);
           setConversationClosed(Boolean(res.conversation_closed));
           setTicketClosed(res.ticket_status === "closed");
@@ -366,6 +372,7 @@ export default function TroyWorkbenchPage() {
       setReviewState(null);
       setInterrupt(null);
       setPendingCustomerAction(null);
+      setTroyPaused(false);
       setQuickReplies([]);
       setConversationClosed(false);
       setThreadId(fresh);
@@ -629,37 +636,32 @@ export default function TroyWorkbenchPage() {
             <div className="min-w-0 space-y-3">
             {/* Conversation Ended Banner */}
             {conversationClosed && (
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs text-emerald-200">
-                  <CheckCircle size={15} weight="fill" className="shrink-0" />
-                  <span>{ticketClosed ? "Conversation closed" : "Issue resolved"} — conversation ended.</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleNewThread}
-                  className="px-2.5 py-1 rounded-lg bg-troy-peach text-troy-navy text-[11px] font-semibold hover:bg-[#ffd5be] transition shrink-0"
-                >
-                  New Message
-                </button>
+              <div className="rounded-2xl bg-[#39FF88] px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-[#062012] shadow-[0_6px_24px_rgba(57,255,136,0.28)]">
+                <CheckCircle size={15} weight="fill" className="shrink-0" />
+                <span>{ticketClosed ? "Conversation closed" : "Issue resolved"} — conversation ended.</span>
               </div>
             )}
 
-            {/* Simulated CRM Customer Action Trigger (pushes event flag directly to Troy) */}
+            {/* Minimal Human Takeover Indicator */}
+            {troyPaused && !conversationClosed && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-troy-peach/25 bg-troy-navy/85 px-3 py-1 text-[11px] text-troy-muted w-fit">
+                <UserCheck size={13} className="text-troy-peach shrink-0" />
+                <span>You&apos;re now chatting directly with a support specialist.</span>
+              </div>
+            )}
+
+            {/* Minimal Simulated CRM Action Pill */}
             {pendingCustomerAction && !loading && !interrupt && !conversationClosed && (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-troy-peach/25 bg-troy-navy/85 px-3.5 py-2">
-                <div className="flex items-center gap-2 text-xs text-troy-muted min-w-0">
-                  <Key size={14} className="text-troy-peach shrink-0" />
-                  <span className="truncate">Waiting for customer action in CRM</span>
-                </div>
+              <div className="flex items-center">
                 <button
                   type="button"
                   disabled={triggeringEvent}
                   onClick={handleSimulateCustomerAction}
                   title={pendingCustomerAction.description}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-troy-peach px-3 py-1.5 text-xs font-semibold text-troy-navy hover:bg-[#ffd5be] disabled:opacity-50 active:scale-[0.98] transition shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-troy-peach/30 bg-troy-peach/10 px-3 py-1 text-[11px] font-medium text-troy-peach hover:bg-troy-peach hover:text-troy-navy disabled:opacity-50 active:scale-[0.98] transition"
                 >
-                  <CheckCircle size={14} weight="bold" />
-                  {triggeringEvent ? "Updating..." : pendingCustomerAction.label}
+                  <Key size={12} />
+                  <span>{triggeringEvent ? "Updating..." : pendingCustomerAction.label}</span>
                 </button>
               </div>
             )}
@@ -696,7 +698,7 @@ export default function TroyWorkbenchPage() {
                   disabled={loading || !!interrupt || conversationClosed}
                   placeholder={
                     conversationClosed
-                      ? `${ticketClosed ? "Conversation closed" : "Issue resolved"}. Click New Message to start a new chat.`
+                      ? `${ticketClosed ? "Conversation closed" : "Issue resolved"}. Start a new chat to continue.`
                       : interrupt
                       ? "Awaiting support specialist review..."
                       : "Message Troy..."

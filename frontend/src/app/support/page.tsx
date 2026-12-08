@@ -1,14 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowUp,
   CaretDown,
   CaretRight,
+  Check,
   CheckCircle,
   LockKey,
+  Pause,
+  Play,
   Ticket,
+  Trash,
   Funnel,
   XCircle,
 } from "@phosphor-icons/react";
@@ -20,9 +24,11 @@ import {
   fetchThread,
   observeThread,
   closeTicket,
+  deleteTicket,
   fetchCrmUsers,
   fetchTickets,
   sendSupportReply,
+  setTroyPaused,
   streamApproval,
 } from "@/lib/api";
 import { statusIcon, ThinkingIndicator } from "@/components/ThinkingIndicator";
@@ -43,6 +49,17 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 function readable(value: string) {
   return CATEGORY_LABELS[value] || value.replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+}
+
+function formatTicketTimestamp(value?: string | null) {
+  if (!value) return "Unavailable";
+  const normalized = value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
 }
 
 function AnimatedDots({ label }: { label: string }) {
@@ -107,8 +124,21 @@ export default function SupportDeskPage() {
   const [replyInput, setReplyInput] = useState<string>("");
   const [streamingStatus, setStreamingStatus] = useState("Thinking");
   const [closing, setClosing] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [togglingTroy, setTogglingTroy] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [detailTab, setDetailTab] = useState<"details" | "conversation">("conversation");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [seenCounts, setSeenCounts] = useState<Record<string, number>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("troy_support_seen_counts") || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch {
+      return {};
+    }
+  });
   const [categoryFilterOpen, setCategoryFilterOpen] = useState(false);
+  const filterMenuRef = useRef<HTMLDivElement | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -122,15 +152,51 @@ export default function SupportDeskPage() {
     }
   }, []);
 
-  const filteredTickets = useMemo(() => {
+  useEffect(() => {
+    if (!categoryFilterOpen) return;
+    function handleOutside(event: MouseEvent) {
+      if (filterMenuRef.current && !filterMenuRef.current.contains(event.target as Node)) {
+        setCategoryFilterOpen(false);
+      }
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setCategoryFilterOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [categoryFilterOpen]);
+
+  const statusFilteredTickets = useMemo(() => {
     return tickets.filter(ticket => {
-      if (categoryFilter !== "all" && ticket.category !== categoryFilter) return false;
       if (filter === "all") return true;
       if (filter === "active") return !["resolved", "closed"].includes(ticket.status);
       if (filter === "resolved") return ["resolved", "closed"].includes(ticket.status);
       return ticket.status === filter;
     });
-  }, [tickets, filter, categoryFilter]);
+  }, [tickets, filter]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const ticket of statusFilteredTickets) {
+      counts[ticket.category] = (counts[ticket.category] || 0) + 1;
+    }
+    return counts;
+  }, [statusFilteredTickets]);
+
+  const filteredTickets = useMemo(() => {
+    if (selectedCategories.length === 0) return statusFilteredTickets;
+    return statusFilteredTickets.filter(ticket => selectedCategories.includes(ticket.category));
+  }, [statusFilteredTickets, selectedCategories]);
+
+  function toggleCategory(value: string) {
+    setSelectedCategories(prev =>
+      prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value]
+    );
+  }
 
   useEffect(() => {
     loadTickets();
@@ -144,6 +210,21 @@ export default function SupportDeskPage() {
   );
   const selectedThreadId = selectedTicket?.thread_id ?? null;
   const threadData = loadedThread?.thread_id === selectedThreadId ? loadedThread : null;
+
+  useEffect(() => {
+    if (!selectedTicket) return;
+    const count = selectedTicket.message_count || 0;
+    if (count <= (seenCounts[selectedTicket.thread_id] || 0)) return;
+    setSeenCounts(prev => {
+      const next = { ...prev, [selectedTicket.thread_id]: count };
+      try {
+        sessionStorage.setItem("troy_support_seen_counts", JSON.stringify(next));
+      } catch {
+        // Keep in memory if sessionStorage is unavailable.
+      }
+      return next;
+    });
+  }, [selectedTicket, seenCounts]);
 
   useEffect(() => {
     if (!selectedThreadId) return;
@@ -233,6 +314,37 @@ export default function SupportDeskPage() {
     finally { setClosing(false); }
   }
 
+  async function handleDeleteTicket(threadId: string) {
+    if (deletingId || submitting) return;
+    setDeletingId(threadId);
+    setError(null);
+    try {
+      await deleteTicket(threadId);
+      if (preferredThreadId === threadId) setSelectedThreadId(null);
+      if (loadedThread?.thread_id === threadId) setThreadData(null);
+      await loadTickets();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete ticket.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function handleToggleTroy(paused: boolean) {
+    if (!selectedThreadId || togglingTroy || submitting) return;
+    setTogglingTroy(true);
+    setError(null);
+    try {
+      await setTroyPaused(selectedThreadId, paused);
+      setThreadData(prev => (prev && prev.thread_id === selectedThreadId ? { ...prev, troy_paused: paused } : prev));
+      await loadTickets();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update Troy status.");
+    } finally {
+      setTogglingTroy(false);
+    }
+  }
+
   async function handleSendReply() {
     const text = replyInput.trim();
     if (!selectedThreadId || !text || submitting) return;
@@ -257,30 +369,101 @@ export default function SupportDeskPage() {
       <TopBar />
 
       {/* Main Split View */}
-      <main className="relative z-10 flex-1 min-h-0 max-w-6xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[410px_minmax(0,1fr)] gap-4 overflow-hidden">
         {/* Left: Active Tickets Queue */}
-        <section className="md:col-span-4 min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+        <section className="min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
           <div className="p-4 border-b border-white/[0.08] space-y-3">
             <div className="flex items-center justify-between">
               <h1 className="text-sm font-semibold text-troy-text flex items-center gap-2">
                 <Ticket size={15} className="text-troy-muted" />
-                Active Tickets
+                <span>Tickets</span>
+                <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium text-troy-muted tabular-nums">
+                  {filteredTickets.length}
+                </span>
               </h1>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-troy-muted tabular-nums whitespace-nowrap">Total: {filteredTickets.length}</span>
-                <button type="button" title="Filter by category" aria-label="Filter by category" aria-expanded={categoryFilterOpen} onClick={() => setCategoryFilterOpen(open => !open)}
-                  className={`cursor-pointer flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach/10 focus-visible:outline-2 focus-visible:outline-troy-peach ${categoryFilter !== "all" ? "text-troy-peach" : "text-troy-muted"}`}><Funnel size={17} weight={categoryFilter !== "all" ? "fill" : "regular"} /></button>
+              <div className="relative flex items-center" ref={filterMenuRef}>
+                <button
+                  type="button"
+                  title="Filter by category"
+                  aria-label="Filter by category"
+                  aria-expanded={categoryFilterOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setCategoryFilterOpen(open => !open)}
+                  className={`relative flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach/10 focus-visible:outline-2 focus-visible:outline-troy-peach ${categoryFilterOpen || selectedCategories.length > 0 ? "text-troy-peach bg-troy-peach/10" : "text-troy-muted"}`}
+                >
+                  <Funnel size={17} weight={selectedCategories.length > 0 ? "fill" : "regular"} />
+                  {selectedCategories.length > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-troy-peach px-1 text-[10px] font-semibold text-troy-navy tabular-nums">
+                      {selectedCategories.length}
+                    </span>
+                  )}
+                </button>
+
+                {categoryFilterOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Filter by issue category"
+                    className="absolute right-0 top-full mt-2 z-50 w-64 rounded-2xl border border-white/[0.14] bg-[#0e1b2e]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.75)] py-1.5"
+                  >
+                    <div className="max-h-72 overflow-y-auto py-0.5">
+                      {Object.entries(CATEGORY_LABELS).map(([value, label]) => {
+                        const checked = selectedCategories.includes(value);
+                        const count = categoryCounts[value] || 0;
+                        return (
+                          <label
+                            key={value}
+                            className={`group flex items-center justify-between gap-3 px-3.5 py-2 text-xs transition cursor-pointer ${
+                              checked ? "bg-troy-peach/10 text-troy-text" : "text-troy-text/90 hover:bg-white/[0.06]"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={submitting}
+                                onChange={() => toggleCategory(value)}
+                                className="sr-only"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
+                                  checked
+                                    ? "border-troy-peach bg-troy-peach text-troy-navy shadow-[0_0_8px_rgba(255,196,163,0.28)]"
+                                    : "border-white/25 bg-white/[0.04] group-hover:border-troy-peach/60"
+                                }`}
+                              >
+                                {checked && <Check size={11} weight="bold" />}
+                              </span>
+                              <span className="truncate">{label}</span>
+                            </span>
+                            <span className="text-[11px] text-troy-muted tabular-nums shrink-0">{count}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <div className="mt-1 border-t border-white/[0.08] px-3.5 pt-2 pb-1 flex items-center justify-between text-xs">
+                      <button
+                        type="button"
+                        disabled={selectedCategories.length === 0 || submitting}
+                        onClick={() => setSelectedCategories([])}
+                        className="text-troy-muted hover:text-troy-peach disabled:opacity-35 transition"
+                      >
+                        Clear filters
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCategoryFilterOpen(false)}
+                        className="font-medium text-troy-peach hover:underline"
+                      >
+                        Done
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-
-            {categoryFilterOpen && <label className="block text-xs text-troy-muted">Issue category
-              <select disabled={submitting} value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} className="mt-1 w-full rounded-lg border border-troy-muted/20 bg-troy-navy p-2 text-sm text-troy-text focus:outline-troy-peach">
-                <option value="all">All categories</option>
-                {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>}
             {error && <p role="alert" className="text-xs text-rose-200">{error}</p>}
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto">
               {(
                 [
                   { id: "all", label: "All" },
@@ -293,7 +476,7 @@ export default function SupportDeskPage() {
                   key={tab.id}
                   type="button"
                   disabled={submitting} onClick={() => setFilter(tab.id)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+                  className={`whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border transition ${
                     filter === tab.id
                       ? "bg-troy-peach text-troy-navy border-troy-peach"
                       : "bg-troy-navy/90 text-troy-muted border-troy-muted/20 hover:bg-troy-peach/10 hover:border-troy-peach/30"
@@ -314,48 +497,82 @@ export default function SupportDeskPage() {
 
             {filteredTickets.map((t, index) => {
               const isSelected = t.thread_id === selectedThreadId;
+              const isResolved = ["resolved", "closed"].includes(t.status);
+              const isApproval = t.status === "awaiting_approval";
+              const unreadCount = isSelected ? 0 : Math.max(0, (t.message_count || 0) - (seenCounts[t.thread_id] || 0));
+              const cardClasses = isResolved
+                ? isSelected
+                  ? "bg-[#4DFF91] border-white/80 shadow-[0_6px_24px_rgba(57,255,136,0.35)]"
+                  : "bg-[#39FF88] border-transparent hover:bg-[#52FF96]"
+                : isApproval
+                  ? isSelected
+                    ? "bg-[#FFEB70] border-white/80 shadow-[0_6px_24px_rgba(255,228,77,0.35)]"
+                    : "bg-[#FFE44D] border-transparent hover:bg-[#FFEA6B]"
+                  : isSelected
+                    ? "bg-[#FFB085] border-white/80 shadow-[0_6px_24px_rgba(255,159,110,0.35)]"
+                    : "bg-[#FF9F6E] border-transparent hover:bg-[#FFA97D]";
+              const titleColor = isResolved ? "text-[#062012]" : isApproval ? "text-[#1F1A00]" : "text-[#241005]";
+              const mutedColor = isResolved ? "text-[#103D24]" : isApproval ? "text-[#473D06]" : "text-[#4A2310]";
+              const labelColor = isResolved ? "text-[#062012]" : isApproval ? "text-[#1F1A00]" : "text-[#241005]";
+              const badgeColor = isResolved
+                ? "bg-[#062012] text-[#4DFF91]"
+                : isApproval
+                  ? "bg-[#1F1A00] text-[#FFE44D]"
+                  : "bg-[#241005] text-[#FFB085]";
+              const rightPad = isResolved && unreadCount > 0 ? "pr-16" : isResolved || unreadCount > 0 ? "pr-8" : "";
               return (
                 <div
                   key={t.thread_id}
-                  className={`flex items-center w-full rounded-2xl border transition ${
-                    isSelected
-                      ? "bg-troy-peach/10 border-troy-peach/40"
-                      : "bg-troy-navy/70 border-troy-muted/15 hover:bg-troy-peach/5 hover:border-troy-peach/25"
-                  }`}
+                  className={`relative w-full rounded-2xl border transition ${cardClasses}`}
                 >
-                  <button type="button" disabled={submitting} onClick={() => setSelectedThreadId(t.thread_id)} aria-pressed={isSelected} className="flex-1 min-w-0 text-left p-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-troy-peach">
-                  <div className="mb-2">
-                    <span className="text-xs font-medium text-troy-peach tabular-nums">Ticket {String(index + 1).padStart(2, "0")}</span>
-                  </div>
-                  <div className="mb-1">
-                    <span className="text-sm font-semibold text-troy-text truncate">
+                  <button type="button" disabled={submitting} onClick={() => setSelectedThreadId(t.thread_id)} aria-pressed={isSelected} className="w-full min-w-0 text-left px-3.5 py-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-troy-peach">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-bold tabular-nums ${labelColor}`}>
+                        {isResolved && <CheckCircle size={13} weight="fill" aria-hidden="true" />}
+                        {isApproval && <LockKey size={13} weight="fill" aria-hidden="true" />}
+                        <span>Ticket {String(index + 1).padStart(2, "0")}</span>
+                      </span>
+                      <span className={`text-[11px] font-bold truncate ${mutedColor}`}>{readable(t.category)}</span>
+                    </div>
+                    <div className={`text-sm font-bold truncate mb-0.5 ${titleColor}`}>
                       {t.customer_name || t.user_email || "Anonymous User"}
-                    </span>
-
-                  </div>
-
-                  <p className="text-xs text-troy-muted truncate mb-2">{t.user_email || "Email unavailable"}</p>
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-troy-muted mb-1.5">
-                    <span>Category: {readable(t.category)}</span>
-                    {t.pending_tool && (
-                      <>
-                        <span>·</span>
-                        <span className="text-troy-text">Action: {readable(t.pending_tool)}</span>
-                      </>
+                    </div>
+                    {(t.pending_tool || t.is_typing) && (
+                      <div className={`flex flex-wrap items-center gap-1.5 text-[11px] font-bold mb-0.5 ${labelColor}`}>
+                        {t.pending_tool && <span>Action: {readable(t.pending_tool)}</span>}
+                        {t.pending_tool && t.is_typing && <span>·</span>}
+                        {t.is_typing && <span>typing...</span>}
+                      </div>
                     )}
-                    {t.is_typing && (
-                      <>
-                        <span>·</span>
-                        <span className="text-troy-text">typing...</span>
-                      </>
-                    )}
-                  </div>
-
-                  <p className="text-sm text-troy-muted line-clamp-2 leading-relaxed">
-                    {t.last_message || (t.is_typing ? "Customer is typing..." : "No messages yet")}
-                  </p>
+                    <p className={`text-xs truncate leading-relaxed ${mutedColor} ${rightPad}`}>
+                      {t.last_message || (t.is_typing ? "Customer is typing..." : "No messages yet")}
+                    </p>
                   </button>
-
+                  {(unreadCount > 0 || isResolved) && (
+                    <div className="absolute bottom-2 right-2.5 flex items-center gap-1.5">
+                      {unreadCount > 0 && (
+                        <span
+                          aria-label={`${unreadCount} unread messages`}
+                          title={`${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`}
+                          className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${badgeColor}`}
+                        >
+                          {unreadCount}
+                        </span>
+                      )}
+                      {isResolved && (
+                        <button
+                          type="button"
+                          disabled={deletingId === t.thread_id || submitting}
+                          onClick={() => handleDeleteTicket(t.thread_id)}
+                          title="Delete closed ticket"
+                          aria-label={`Delete ticket ${String(index + 1).padStart(2, "0")}`}
+                          className="flex h-7 w-7 items-center justify-center rounded-full text-[#2E464B] hover:bg-black/10 hover:text-[#0F171A] disabled:opacity-40 transition"
+                        >
+                          <Trash size={14} />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -363,7 +580,7 @@ export default function SupportDeskPage() {
         </section>
 
         {/* Right: Ticket Transcript & Approval Console */}
-        <section className="md:col-span-8 min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+        <section className="min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
           {!selectedTicket ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-zinc-500 space-y-2">
               <Ticket size={28} className="text-zinc-600" />
@@ -374,26 +591,82 @@ export default function SupportDeskPage() {
             </div>
           ) : (
             <>
-              <div className="px-5 py-3.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs text-troy-peach mb-1 tabular-nums">Ticket {String(filteredTickets.findIndex(ticket => ticket.thread_id === selectedThreadId) + 1).padStart(2, "0")}</p>
-                  <h2 className="text-base font-semibold text-troy-text break-words">
-                    {selectedTicket.customer_name || selectedTicket.user_email || "Guest customer"}
-                  </h2>
+              <div className="px-5 py-3.5 border-b border-white/[0.08] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs text-troy-peach mb-1 tabular-nums">Ticket {String(filteredTickets.findIndex(ticket => ticket.thread_id === selectedThreadId) + 1).padStart(2, "0")}</p>
+                    <h2 className="text-base font-semibold text-troy-text break-words">
+                      {selectedTicket.customer_name || selectedTicket.user_email || "Guest customer"}
+                    </h2>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!["closed", "resolved"].includes(selectedTicket.status) ? (
+                      <>
+                        {(() => {
+                          const troyPaused = Boolean(threadData?.troy_paused ?? selectedTicket.troy_paused);
+                          return (
+                            <button
+                              type="button"
+                              disabled={togglingTroy || submitting || closing}
+                              onClick={() => handleToggleTroy(!troyPaused)}
+                              title={troyPaused ? "Let Troy resume replying to this customer" : "Pause Troy so you can speak directly with the customer"}
+                              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium border transition disabled:opacity-40 ${
+                                troyPaused
+                                  ? "border-[#4DFF91]/40 bg-[#4DFF91]/15 text-[#4DFF91] hover:bg-[#4DFF91]/25"
+                                  : "border-amber-400/35 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20"
+                              }`}
+                            >
+                              {troyPaused ? <Play size={14} weight="fill" /> : <Pause size={14} weight="fill" />}
+                              {togglingTroy ? "Updating..." : troyPaused ? "Resume Troy" : "Pause Troy"}
+                            </button>
+                          );
+                        })()}
+                        <button type="button" disabled={closing || submitting || selectedTicket.status === "troy_thinking" || !!threadData?.streaming_active || !!threadData?.interrupt_payload || selectedTicket.status === "awaiting_approval"}
+                          title={selectedTicket.status === "awaiting_approval" ? "Approve or reject the pending action before closing" : "Close this support ticket"}
+                          onClick={handleCloseTicket} className="inline-flex items-center gap-1.5 rounded-lg bg-troy-peach px-3 py-1.5 text-xs font-medium text-troy-navy hover:bg-[#ffd5be] disabled:opacity-40">
+                          <CheckCircle size={15} />{closing ? "Closing..." : "Mark as closed"}
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" disabled={deletingId === selectedTicket.thread_id || submitting}
+                        title="Delete this closed ticket"
+                        onClick={() => handleDeleteTicket(selectedTicket.thread_id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/20 disabled:opacity-40 transition">
+                        <Trash size={15} />{deletingId === selectedTicket.thread_id ? "Deleting..." : "Delete ticket"}
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {!["closed", "resolved"].includes(selectedTicket.status) && <button type="button" disabled={closing || submitting || selectedTicket.status === "troy_thinking" || !!threadData?.streaming_active || !!threadData?.interrupt_payload || selectedTicket.status === "awaiting_approval"}
-                    title={selectedTicket.status === "awaiting_approval" ? "Approve or reject the pending action before closing" : "Close this support ticket"}
-                    onClick={handleCloseTicket} className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-troy-peach px-3 py-1.5 text-xs font-medium text-troy-navy hover:bg-[#ffd5be] disabled:cursor-default disabled:opacity-40">
-                    <CheckCircle size={15} />{closing ? "Closing..." : "Mark as closed"}
-                  </button>}
+                <div role="tablist" aria-label="Ticket sections" className="flex flex-nowrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: "details", label: "Details" },
+                      { id: "conversation", label: "Conversation" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={detailTab === tab.id}
+                      onClick={() => setDetailTab(tab.id)}
+                      className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border transition ${
+                        detailTab === tab.id
+                          ? "bg-troy-peach text-troy-navy border-troy-peach"
+                          : "bg-troy-navy/90 text-troy-muted border-troy-muted/20 hover:bg-troy-peach/10 hover:border-troy-peach/30"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               <div className="flex-1 overflow-y-auto p-5 space-y-5">
-                <section aria-label="User details" className="rounded-2xl border border-troy-muted/15 bg-troy-navy/60 p-4 space-y-3">
-                  <h3 className="text-sm font-semibold text-troy-peach">User details</h3>
-                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                {detailTab === "details" && (
+                <section aria-label="Ticket details" className="rounded-2xl border border-troy-muted/15 bg-troy-navy/60 p-5 space-y-4">
+                  <h3 className="text-sm font-semibold text-troy-peach">Ticket details</h3>
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                     {[
                       ["Name", customer?.name || selectedTicket.customer_name || "Not provided"],
                       ["Email", selectedTicket.user_email || "Not provided"],
@@ -401,37 +674,26 @@ export default function SupportDeskPage() {
                       ["Account status", customer?.status ? readable(customer.status) : undefined],
                       ["Phone", customer ? customer.phone || "Not provided" : undefined],
                       ["CRM access role", customer?.role ? readable(customer.role) : undefined],
+                      ["Issue category", readable(selectedTicket.category)],
+                      ["Ticket raised", formatTicketTimestamp(selectedTicket.created_at || selectedTicket.updated_at)],
+                      ["Conversation ID", selectedTicket.thread_id],
                     ].map(([label, value]) => (
                       <div key={label} className="min-w-0">
                         <dt title={label === "CRM access role" ? "Customer permission level in the CRM, such as Editor or Viewer." : undefined} className="text-xs text-troy-muted mb-0.5">{label}</dt>
-                        <dd className="text-troy-text break-words">{value || (customerLoading ? "Loading?" : "Unavailable")}</dd>
+                        <dd className={`text-troy-text break-words ${label === "Conversation ID" ? "font-mono text-xs select-all break-all" : ""}`}>{value || (customerLoading ? "Loading..." : "Unavailable")}</dd>
                       </div>
                     ))}
                   </dl>
+                  {selectedTicket.pending_tool && (
+                    <p className="text-xs text-troy-muted pt-1">
+                      Pending action: <span className="text-troy-text">{readable(selectedTicket.pending_tool)}</span>
+                    </p>
+                  )}
                 </section>
+                )}
 
-                <section aria-label="Issue" className="rounded-2xl border border-troy-muted/15 p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-troy-peach">Issue</h3>
-                    <span className="text-xs text-troy-muted">Category: {readable(selectedTicket.category)}</span>
-                  </div>
-                  <div className="text-sm">
-                    <p className="text-xs text-troy-muted mb-1">{threadData?.thread_id === selectedThreadId && threadData.messages.some(message => message.role === "human") ? "Original request" : "Latest message"}</p>
-                    <p className="text-troy-text whitespace-pre-wrap break-words">{threadData?.thread_id === selectedThreadId
-                      ? threadData.messages.find(message => message.role === "human")?.content || selectedTicket.last_message || "No request recorded"
-                      : selectedTicket.last_message || "Loading request?"}</p>
-                  </div>
-                  {selectedTicket.pending_tool && <p className="text-xs text-troy-muted">Pending action: <span className="text-troy-text">{readable(selectedTicket.pending_tool)}</span></p>}
-                  <details className="text-xs text-troy-muted border-t border-troy-muted/10 pt-3">
-                    <summary className="cursor-pointer hover:text-troy-peach">Conversation details</summary>
-                    <dl className="mt-2 space-y-1">
-                      <dt>Conversation ID</dt>
-                      <dd className="font-mono break-all text-troy-text select-all">{selectedTicket.thread_id}</dd>
-                    </dl>
-                  </details>
-                </section>
-
-                <h3 className="text-sm font-semibold text-troy-peach border-b border-troy-muted/15 pb-2">Conversation</h3>
+                {detailTab === "conversation" && (
+                <>
                 {(!threadData || threadData.messages.length === 0) && selectedTicket.last_message && (
                   <div className="flex justify-end">
                     <div className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed bg-white/[0.08] border border-white/[0.1] text-troy-text">
@@ -553,35 +815,56 @@ export default function SupportDeskPage() {
                     {error}
                   </div>
                 )}
+                </>
+                )}
               </div>
 
               {/* Support Agent Direct Takeover Reply */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendReply();
-                }}
-                className="p-3.5 border-t border-white/[0.08] bg-troy-navy/90 flex items-center gap-2"
-              >
-                <label htmlFor="support-reply" className="sr-only">Reply as support specialist</label>
-                <input
-                  id="support-reply"
-                  type="text"
-                  value={replyInput}
-                  onChange={(e) => setReplyInput(e.target.value)}
-                  disabled={submitting || !!threadData?.conversation_closed}
-                  placeholder="Reply directly as Support Agent..."
-                  className="flex-1 bg-troy-navy/90 border border-troy-muted/20 rounded-xl px-3.5 py-2 text-xs text-troy-text placeholder:text-troy-muted focus:outline-none focus:border-troy-peach/50"
-                />
-                <button
-                  type="submit"
-                  aria-label="Send support reply"
-                  disabled={submitting || !!threadData?.conversation_closed || !replyInput.trim()}
-                  className="h-8 w-8 rounded-full bg-white text-zinc-950 flex items-center justify-center hover:bg-zinc-200 disabled:opacity-40 active:scale-[0.96] transition shrink-0"
-                >
-                  <ArrowUp size={15} weight="bold" />
-                </button>
-              </form>
+              {detailTab === "conversation" && (
+              <div className="p-4 pt-2 space-y-2">
+                {Boolean(threadData?.troy_paused ?? selectedTicket.troy_paused) && !threadData?.conversation_closed && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-1.5 text-xs text-amber-100">
+                    <span>Troy is paused — you&apos;re speaking directly with the customer.</span>
+                    <button
+                      type="button"
+                      disabled={togglingTroy || submitting}
+                      onClick={() => handleToggleTroy(false)}
+                      className="font-semibold text-[#4DFF91] hover:underline shrink-0"
+                    >
+                      Resume Troy
+                    </button>
+                  </div>
+                )}
+                <div className="relative rounded-2xl border border-white/[0.1] shadow-[0_16px_50px_rgba(0,0,0,0.65)] overflow-hidden">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendReply();
+                    }}
+                    className="relative rounded-[15px] bg-troy-navy/90 backdrop-blur-xl p-2.5 flex items-center gap-2"
+                  >
+                    <label htmlFor="support-reply" className="sr-only">Reply as support specialist</label>
+                    <input
+                      id="support-reply"
+                      type="text"
+                      value={replyInput}
+                      onChange={(e) => setReplyInput(e.target.value)}
+                      disabled={submitting || !!threadData?.conversation_closed}
+                      placeholder={threadData?.conversation_closed ? "Conversation ended." : "Reply directly as Support Agent..."}
+                      className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-troy-text placeholder:text-troy-muted disabled:opacity-50 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      aria-label="Send support reply"
+                      disabled={submitting || !!threadData?.conversation_closed || !replyInput.trim()}
+                      className="h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition shrink-0"
+                    >
+                      <ArrowUp size={16} weight="bold" />
+                    </button>
+                  </form>
+                </div>
+              </div>
+              )}
             </>
           )}
         </section>

@@ -128,3 +128,47 @@ async def test_disconnected_source_clears_busy_state(monkeypatch):
     await main._finish_thread_stream("ticket", graph, {})
     assert not main.LIVE_STREAMS and not main.LIVE_MESSAGE_IDS and not main.LIVE_STATUSES
     assert sync == [("ticket", snapshot)]
+
+
+async def test_troy_pause_resume_human_takeover(ticket_db, monkeypatch):
+    add_ticket("takeover-1")
+    messages = []
+    snapshot = SimpleNamespace(values={"messages": messages, "user_email": "alex@example.com"}, tasks=[])
+
+    async def fake_update(config, payload):
+        messages.extend(payload.get("messages", []))
+
+    graph = SimpleNamespace(
+        aget_state=AsyncMock(return_value=snapshot),
+        aupdate_state=AsyncMock(side_effect=fake_update),
+        ainvoke=AsyncMock(),
+    )
+    monkeypatch.setattr(main.app.state, "troy_graph", graph, raising=False)
+    support_req = SimpleNamespace(state=SimpleNamespace(user={"role": "support"}))
+    customer_req = SimpleNamespace(state=SimpleNamespace(user={"role": "customer"}))
+
+    with pytest.raises(HTTPException) as err:
+        await main.toggle_troy_mode("takeover-1", main.TroyModeRequest(paused=True), customer_req)
+    assert err.value.status_code == 403
+
+    res = await main.toggle_troy_mode("takeover-1", main.TroyModeRequest(paused=True), support_req)
+    assert res == {"thread_id": "takeover-1", "troy_paused": True, "resumed_turn": False}
+    assert get_support_ticket("takeover-1")["troy_paused"] is True
+
+    # Customer message while Troy is paused is saved without invoking the LLM graph.
+    chat_res = await main.chat(main.ChatRequest(thread_id="takeover-1", message="Hello human!", user_email="alex@example.com"))
+    graph.ainvoke.assert_not_called()
+    assert chat_res["troy_paused"] is True
+    assert len(messages) == 1
+
+    resumed_calls = []
+    async def fake_resume(tid, email, last_msg):
+        resumed_calls.append((tid, email, last_msg))
+
+    monkeypatch.setattr(main, "_resume_troy_from_context", fake_resume)
+    res = await main.toggle_troy_mode("takeover-1", main.TroyModeRequest(paused=False), support_req)
+    assert res == {"thread_id": "takeover-1", "troy_paused": False, "resumed_turn": True}
+    assert get_support_ticket("takeover-1")["troy_paused"] is False
+    import asyncio
+    await asyncio.sleep(0)
+    assert resumed_calls == [("takeover-1", "alex@example.com", "Hello human!")]
