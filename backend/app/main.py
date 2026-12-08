@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.agent.graph import build_troy_graph
 from app.agent.suggestions import generate_quick_replies
@@ -17,6 +17,9 @@ from app.mcp_server.catalog import TOOL_CATALOG
 from app.memory.checkpointer import create_async_checkpointer
 from app.memory.store import (
     clear_support_tickets,
+    delete_support_ticket,
+    report_agent_message,
+    get_memory_conn,
     get_audit_logs,
     get_customer_memories,
     get_metrics_summary,
@@ -109,10 +112,36 @@ def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
         "messages": _serialize_messages(messages),
         "conversation_closed": ticket_status == "resolved" and not interrupt_payload,
         "streaming_reply": LIVE_STREAMS.get(thread_id, ""),
+        "review_state": LIVE_REVIEWS.get(thread_id) or (None if interrupt_payload else _completed_review(messages)),
     }
 
 
 LIVE_STREAMS: dict[str, str] = {}
+LIVE_REVIEWS: dict[str, dict[str, str]] = {}
+
+
+def _completed_review(messages: list[Any]) -> dict[str, str] | None:
+    """Use actual tool results from this turn, never approval alone, as completion."""
+    for message in reversed(messages):
+        if getattr(message, "type", "") == "human":
+            break
+        name = getattr(message, "name", "")
+        meta = TOOL_CATALOG.get(name)
+        if getattr(message, "type", "") != "tool" or not meta or meta.risk_tier != "high":
+            continue
+        try:
+            result = json.loads(message.content)
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(result, dict):
+            continue
+        if result.get("rejected_by_operator"):
+            return {"status": "rejected", "label": "Action declined by support"}
+        if result.get("error") or result.get("isError") or any(result.get(k) is False for k in ("success", "unlocked", "executed")):
+            return {"status": "failed", "label": "Action could not be completed"}
+        return {"status": "completed", "label": "Account unlocked" if name == "unlock_account" else "Approved action completed"}
+    return None
+
 
 
 def _sync_ticket_from_snapshot(
@@ -245,6 +274,7 @@ async def health() -> dict[str, str]:
 @app.post("/api/chat")
 async def chat(req: ChatRequest) -> dict[str, Any]:
     t0 = time.monotonic()
+    LIVE_REVIEWS.pop(req.thread_id, None)
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
     upsert_support_ticket(
@@ -279,23 +309,23 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
 
 
 TOOL_STATUS_LABELS: dict[str, str] = {
-    "search_tools": "Finding the right tools",
-    "get_user_account": "Checking your account",
-    "get_login_attempts": "Reviewing login attempts",
-    "get_otp_logs": "Checking OTP delivery logs",
+    "search_tools": "Reviewing your request",
+    "get_user_account": "Retrieving account details",
+    "get_login_attempts": "Reviewing recent sign-in activity",
+    "get_otp_logs": "Checking verification code delivery",
     "check_email_availability": "Checking email availability",
-    "get_2fa_status": "Checking 2FA status",
-    "get_active_sessions": "Inspecting active sessions",
-    "check_deletion_eligibility": "Checking deletion eligibility",
-    "get_user_permissions": "Checking your permissions",
-    "send_password_reset": "Sending password reset",
-    "resend_otp": "Resending OTP code",
+    "get_2fa_status": "Reviewing two-factor authentication settings",
+    "get_active_sessions": "Reviewing active sign-in sessions",
+    "check_deletion_eligibility": "Checking account deletion eligibility",
+    "get_user_permissions": "Reviewing account permissions",
+    "send_password_reset": "Sending a password reset link",
+    "resend_otp": "Resending your verification code",
     "unlock_account": "Unlocking your account",
     "update_user_email": "Updating your email address",
-    "reset_2fa": "Resetting 2FA settings",
+    "reset_2fa": "Resetting two-factor authentication",
     "lock_and_revoke_sessions": "Securing your account",
     "request_account_deletion": "Processing account deletion",
-    "update_user_permissions": "Updating user permissions",
+    "update_user_permissions": "Updating account permissions",
     "get_billing_transactions": "Checking your billing transactions",
     "get_invoice_details": "Checking invoice details",
     "generate_invoice": "Generating your invoice",
@@ -312,9 +342,9 @@ TOOL_STATUS_LABELS: dict[str, str] = {
     "change_subscription_plan": "Updating subscription plan",
     "repair_subscription_access": "Repairing subscription access",
     "get_system_diagnostics": "Running system diagnostics",
-    "trigger_data_resync": "Resyncing your data",
+    "trigger_data_resync": "Synchronizing your data",
     "create_engineering_ticket": "Escalating to engineering",
-    "search_products": "Searching product catalog",
+    "search_products": "Searching the product catalogue",
     "compare_products": "Comparing products",
     "schedule_product_demo": "Scheduling product demo",
     "get_return_warranty_records": "Checking return & warranty records",
@@ -353,6 +383,7 @@ def _sse_event(event: str, payload: dict[str, Any]) -> str:
 @app.post("/api/chat/stream")
 async def chat_stream(req: ChatRequest) -> StreamingResponse:
     """Stream Troy's response tokens, tool progress, and final state over Server-Sent Events."""
+    LIVE_REVIEWS.pop(req.thread_id, None)
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
     upsert_support_ticket(
@@ -384,21 +415,24 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
 
                 if kind == "on_chain_start" and node == "agent":
                     yield _sse_event("status", {"message": "Investigating issue"})
-                elif kind == "on_chain_start" and node == "tool_executor":
-                    yield _sse_event("status", {"message": _tool_status_from_event(ev)})
+                elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
+                    tool = (ev.get("data") or {}).get("tool", "")
+                    label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
+                    yield _sse_event("status", {"message": label})
                 elif kind == "on_chat_model_stream" and node == "agent":
                     chunk = (ev.get("data") or {}).get("chunk")
                     text = getattr(chunk, "content", "") if chunk is not None else ""
                     if isinstance(text, str) and text:
                         LIVE_STREAMS[req.thread_id] = LIVE_STREAMS.get(req.thread_id, "") + text
-                        yield _sse_event("token", {"token": text})
+                        yield _sse_event("token", {"token": text, "message_id": getattr(chunk, "id", None) or ev.get("run_id")})
 
             LIVE_STREAMS.pop(req.thread_id, None)
             snapshot = await graph.aget_state(config)
             _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
             _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
             resp = _build_chat_response(req.thread_id, snapshot)
-            if resp["status"] == "completed" and resp["reply"]:
+            if resp["status"] == "completed" and resp["reply"] and not resp["conversation_closed"]:
+                yield _sse_event("status", {"message": "Preparing suggested replies"})
                 resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
             else:
                 resp["suggestions"] = []
@@ -448,6 +482,12 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
     if not _extract_interrupt(snapshot):
         raise HTTPException(status_code=400, detail="Thread has no pending approval interrupt.")
 
+    pending = _extract_interrupt(snapshot) or {}
+    action_label = TOOL_STATUS_LABELS.get(pending.get("tool_name", ""), "Carrying out approved action")
+    LIVE_REVIEWS[thread_id] = {
+        "status": "running",
+        "label": action_label if req.approved else "Processing support decision",
+    }
     existing_ticket = get_support_ticket(thread_id)
     upsert_support_ticket(
         thread_id=thread_id,
@@ -471,24 +511,30 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
                 kind = ev.get("event")
                 meta = ev.get("metadata") or {}
                 node = meta.get("langgraph_node")
-                if kind == "on_chain_start" and node == "tool_executor":
-                    yield _sse_event("status", {"message": _tool_status_from_event(ev)})
+                if kind == "on_custom_event" and ev.get("name") == "tool_progress":
+                    tool = (ev.get("data") or {}).get("tool", "")
+                    label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
+                    yield _sse_event("status", {"message": label})
                 elif kind == "on_chat_model_stream" and node == "agent":
                     chunk = (ev.get("data") or {}).get("chunk")
                     text = getattr(chunk, "content", "") if chunk is not None else ""
                     if isinstance(text, str) and text:
                         LIVE_STREAMS[thread_id] = LIVE_STREAMS.get(thread_id, "") + text
-                        yield _sse_event("token", {"token": text})
+                        yield _sse_event("token", {"token": text, "message_id": getattr(chunk, "id", None) or ev.get("run_id")})
 
             LIVE_STREAMS.pop(thread_id, None)
             updated = await graph.aget_state(config)
             _sync_ticket_from_snapshot(thread_id, updated, resolved=req.approved)
+            LIVE_REVIEWS.pop(thread_id, None)
             resp = _build_chat_response(thread_id, updated)
             resp["suggestions"] = []
             yield _sse_event("done", resp)
         except Exception as exc:
             LIVE_STREAMS.pop(thread_id, None)
+            LIVE_REVIEWS[thread_id] = {"status": "failed", "label": "Action interrupted. Please contact support"}
             yield _sse_event("error", {"detail": str(exc)})
+        finally:
+            LIVE_STREAMS.pop(thread_id, None)
 
     return StreamingResponse(
         event_generator(),
@@ -545,12 +591,54 @@ async def clear_tickets() -> dict[str, Any]:
     return {"cleared": deleted}
 
 
+@app.delete("/api/tickets/{thread_id}")
+async def delete_ticket(thread_id: str, request: Request) -> dict[str, Any]:
+    if request.state.user["role"] not in ("support", "admin"):
+        raise HTTPException(403, "Support access required.")
+    if not delete_support_ticket(thread_id):
+        raise HTTPException(404, "Ticket not found.")
+    return {"deleted": True}
+
+
 @app.get("/api/threads/{thread_id}")
 async def get_thread(thread_id: str) -> dict[str, Any]:
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": thread_id}}
     snapshot = await graph.aget_state(config)
     return _build_chat_response(thread_id, snapshot)
+
+
+class MessageReportRequest(BaseModel):
+    message_index: int = Field(ge=0)
+    message_content: str | None = Field(default=None, max_length=100000)
+    reason: str = Field(min_length=1, max_length=1000)
+
+
+@app.post("/api/threads/{thread_id}/reports")
+async def report_message(thread_id: str, body: MessageReportRequest, request: Request) -> dict[str, Any]:
+    reason = body.reason.strip()
+    if not reason:
+        raise HTTPException(422, "Enter a reason for this report.")
+    snapshot = await app.state.troy_graph.aget_state({"configurable": {"thread_id": thread_id}})
+    messages = (getattr(snapshot, "values", {}) or {}).get("messages", [])
+    if body.message_index >= len(messages):
+        raise HTTPException(404, "Reply not found.")
+    message = messages[body.message_index]
+    if getattr(message, "type", "") != "ai" or not isinstance(message.content, str) or not message.content.strip():
+        raise HTTPException(422, "Only agent replies can be reported.")
+    if body.message_content is not None and body.message_content != message.content:
+        raise HTTPException(409, "The reply changed. Refresh the conversation and try again.")
+    report_id = report_agent_message(thread_id, body.message_index, request.state.user["email"], message.content, reason)
+    return {"id": report_id, "reported": True}
+
+
+@app.get("/api/message-reports")
+async def list_message_reports(request: Request) -> dict[str, Any]:
+    if request.state.user["role"] not in ("support", "admin"):
+        raise HTTPException(403, "Support access required.")
+    with get_memory_conn() as conn:
+        reports = [dict(row) for row in conn.execute("SELECT * FROM message_reports ORDER BY created_at DESC LIMIT 100")]
+    return {"reports": reports}
 
 
 @app.get("/api/crm/users")

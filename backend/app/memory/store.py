@@ -7,6 +7,17 @@ from typing import Any, Iterator
 from app.config import settings
 
 MEMORY_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS message_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread_id TEXT NOT NULL,
+    message_index INTEGER NOT NULL,
+    reporter_email TEXT NOT NULL,
+    message_content TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(thread_id, message_index, reporter_email)
+);
+
 CREATE TABLE IF NOT EXISTS customer_memories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_key TEXT NOT NULL,
@@ -277,6 +288,12 @@ def clear_support_tickets(db_path: Path | None = None) -> int:
         return int(cur.rowcount)
 
 
+def delete_support_ticket(thread_id: str, db_path: Path | None = None) -> bool:
+    """Remove a queue entry without deleting its conversation or audit history."""
+    with get_memory_conn(db_path) as conn:
+        return conn.execute("DELETE FROM support_tickets WHERE thread_id = ?", (thread_id,)).rowcount > 0
+
+
 def get_support_ticket(thread_id: str, db_path: Path | None = None) -> dict[str, Any] | None:
     """Fetch a single support ticket by thread_id."""
     with get_memory_conn(db_path) as conn:
@@ -348,3 +365,10 @@ def get_metrics_summary(db_path: Path | None = None) -> dict[str, Any]:
         "hitl_rate": round(sum(int(r["hitl_triggered"]) for r in rows) / n, 3),
         "categories": cats,
     }
+
+
+def report_agent_message(thread_id: str, message_index: int, reporter_email: str, content: str, reason: str) -> int:
+    with get_memory_conn() as conn:
+        conn.execute("INSERT INTO message_reports (thread_id, message_index, reporter_email, message_content, reason) VALUES (?, ?, ?, ?, ?) ON CONFLICT(thread_id, message_index, reporter_email) DO UPDATE SET reason=excluded.reason", (thread_id, message_index, reporter_email, content, reason))
+        row = conn.execute("SELECT id FROM message_reports WHERE thread_id=? AND message_index=? AND reporter_email=?", (thread_id, message_index, reporter_email)).fetchone()
+        return int(row["id"])

@@ -2,6 +2,7 @@ import json
 from typing import Any, Callable
 from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
+from langchain_core.callbacks.manager import adispatch_custom_event
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
@@ -136,6 +137,7 @@ def build_troy_graph(
             call_id = tc["id"]
 
             if name == "search_tools":
+                await adispatch_custom_event("tool_progress", {"tool": name}, config=config)
                 res = search_tools.invoke(args)
                 loaded_names = [t["name"] for t in res.get("loaded_tools", [])]
                 newly_loaded.extend(loaded_names)
@@ -192,6 +194,7 @@ def build_troy_graph(
                     )
                     continue
 
+                await adispatch_custom_event("tool_progress", {"tool": name}, config=config)
                 result = await call_mcp_tool(name, args)
                 log_tool_audit(
                     thread_id=thread_id,
@@ -210,6 +213,7 @@ def build_troy_graph(
                     {"node": "approval_gate", "tool": name, "decision": "approved", "note": note}
                 )
             else:
+                await adispatch_custom_event("tool_progress", {"tool": name}, config=config)
                 result = await call_mcp_tool(name, args)
                 log_tool_audit(
                     thread_id=thread_id,

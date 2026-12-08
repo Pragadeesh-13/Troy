@@ -7,12 +7,20 @@ from langchain_openai import ChatOpenAI
 
 from app.config import settings
 
-SUGGESTIONS_SYSTEM_PROMPT = (
-    "You are generating 3 short, natural follow-up quick-reply buttons for a customer chatting with Troy (CRM Support).\n"
-    "Based on the customer's issue and Troy's latest reply, suggest 3 concise next things the customer might click to say "
-    "(each 3 to 7 words, written in first person from the customer's perspective).\n"
-    'Return ONLY JSON: {"suggestions": ["...", "...", "..."]}'
-)
+SUGGESTIONS_SYSTEM_PROMPT = """Write exactly 3 suggested CUSTOMER REPLIES to Troy's latest support message.
+You are writing what the customer will say next, NOT what the support agent will ask.
+Each button is sent verbatim as a customer message. Use short, natural statements,
+3 to 7 words each, in the customer's voice. Answer the latest clarification when possible.
+Never ask the customer a question, repeat Troy's questions, offer help as the agent,
+or claim an action was performed by support. Do not invent error codes, account details,
+or claim the issue is resolved. Offer distinct plausible options the customer can choose.
+Examples:
+Troy: Is the app crashing or running slowly?
+Customer replies: ["The app keeps crashing", "It's running slowly", "Both are happening"]
+Troy: What error message appears?
+Customer replies: ["I'll share the error message", "There is no error message", "Help me find the error"]
+Return ONLY JSON: {"suggestions": ["...", "...", "..."]}
+"""
 
 SUGGESTIONS_SCHEMA: dict[str, Any] = {
     "type": "json_schema",
@@ -24,7 +32,9 @@ SUGGESTIONS_SCHEMA: dict[str, Any] = {
             "properties": {
                 "suggestions": {
                     "type": "array",
-                    "items": {"type": "string"},
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {"type": "string", "maxLength": 80},
                 }
             },
             "required": ["suggestions"],
@@ -35,7 +45,7 @@ SUGGESTIONS_SCHEMA: dict[str, Any] = {
 
 
 def parse_suggestions_json(raw_text: str) -> list[str]:
-    """Extract up to 4 clean short quick-reply strings from JSON output."""
+    """Extract up to 3 customer statements, excluding questions and agent prompts."""
     if not raw_text:
         return []
     cleaned = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
@@ -51,10 +61,13 @@ def parse_suggestions_json(raw_text: str) -> list[str]:
         return []
     out: list[str] = []
     for item in items:
-        text = str(item).strip()
-        if text and text not in out:
-            out.append(text[:80])
-        if len(out) >= 4:
+        if not isinstance(item, str):
+            continue
+        text = item.strip()
+        agent_prompt = re.match(r"(?i)^(can you|could you|would you|please (provide|tell|share|confirm)|what |which |are you|do you|have you|let me (check|investigate)|i can help)", text)
+        if text and len(text) <= 80 and len(text.split()) <= 10 and "?" not in text and not agent_prompt and text.casefold() not in {value.casefold() for value in out}:
+            out.append(text)
+        if len(out) >= 3:
             break
     return out
 
@@ -63,27 +76,29 @@ async def generate_quick_replies(user_message: str, assistant_reply: str) -> lis
     """Generate contextual quick-reply bubbles for the customer based on the latest turn."""
     if not assistant_reply.strip():
         return []
-    base_url = settings.classifier_base_url.strip() or settings.llm_base_url
+    base_url = settings.llm_base_url
     try:
         llm = ChatOpenAI(
             base_url=base_url,
-            model=settings.classifier_model,
+            model=settings.llm_model,
             api_key=settings.llm_api_key,
             temperature=0.2,
-            max_tokens=120,
+            max_tokens=180,
             timeout=15.0,
             extra_body={
                 "chat_template_kwargs": {"enable_thinking": False},
                 "response_format": SUGGESTIONS_SCHEMA,
             },
         )
-        prompt = f"Customer: {user_message.strip()[:300]}\nTroy: {assistant_reply.strip()[:600]}"
+        prompt = f"Customer: {user_message.strip()[:600]}\nTroy: {assistant_reply.strip()[-2000:]}"
         res: Any = await llm.ainvoke(
             [
                 SystemMessage(content=SUGGESTIONS_SYSTEM_PROMPT),
                 HumanMessage(content=prompt),
             ]
         )
-        return parse_suggestions_json(str(getattr(res, "content", "")))
+        return parse_suggestions_json(str(getattr(res, "content", ""))) or [
+            "I can share more details", "Help me find that information", "Let me check and confirm",
+        ]
     except Exception:
         return []

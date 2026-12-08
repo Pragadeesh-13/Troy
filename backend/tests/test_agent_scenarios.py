@@ -25,6 +25,29 @@ class ScriptedLLM:
         return self.script_fn(messages, self.bound_tool_names)
 
 
+async def test_progress_reports_each_tool_in_a_batch(troy_env):
+    turns = {"count": 0}
+
+    def script(messages, tools):
+        turns["count"] += 1
+        if turns["count"] == 1:
+            return AIMessage(content="", tool_calls=[
+                {"id": "account", "name": "get_user_account", "args": {"email_or_id": "usr_001"}},
+                {"id": "logins", "name": "get_login_attempts", "args": {"user_id": "usr_001"}},
+            ])
+        return AIMessage(content="Your account details have been reviewed.")
+
+    graph = build_troy_graph(checkpointer=troy_env, llm_factory=lambda: ScriptedLLM(script))
+    tools_started = []
+    async for event in graph.astream_events(
+        {"messages": [HumanMessage(content="Check my sign-in activity")], "user_email": "alex.login@example.com"},
+        config={"configurable": {"thread_id": "progress-batch"}}, version="v2",
+    ):
+        if event["event"] == "on_custom_event" and event["name"] == "tool_progress":
+            tools_started.append(event["data"]["tool"])
+    assert tools_started == ["get_user_account", "get_login_attempts"]
+
+
 @pytest.fixture
 async def troy_env(tmp_path, monkeypatch):
     crm_db = tmp_path / "crm.db"

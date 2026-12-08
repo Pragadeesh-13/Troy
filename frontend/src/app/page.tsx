@@ -4,8 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowUp,
-  CaretDown,
-  CaretRight,
   CheckCircle,
   Key,
   LockKey,
@@ -17,6 +15,7 @@ import {
 import {
   AuditItem,
   ChatMessage,
+  ChatResponse,
   CrmDomainRecords,
   CrmUser,
   InterruptPayload,
@@ -33,8 +32,11 @@ import {
   streamChat,
 } from "@/lib/api";
 import { InspectorDrawer } from "@/components/InspectorDrawer";
+import { MessageActions } from "@/components/MessageActions";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
 import { SilkWaveBackground } from "@/components/SilkWaveBackground";
+import { ActivityHistory } from "@/components/ActivityHistory";
+import { activitiesAfterResponse, finishActivity, restoreActivity, startActivity, type ActivityStep } from "@/lib/activity-history";
 import { ThinkingIndicator } from "@/components/ThinkingIndicator";
 import { TopBar } from "@/components/TopBar";
 
@@ -61,29 +63,6 @@ const SCENARIO_PRESETS = [
   { id: 18, tag: "Feedback", label: "Feature & UX feedback", name: "Sophia Chen", email: "sophia.feedback@example.com", prompt: "I'd like to request a Slack two-way sync feature and report keyboard accessibility feedback." },
 ];
 
-function ToolResultRow({ message }: { message: ChatMessage }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition py-0.5"
-      >
-        {open ? <CaretDown size={11} /> : <CaretRight size={11} />}
-        <Wrench size={11} className="text-zinc-400" />
-        <span className="text-zinc-300">{message.name}</span>
-        <span className="text-zinc-600">completed</span>
-      </button>
-      {open && (
-        <pre className="mt-1.5 text-[11px] font-mono bg-white/[0.03] border border-white/[0.08] rounded-lg p-3 text-zinc-400 overflow-x-auto max-h-40">
-          {message.content}
-        </pre>
-      )}
-    </div>
-  );
-}
-
 export default function TroyWorkbenchPage() {
   const session = useSession();
   const shouldReduceMotion = useReducedMotion();
@@ -109,10 +88,27 @@ export default function TroyWorkbenchPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activeTools, setActiveTools] = useState<string[]>([]);
   const [trace, setTrace] = useState<Array<Record<string, unknown>>>([]);
+  const [reviewState, setReviewState] = useState<ChatResponse["review_state"]>(null);
   const [interrupt, setInterrupt] = useState<InterruptPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [streamingText, setStreamingText] = useState<string>("");
-  const [streamingStatus, setStreamingStatus] = useState<string>("");
+  const [activityHistories, setActivityHistories] = useState<Record<string, ActivityStep[]>>({});
+  const [activityLoaded, setActivityLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("troy_activity_history") || "{}");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        setActivityHistories(Object.fromEntries(Object.entries(saved).map(([key, value]) => [key, restoreActivity(value)])));
+      }
+    } catch { /* Activity still works when browser storage is unavailable. */ }
+    setActivityLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!activityLoaded) return;
+    try { sessionStorage.setItem("troy_activity_history", JSON.stringify(activityHistories)); } catch { /* Keep in memory. */ }
+  }, [activityHistories, activityLoaded]);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [conversationClosed, setConversationClosed] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,6 +160,7 @@ export default function TroyWorkbenchPage() {
       setThreadId(existing);
       fetchThread(existing)
         .then((data) => {
+          setReviewState(data.review_state || null);
           setMessages(data.messages || []);
           setActiveTools(data.active_tools || []);
           setTrace(data.trace || []);
@@ -174,6 +171,7 @@ export default function TroyWorkbenchPage() {
           setMessages([]);
           setActiveTools([]);
           setTrace([]);
+          setReviewState(null);
           setInterrupt(null);
           setConversationClosed(false);
         });
@@ -184,6 +182,7 @@ export default function TroyWorkbenchPage() {
       setMessages([]);
       setActiveTools([]);
       setTrace([]);
+      setReviewState(null);
       setInterrupt(null);
       setQuickReplies([]);
       setConversationClosed(false);
@@ -197,7 +196,7 @@ export default function TroyWorkbenchPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamingText, interrupt]);
+  }, [messages, streamingText, interrupt, activityHistories]);
 
   useEffect(() => {
     const trimmed = input.trim();
@@ -232,6 +231,7 @@ export default function TroyWorkbenchPage() {
     const timer = setInterval(async () => {
       try {
         const latest = await fetchThread(threadId);
+        setReviewState(latest.review_state || null);
         if (latest.streaming_reply) {
           setStreamingText(latest.streaming_reply);
         } else {
@@ -253,30 +253,54 @@ export default function TroyWorkbenchPage() {
       } catch {
         // Ignore transient poll errors
       }
-    }, interrupt ? 1200 : 3000);
+    }, interrupt || reviewState?.status === "running" ? 700 : 3000);
     return () => clearInterval(timer);
-  }, [messages.length, loading, interrupt, conversationClosed, threadId, refreshInspector]);
+  }, [messages.length, loading, interrupt, conversationClosed, threadId, refreshInspector, reviewState?.status]);
 
   async function handleSend(customPrompt?: string, overrideEmail?: string) {
     const text = (customPrompt ?? input).trim();
     const targetEmail = overrideEmail ?? selectedEmail;
     if (!text || loading) return;
     setError(null);
+    setReviewState(null);
     setLoading(true);
     setStreamingText("");
-    setStreamingStatus("Classifying request...");
+    const turn = messages.filter(message => message.role === "human").length + 1;
+    let receivedTokens = false;
+    let responseCount = 0;
+    let currentMessageId: string | undefined;
+    const updateActivity = (update: (steps: ActivityStep[]) => ActivityStep[]) => {
+      setActivityHistories(previous => ({ ...previous, [threadId]: update(previous[threadId] || []) }));
+    };
+    updateActivity(steps => startActivity(steps, turn, "Classifying request"));
     setQuickReplies([]);
     if (!customPrompt) setInput("");
 
     setMessages((prev) => [...prev, { role: "human", content: text }]);
     try {
       await streamChat(threadId, text, targetEmail, {
-        onStatus: (statusMsg) => setStreamingStatus(statusMsg),
-        onToken: (token) => {
-          setStreamingStatus("");
-          setStreamingText((prev) => prev + token);
+        onStatus: (statusMsg) => {
+          receivedTokens = false;
+          updateActivity(steps => startActivity(steps, turn, statusMsg, responseCount));
+        },
+        onToken: (token, messageId) => {
+          if (!receivedTokens) {
+            updateActivity(steps => finishActivity(steps));
+            receivedTokens = true;
+          }
+          const id = messageId || currentMessageId || `stream-${threadId}-${turn}-${responseCount}`;
+          if (id !== currentMessageId) {
+            currentMessageId = id;
+            responseCount += 1;
+          }
+          setMessages(previous => {
+            const index = previous.findIndex(message => message.id === id);
+            if (index < 0) return [...previous, { id, role: "ai", content: token }];
+            return previous.map((message, i) => i === index ? { ...message, content: message.content + token } : message);
+          });
         },
         onDone: async (res) => {
+          setReviewState(res.review_state || null);
           setMessages(res.messages);
           setActiveTools(res.active_tools);
           setTrace(res.trace);
@@ -284,18 +308,20 @@ export default function TroyWorkbenchPage() {
           setQuickReplies(res.suggestions || []);
           setConversationClosed(Boolean(res.conversation_closed));
           setStreamingText("");
-          setStreamingStatus("");
+          updateActivity(steps => finishActivity(steps));
           await refreshInspector();
         },
         onError: (detail) => {
+          updateActivity(steps => finishActivity(steps, "failed"));
           setError(detail);
         },
       });
     } catch (err) {
+      updateActivity(steps => finishActivity(steps, "failed"));
       setError(err instanceof Error ? err.message : "Failed to reach Troy backend.");
     } finally {
       setStreamingText("");
-      setStreamingStatus("");
+      updateActivity(steps => finishActivity(steps, "interrupted"));
       setLoading(false);
     }
   }
@@ -316,6 +342,7 @@ export default function TroyWorkbenchPage() {
       setMessages([]);
       setActiveTools([]);
       setTrace([]);
+      setReviewState(null);
       setInterrupt(null);
       setQuickReplies([]);
       setConversationClosed(false);
@@ -334,10 +361,10 @@ export default function TroyWorkbenchPage() {
     setThreadId(fresh);
     setInput("");
     setStreamingText("");
-    setStreamingStatus("");
     setMessages([]);
     setActiveTools([]);
     setTrace([]);
+    setReviewState(null);
     setInterrupt(null);
     setQuickReplies([]);
     setConversationClosed(false);
@@ -459,6 +486,10 @@ export default function TroyWorkbenchPage() {
                   if (m.role === "tool") {
                     return null;
                   }
+                  const turn = messages.slice(0, idx + 1).filter(message => message.role === "human").length;
+                  let turnStart = idx;
+                  while (turnStart >= 0 && messages[turnStart].role !== "human") turnStart -= 1;
+                  const responseNumber = messages.slice(turnStart + 1, idx + 1).filter(message => message.role === "ai" && message.content).length;
                   const isHuman = m.role === "human";
                   if (isHuman) {
                     return (
@@ -467,11 +498,14 @@ export default function TroyWorkbenchPage() {
                         initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={transitionSpring}
-                        className="flex justify-end"
+                        className="space-y-3"
                       >
+                        <div className="flex justify-end">
                         <div className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed bg-white/[0.08] border border-white/[0.1] text-zinc-100 backdrop-blur-md">
                           <p className="whitespace-pre-wrap">{m.content}</p>
                         </div>
+                        </div>
+                        <ActivityHistory steps={activitiesAfterResponse(activityHistories[threadId] || [], turn, 0)} />
                       </motion.div>
                     );
                   }
@@ -488,6 +522,10 @@ export default function TroyWorkbenchPage() {
                     >
                       <div className="flex-1 min-w-0">
                         <MarkdownMessage content={m.content} />
+                        <MessageActions key={`${threadId}-${idx}`} content={m.content} threadId={threadId} messageIndex={idx} streaming={loading && idx > messages.map(message => message.role).lastIndexOf("human")} />
+                        <div className="mt-3">
+                          <ActivityHistory steps={activitiesAfterResponse(activityHistories[threadId] || [], turn, responseNumber)} />
+                        </div>
                       </div>
                     </motion.div>
                   );
@@ -498,9 +536,6 @@ export default function TroyWorkbenchPage() {
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0 space-y-2.5">
                     {streamingText && <MarkdownMessage content={streamingText} />}
-                    {loading && (streamingStatus || !streamingText) && (
-                      <ThinkingIndicator label={streamingStatus || "Thinking"} />
-                    )}
                   </div>
                 </div>
               )}
@@ -509,25 +544,32 @@ export default function TroyWorkbenchPage() {
 
               {/* Customer-facing Pending Support Review Banner (operators approve in /support) */}
               <AnimatePresence>
-                {interrupt && (
+                {(interrupt || reviewState) && (
                   <motion.div
                     initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.99, y: 6 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.99 }}
                     transition={transitionSpring}
-                    className="rounded-2xl border border-amber-400/25 bg-amber-500/[0.07] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] p-4 space-y-2"
+                    className="rounded-2xl border border-troy-peach/25 bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 text-sm leading-relaxed"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-amber-100">
-                        <LockKey size={15} weight="fill" className="text-amber-300" />
-                        <span className="text-xs font-semibold">Pending Support Specialist Review</span>
-                      </div>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200">
-                        Awaiting Approval
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-300 leading-relaxed">
-                      This request requires human verification before execution. A support specialist is reviewing your case and this chat will update automatically once approved.
+                    {reviewState ? (
+                      reviewState.status === "running" ? (
+                        <ThinkingIndicator label={reviewState.label} icon={LockKey} />
+                      ) : (
+                        <div role="status" className="flex items-center gap-2 text-troy-muted">
+                          {reviewState.status === "completed" ? <CheckCircle size={16} aria-hidden="true" /> : <ShieldWarning size={16} aria-hidden="true" />}
+                          {reviewState.label}
+                        </div>
+                      )
+                    ) : <ThinkingIndicator label="Pending Support Specialist Review" icon={LockKey} />}
+                    <p className="text-zinc-200">
+                      {reviewState
+                        ? reviewState.status === "running"
+                          ? "Your support specialist has reviewed this request. Troy is processing the decision."
+                          : reviewState.status === "completed"
+                            ? "The approved action has been completed."
+                            : "Please check the support response below for next steps."
+                        : "This request requires human verification before execution. A support specialist is reviewing your case and this chat will update automatically once approved."}
                     </p>
                   </motion.div>
                 )}
@@ -559,13 +601,13 @@ export default function TroyWorkbenchPage() {
 
             {/* Dynamic Quick Chat Bubbles generated by Troy */}
             {!loading && !interrupt && !conversationClosed && quickReplies.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              <div role="group" aria-label="Suggested replies" className="flex shrink-0 flex-wrap items-start gap-2">
                 {quickReplies.map((quickMsg) => (
                   <button
                     key={quickMsg}
                     type="button"
                     onClick={() => handleSend(quickMsg)}
-                    className="shrink-0 px-3 py-1 rounded-full border border-troy-muted/20 bg-troy-navy/90 hover:bg-troy-peach hover:border-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach text-[11px] text-troy-muted active:scale-[0.98] transition"
+                    className="max-w-full whitespace-normal break-words text-left px-3 py-1.5 rounded-2xl border border-troy-muted/20 bg-troy-navy/90 hover:bg-troy-peach hover:border-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach text-[11px] text-troy-muted active:scale-[0.98] transition"
                   >
                     {quickMsg}
                   </button>

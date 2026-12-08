@@ -25,7 +25,7 @@ async def protect(request: Request, call_next):
         from app.config import settings
         if not settings.database_url:
             return JSONResponse({'detail': 'Customer portal requires PostgreSQL. Configure DATABASE_URL.'}, 503)
-        if path.startswith('/api/approvals') or path in ('/api/tickets/clear', '/api/metrics') or path.endswith('/reply'):
+        if (request.method == 'DELETE' and path.startswith('/api/tickets/')) or path.startswith('/api/approvals') or path in ('/api/tickets/clear', '/api/metrics') or path.endswith('/reply'):
             return JSONResponse({'detail': 'Support access required.'}, 403)
         if path.startswith('/api/memory/') and path.split('/api/memory/', 1)[1].lower() != user['email'].lower():
             return JSONResponse({'detail': 'Access denied.'}, 403)
@@ -40,7 +40,7 @@ async def protect(request: Request, call_next):
                 request._body = json.dumps(body).encode()
         thread = body.get('thread_id') if isinstance(body, dict) else None
         if path.startswith('/api/threads/'):
-            thread = path.split('/api/threads/', 1)[1]
+            thread = path.split('/api/threads/', 1)[1].split('/', 1)[0]
         if thread:
             with get_memory_conn() as conn:
                 row = conn.execute('SELECT customer_id FROM auth_threads WHERE thread_id=?', (thread,)).fetchone()

@@ -41,18 +41,37 @@ body {
 }
 
 
-/* One highlight crosses the entire icon-and-text row, then travels back. */
+/* A feathered highlight crosses the icon and text at a steady pace. */
 .troy-activity-shimmer {
-  color: #fff0e6;
-  mask-image: linear-gradient(90deg, transparent, black 50%, transparent);
-  mask-size: 48px 100%;
+  color: #f4f4f5;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.08) 12%,
+    rgb(0 0 0 / 0.35) 28%,
+    rgb(0 0 0 / 0.8) 42%,
+    black 50%,
+    rgb(0 0 0 / 0.8) 58%,
+    rgb(0 0 0 / 0.35) 72%,
+    rgb(0 0 0 / 0.08) 88%,
+    transparent 100%
+  );
+  mask-size: 96px 100%;
   mask-repeat: no-repeat;
-  animation: troy-activity-sweep 2s ease-in-out infinite alternate;
+  animation: troy-activity-sweep 2.6s linear infinite;
 }
 
 @keyframes troy-activity-sweep {
-  from { mask-position: -48px 0; }
-  to { mask-position: calc(100% + 48px) 0; }
+  from { mask-position: -96px 0; }
+  to { mask-position: calc(100% + 96px) 0; }
+}
+
+.troy-review-dots {
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: nowrap;
+  color: inherit;
+  letter-spacing: 0.08em;
 }
 
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
