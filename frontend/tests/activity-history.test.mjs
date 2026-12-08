@@ -1,0 +1,69 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { activitiesAfterResponse, startActivity, finishActivity, restoreActivity } from "../src/lib/activity-history.ts";
+
+test("advancing status retains earlier completed steps", () => {
+  let steps = startActivity([], 1, "Retrieving account details");
+  steps = startActivity(steps, 1, "Investigating issue");
+  assert.deepEqual(steps.map(step => [step.label, step.status]), [
+    ["Retrieving account details", "completed"], ["Investigating issue", "running"],
+  ]);
+  steps = finishActivity(steps);
+  assert.equal(steps.length, 1);
+  assert.ok(steps.every(step => step.status === "completed"));
+  assert.equal(startActivity(steps, 2, "Investigating issue").length, 2);
+});
+
+test("repeated events do not create duplicate activity", () => {
+  const steps = startActivity([], 1, "Classifying request...");
+  assert.equal(startActivity(steps, 1, "Classifying request"), steps);
+});
+
+test("generic preparation status is omitted from live and saved history", () => {
+  const steps = startActivity([], 1, "Investigating issue");
+  assert.equal(startActivity(steps, 1, "Preparing the next step"), steps);
+  assert.deepEqual(restoreActivity([
+    ...steps,
+    { turn: 1, label: "Preparing the next step", status: "completed" },
+  ]).map(step => step.label), ["Investigating issue"]);
+});
+
+test("failure preserves completed history and marks only active work", () => {
+  const steps = startActivity(startActivity([], 1, "Reviewing account"), 1, "Investigating issue");
+  assert.deepEqual(finishActivity(steps, "failed").map(step => step.status), ["completed", "failed"]);
+});
+
+test("refresh restores history without falsely completing interrupted work", () => {
+  const steps = startActivity(startActivity([], 1, "Reviewing account"), 1, "Investigating issue");
+  assert.deepEqual(restoreActivity(JSON.parse(JSON.stringify(steps))).map(step => step.status), ["completed", "interrupted"]);
+  assert.deepEqual(restoreActivity([{ invalid: true }, null]), []);
+});
+
+test("activities stay between the replies that surrounded them in the stream", () => {
+  let steps = startActivity([], 1, "Investigating issue", 0);
+  steps = startActivity(steps, 1, "Retrieving account details", 1);
+  steps = startActivity(steps, 1, "Investigating issue", 1);
+  steps = startActivity(steps, 1, "Preparing suggested replies", 2);
+  const order = [
+    ...activitiesAfterResponse(steps, 1, 0).map(step => step.label),
+    "I'll check your account",
+    ...activitiesAfterResponse(steps, 1, 1).map(step => step.label),
+    "Here are your account details",
+    ...activitiesAfterResponse(steps, 1, 2).map(step => step.label),
+  ];
+  assert.deepEqual(order, [
+    "I'll check your account", "Retrieving account details",
+    "Here are your account details", "Preparing suggested replies",
+  ]);
+  const restored = restoreActivity(JSON.parse(JSON.stringify(steps)));
+  assert.equal(activitiesAfterResponse(restored, 1, 2)[0].label, "Preparing suggested replies");
+  assert.deepEqual(activitiesAfterResponse(restored, 2, 0), []);
+});
+
+test("investigating is replaced by a reply or the next concrete status", () => {
+  const waiting = startActivity([], 1, "Investigating issue");
+  assert.deepEqual(finishActivity(waiting), []);
+  const next = startActivity(waiting, 1, "Retrieving account details");
+  assert.deepEqual(next.map(step => step.label), ["Retrieving account details"]);
+  assert.deepEqual(restoreActivity([{ turn: 1, label: "Investigating issue", status: "completed" }]), []);
+});

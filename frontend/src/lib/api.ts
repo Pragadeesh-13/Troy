@@ -12,6 +12,7 @@ export interface InterruptPayload {
 export interface ChatMessage {
   role: string;
   content: string;
+  id?: string;
   name?: string;
   tool_calls?: Array<{ id: string; name: string; args: Record<string, unknown> }>;
 }
@@ -27,6 +28,7 @@ export interface ChatResponse {
   suggestions?: string[];
   conversation_closed?: boolean;
   streaming_reply?: string;
+  review_state?: { status: "running" | "completed" | "rejected" | "failed"; label: string } | null;
 }
 
 export interface CrmUser {
@@ -93,7 +95,7 @@ export function sendChat(threadId: string, message: string, userEmail: string): 
 
 export interface StreamHandlers {
   onStatus?: (message: string) => void;
-  onToken?: (token: string) => void;
+  onToken?: (token: string, messageId?: string) => void;
   onDone?: (response: ChatResponse) => void;
   onError?: (detail: string) => void;
 }
@@ -131,7 +133,7 @@ async function consumeSse(res: Response, handlers: StreamHandlers): Promise<void
       if (eventName === "status") {
         handlers.onStatus?.(payload.message ?? "");
       } else if (eventName === "token") {
-        handlers.onToken?.(payload.token ?? "");
+        handlers.onToken?.(payload.token ?? "", payload.message_id);
       } else if (eventName === "done") {
         handlers.onDone?.(payload as ChatResponse);
       } else if (eventName === "error") {
@@ -240,6 +242,10 @@ export function sendSupportReply(
   });
 }
 
+export function deleteTicket(threadId: string): Promise<{ deleted: boolean }> {
+  return request(`/api/tickets/${encodeURIComponent(threadId)}`, { method: "DELETE" });
+}
+
 export function clearTickets(): Promise<{ cleared: number }> {
   return request<{ cleared: number }>("/api/tickets/clear", {
     method: "POST",
@@ -250,4 +256,10 @@ export type CrmDomainRecords = Record<string, Array<Record<string, unknown>>>;
 
 export function fetchCrmRecords(): Promise<CrmDomainRecords> {
   return request<CrmDomainRecords>("/api/crm/records");
+}
+
+export function reportAgentMessage(threadId: string, messageIndex: number, reason: string, content: string): Promise<{ id: number; reported: boolean }> {
+  return request(`/api/threads/${encodeURIComponent(threadId)}/reports`, {
+    method: "POST", body: JSON.stringify({ message_index: messageIndex, reason, message_content: content }),
+  });
 }
