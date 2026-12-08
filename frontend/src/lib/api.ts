@@ -28,6 +28,7 @@ export interface ChatResponse {
   suggestions?: string[];
   conversation_closed?: boolean;
   ticket_status?: string;
+  troy_paused?: boolean;
   streaming_reply?: string;
   streaming_message_id?: string;
   streaming_status?: string;
@@ -218,11 +219,14 @@ export interface SupportTicket {
   customer_name: string;
   category: string;
   last_message: string;
-  status: "active" | "troy_thinking" | "awaiting_approval" | "resolved";
+  status: "active" | "troy_thinking" | "awaiting_approval" | "resolved" | "closed";
   pending_tool: string | null;
   pending_args: Record<string, unknown> | null;
   pending_risk_reason: string | null;
   is_typing: boolean;
+  message_count?: number;
+  troy_paused?: boolean;
+  created_at?: string;
   updated_at: string;
 }
 
@@ -287,5 +291,12 @@ export function triggerCustomerEvent(threadId: string, eventType = "password_res
   return request<ChatResponse>(`/api/threads/${encodeURIComponent(threadId)}/customer-event`, {
     method: "POST",
     body: JSON.stringify({ event_type: eventType }),
+  });
+}
+
+export function setTroyPaused(threadId: string, paused: boolean): Promise<{ thread_id: string; troy_paused: boolean }> {
+  return request(`/api/tickets/${encodeURIComponent(threadId)}/troy-mode`, {
+    method: "POST",
+    body: JSON.stringify({ paused }),
   });
 }

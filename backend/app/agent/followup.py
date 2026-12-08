@@ -13,8 +13,8 @@ from simulator.db import get_crm_conn
 AWAITING_CUSTOMER_ACTION_TOOLS = {
     "send_password_reset": {
         "type": "password_reset",
-        "label": "Simulate: Complete password reset",
-        "description": "Triggers a CRM password-reset completion event directly to Troy without polling tools.",
+        "label": "Complete password reset",
+        "description": "Simulates the customer completing their password reset in the CRM.",
     },
 }
 
