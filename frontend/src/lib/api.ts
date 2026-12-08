@@ -33,6 +33,7 @@ export interface ChatResponse {
   streaming_status?: string;
   streaming_active?: boolean;
   review_state?: { status: "running" | "completed" | "rejected" | "failed"; label: string } | null;
+  pending_customer_action?: { type: string; label: string; description?: string } | null;
 }
 
 export interface CrmUser {
@@ -280,4 +281,11 @@ export async function observeThread(threadId: string, handlers: StreamHandlers, 
 
 export function closeTicket(threadId: string): Promise<{ closed: boolean; thread_id: string }> {
   return request(`/api/tickets/${encodeURIComponent(threadId)}/close`, { method: "POST" });
+}
+
+export function triggerCustomerEvent(threadId: string, eventType = "password_reset_completed"): Promise<ChatResponse> {
+  return request<ChatResponse>(`/api/threads/${encodeURIComponent(threadId)}/customer-event`, {
+    method: "POST",
+    body: JSON.stringify({ event_type: eventType }),
+  });
 }

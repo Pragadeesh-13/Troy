@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     max_iterations: int = 12
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
+    # Event-driven follow-up & inactivity timers (seconds)
+    enable_followup_watcher: bool = True
+    followup_checkin_seconds: int = 30
+    followup_escalate_seconds: int = 30
+
     def ensure_data_dir(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.crm_db_path.parent.mkdir(parents=True, exist_ok=True)

@@ -30,6 +30,7 @@ import {
   resetAndSeed,
   sendTypingStatus,
   streamChat,
+  triggerCustomerEvent,
 } from "@/lib/api";
 import { InspectorDrawer } from "@/components/InspectorDrawer";
 import { MessageActions } from "@/components/MessageActions";
@@ -110,6 +111,8 @@ export default function TroyWorkbenchPage() {
     try { sessionStorage.setItem("troy_activity_history", JSON.stringify(activityHistories)); } catch { /* Keep in memory. */ }
   }, [activityHistories, activityLoaded]);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
+  const [pendingCustomerAction, setPendingCustomerAction] = useState<ChatResponse["pending_customer_action"]>(null);
+  const [triggeringEvent, setTriggeringEvent] = useState(false);
   const [ticketClosed, setTicketClosed] = useState(false);
   const [conversationClosed, setConversationClosed] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -168,6 +171,7 @@ export default function TroyWorkbenchPage() {
           setActiveTools(data.active_tools || []);
           setTrace(data.trace || []);
           setInterrupt(data.interrupt_payload || null);
+          setPendingCustomerAction(data.pending_customer_action || null);
           setConversationClosed(Boolean(data.conversation_closed));
           setTicketClosed(data.ticket_status === "closed");
         })
@@ -239,6 +243,7 @@ export default function TroyWorkbenchPage() {
       try {
         const latest = await fetchThread(threadId);
         setReviewState(latest.review_state || null);
+        setPendingCustomerAction(latest.pending_customer_action || null);
         if (latest.streaming_reply) {
           setStreamingText(latest.streaming_reply);
         } else {
@@ -316,6 +321,7 @@ export default function TroyWorkbenchPage() {
           setActiveTools(res.active_tools);
           setTrace(res.trace);
           setInterrupt(res.interrupt_payload);
+          setPendingCustomerAction(res.pending_customer_action || null);
           setQuickReplies(res.suggestions || []);
           setConversationClosed(Boolean(res.conversation_closed));
           setTicketClosed(res.ticket_status === "closed");
@@ -359,12 +365,32 @@ export default function TroyWorkbenchPage() {
       setTrace([]);
       setReviewState(null);
       setInterrupt(null);
+      setPendingCustomerAction(null);
       setQuickReplies([]);
       setConversationClosed(false);
       setThreadId(fresh);
       await refreshInspector();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Reset failed.");
+    }
+  }
+
+  async function handleSimulateCustomerAction() {
+    if (!pendingCustomerAction || triggeringEvent || loading) return;
+    setError(null);
+    setTriggeringEvent(true);
+    try {
+      const updated = await triggerCustomerEvent(threadId, "password_reset_completed");
+      setMessages(updated.messages);
+      setPendingCustomerAction(updated.pending_customer_action || null);
+      setConversationClosed(Boolean(updated.conversation_closed));
+      setTicketClosed(updated.ticket_status === "closed");
+      setQuickReplies(["Yes, I reset my password and I'm back in!", "I'm still having trouble logging in"]);
+      await refreshInspector();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to send customer event.");
+    } finally {
+      setTriggeringEvent(false);
     }
   }
 
@@ -381,6 +407,7 @@ export default function TroyWorkbenchPage() {
     setTrace([]);
     setReviewState(null);
     setInterrupt(null);
+    setPendingCustomerAction(null);
     setQuickReplies([]);
     setConversationClosed(false);
     setError(null);
@@ -613,6 +640,26 @@ export default function TroyWorkbenchPage() {
                   className="px-2.5 py-1 rounded-lg bg-troy-peach text-troy-navy text-[11px] font-semibold hover:bg-[#ffd5be] transition shrink-0"
                 >
                   New Message
+                </button>
+              </div>
+            )}
+
+            {/* Simulated CRM Customer Action Trigger (pushes event flag directly to Troy) */}
+            {pendingCustomerAction && !loading && !interrupt && !conversationClosed && (
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-troy-peach/25 bg-troy-navy/85 px-3.5 py-2">
+                <div className="flex items-center gap-2 text-xs text-troy-muted min-w-0">
+                  <Key size={14} className="text-troy-peach shrink-0" />
+                  <span className="truncate">Waiting for customer action in CRM</span>
+                </div>
+                <button
+                  type="button"
+                  disabled={triggeringEvent}
+                  onClick={handleSimulateCustomerAction}
+                  title={pendingCustomerAction.description}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-troy-peach px-3 py-1.5 text-xs font-semibold text-troy-navy hover:bg-[#ffd5be] disabled:opacity-50 active:scale-[0.98] transition shrink-0"
+                >
+                  <CheckCircle size={14} weight="bold" />
+                  {triggeringEvent ? "Updating..." : pendingCustomerAction.label}
                 </button>
               </div>
             )}
