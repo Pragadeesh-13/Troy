@@ -288,6 +288,15 @@ def clear_support_tickets(db_path: Path | None = None) -> int:
         return int(cur.rowcount)
 
 
+def close_support_ticket(thread_id: str, db_path: Path | None = None) -> bool:
+    """Close an idle ticket without executing or approving pending actions."""
+    with get_memory_conn(db_path) as conn:
+        return conn.execute(
+            "UPDATE support_tickets SET status='closed', is_typing=0, pending_tool=NULL, pending_args_json=NULL, pending_risk_reason=NULL, updated_at=datetime('now') WHERE thread_id=? AND status NOT IN ('awaiting_approval', 'troy_thinking')",
+            (thread_id,),
+        ).rowcount > 0
+
+
 def delete_support_ticket(thread_id: str, db_path: Path | None = None) -> bool:
     """Remove a queue entry without deleting its conversation or audit history."""
     with get_memory_conn(db_path) as conn:

@@ -10,6 +10,7 @@ import {
   LockKey,
   ShieldWarning,
   Ticket,
+  Funnel,
   Wrench,
   XCircle,
 } from "@phosphor-icons/react";
@@ -19,6 +20,8 @@ import {
   CrmUser,
   SupportTicket,
   fetchThread,
+  observeThread,
+  closeTicket,
   fetchCrmUsers,
   fetchTickets,
   sendSupportReply,
@@ -104,7 +107,9 @@ export default function SupportDeskPage() {
   const [approvalNote, setApprovalNote] = useState<string>("");
   const [replyInput, setReplyInput] = useState<string>("");
   const [streamingStatus, setStreamingStatus] = useState("Thinking");
-  const [streamingText, setStreamingText] = useState<string>("");
+  const [closing, setClosing] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [categoryFilterOpen, setCategoryFilterOpen] = useState(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,9 +124,14 @@ export default function SupportDeskPage() {
   }, []);
 
   const filteredTickets = useMemo(() => {
-    if (filter === "all") return tickets;
-    return tickets.filter((t) => filter === "active" ? t.status !== "resolved" : t.status === filter);
-  }, [tickets, filter]);
+    return tickets.filter(ticket => {
+      if (categoryFilter !== "all" && ticket.category !== categoryFilter) return false;
+      if (filter === "all") return true;
+      if (filter === "active") return !["resolved", "closed"].includes(ticket.status);
+      if (filter === "resolved") return ["resolved", "closed"].includes(ticket.status);
+      return ticket.status === filter;
+    });
+  }, [tickets, filter, categoryFilter]);
 
   useEffect(() => {
     loadTickets();
@@ -138,23 +148,46 @@ export default function SupportDeskPage() {
 
   useEffect(() => {
     if (!selectedThreadId) return;
+    const threadId = selectedThreadId;
+    const controller = new AbortController();
     let cancelled = false;
+    let connected = false;
     let inFlight = false;
-    async function refreshThread() {
-      if (inFlight) return;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    async function connect() {
+      try {
+        await observeThread(threadId, {
+          onSnapshot: data => { if (!cancelled) { connected = true; setThreadData(data); } },
+          onStatus: label => {
+            if (!cancelled) setThreadData(previous => previous?.thread_id === threadId ? { ...previous, streaming_status: label } : previous);
+          },
+          onToken: (token, messageId) => {
+            if (cancelled) return;
+            setThreadData(previous => {
+              if (!previous || previous.thread_id !== threadId || previous.messages.some(message => message.id && message.id === messageId)) return previous;
+              const text = previous.streaming_message_id === messageId ? (previous.streaming_reply || "") + token : token;
+              return { ...previous, streaming_reply: text, streaming_message_id: messageId, streaming_active: true };
+            });
+          },
+          onError: detail => { if (!cancelled) setError(detail); },
+        }, controller.signal);
+      } catch { /* Poll as a fallback while reconnecting. */ }
+      connected = false;
+      if (!cancelled) retry = setTimeout(connect, 1000);
+    }
+    async function fallbackPoll() {
+      if (connected || inFlight || cancelled) return;
       inFlight = true;
       try {
-        const data = await fetchThread(selectedThreadId!);
-        if (!cancelled) setThreadData(data);
-      } catch {
-        // Keep the last successful response during transient polling failures.
-      } finally { inFlight = false; }
+        const data = await fetchThread(threadId);
+        if (!cancelled && !connected) setThreadData(data);
+      } catch { /* Retry without replacing the last valid conversation. */ }
+      finally { inFlight = false; }
     }
-    refreshThread();
-    const intervalMs = selectedTicket?.status === "troy_thinking" ? 700 : 1500;
-    const timer = setInterval(refreshThread, intervalMs);
-    return () => { cancelled = true; clearInterval(timer); };
-  }, [selectedThreadId, selectedTicket?.status]);
+    connect();
+    const timer = setInterval(fallbackPoll, 1500);
+    return () => { cancelled = true; controller.abort(); clearInterval(timer); clearTimeout(retry); };
+  }, [selectedThreadId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,18 +206,13 @@ export default function SupportDeskPage() {
     if (!selectedThreadId || submitting) return;
     setError(null);
     setSubmitting(true);
-    setStreamingText("");
     try {
       setStreamingStatus("Thinking");
       await streamApproval(selectedThreadId, approved, approvalNote, {
         onStatus: setStreamingStatus,
-        onToken: (token) => {
-          setStreamingText((prev) => prev + token);
-        },
         onDone: async (updated) => {
           setThreadData(updated);
           setApprovalNote("");
-          setStreamingText("");
           await loadTickets();
         },
         onError: (detail) => setError(detail),
@@ -192,9 +220,18 @@ export default function SupportDeskPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to submit approval decision.");
     } finally {
-      setStreamingText("");
       setSubmitting(false);
     }
+  }
+
+  async function handleCloseTicket() {
+    if (!selectedThreadId || closing || submitting) return;
+    setClosing(true); setError(null);
+    try {
+      await closeTicket(selectedThreadId);
+      await loadTickets();
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not close ticket."); }
+    finally { setClosing(false); }
   }
 
   async function handleSendReply() {
@@ -230,9 +267,19 @@ export default function SupportDeskPage() {
                 <Ticket size={15} className="text-troy-muted" />
                 Active Tickets
               </h1>
-              <span className="text-xs text-troy-muted tabular-nums whitespace-nowrap">Total: {filteredTickets.length}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-troy-muted tabular-nums whitespace-nowrap">Total: {filteredTickets.length}</span>
+                <button type="button" title="Filter by category" aria-label="Filter by category" aria-expanded={categoryFilterOpen} onClick={() => setCategoryFilterOpen(open => !open)}
+                  className={`cursor-pointer flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach/10 focus-visible:outline-2 focus-visible:outline-troy-peach ${categoryFilter !== "all" ? "text-troy-peach" : "text-troy-muted"}`}><Funnel size={17} weight={categoryFilter !== "all" ? "fill" : "regular"} /></button>
+              </div>
             </div>
 
+            {categoryFilterOpen && <label className="block text-xs text-troy-muted">Issue category
+              <select disabled={submitting} value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} className="mt-1 w-full rounded-lg border border-troy-muted/20 bg-troy-navy p-2 text-sm text-troy-text focus:outline-troy-peach">
+                <option value="all">All categories</option>
+                {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>}
             {error && <p role="alert" className="text-xs text-rose-200">{error}</p>}
             <div className="flex flex-wrap gap-1.5">
               {(
@@ -240,13 +287,13 @@ export default function SupportDeskPage() {
                   { id: "all", label: "All" },
                   { id: "awaiting_approval", label: `Approvals (${pendingCount})` },
                   { id: "active", label: "Active" },
-                  { id: "resolved", label: "Resolved" },
+                  { id: "resolved", label: "Closed / resolved" },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setFilter(tab.id)}
+                  disabled={submitting} onClick={() => setFilter(tab.id)}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${
                     filter === tab.id
                       ? "bg-troy-peach text-troy-navy border-troy-peach"
@@ -277,7 +324,7 @@ export default function SupportDeskPage() {
                       : "bg-troy-navy/70 border-troy-muted/15 hover:bg-troy-peach/5 hover:border-troy-peach/25"
                   }`}
                 >
-                  <button type="button" onClick={() => setSelectedThreadId(t.thread_id)} aria-pressed={isSelected} className="flex-1 min-w-0 text-left p-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-troy-peach">
+                  <button type="button" disabled={submitting} onClick={() => setSelectedThreadId(t.thread_id)} aria-pressed={isSelected} className="flex-1 min-w-0 text-left p-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-troy-peach">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="text-xs font-medium text-troy-peach tabular-nums">Ticket {String(index + 1).padStart(2, "0")}</span>
                     <span className="text-xs text-troy-muted">{ticketStatus(t.status)}</span>
@@ -307,7 +354,7 @@ export default function SupportDeskPage() {
                   </div>
 
                   <p className="text-sm text-troy-muted line-clamp-2 leading-relaxed">
-                    <span className="font-medium text-troy-text">Latest: </span>{t.last_message || (t.is_typing ? "Customer is typing..." : "No messages yet")}
+                    {t.last_message || (t.is_typing ? "Customer is typing..." : "No messages yet")}
                   </p>
                   </button>
 
@@ -336,9 +383,16 @@ export default function SupportDeskPage() {
                     {selectedTicket.customer_name || selectedTicket.user_email || "Guest customer"}
                   </h2>
                 </div>
-                <span className={`text-xs px-2.5 py-1 rounded-full border ${selectedTicket.status === "resolved" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-troy-peach/25 bg-troy-peach/10 text-troy-peach"}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-xs px-2.5 py-1 rounded-full border ${["resolved", "closed"].includes(selectedTicket.status) ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-troy-peach/25 bg-troy-peach/10 text-troy-peach"}`}>
                   {ticketStatus(selectedTicket.status)}
                 </span>
+                  {!["closed", "resolved"].includes(selectedTicket.status) && <button type="button" disabled={closing || submitting || selectedTicket.status === "troy_thinking" || !!threadData?.streaming_active || !!threadData?.interrupt_payload || selectedTicket.status === "awaiting_approval"}
+                    title={selectedTicket.status === "awaiting_approval" ? "Approve or reject the pending action before closing" : "Close this support ticket"}
+                    onClick={handleCloseTicket} className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-troy-peach px-3 py-1.5 text-xs font-medium text-troy-navy hover:bg-[#ffd5be] disabled:cursor-default disabled:opacity-40">
+                    <CheckCircle size={15} />{closing ? "Closing..." : "Mark as closed"}
+                  </button>}
+                </div>
               </div>
 
               <div className="flex-1 overflow-y-auto p-5 space-y-5">
@@ -351,10 +405,10 @@ export default function SupportDeskPage() {
                       ["Customer ID", customer?.id],
                       ["Account status", customer?.status ? readable(customer.status) : undefined],
                       ["Phone", customer ? customer.phone || "Not provided" : undefined],
-                      ["Account role", customer?.role ? readable(customer.role) : undefined],
+                      ["CRM access role", customer?.role ? readable(customer.role) : undefined],
                     ].map(([label, value]) => (
                       <div key={label} className="min-w-0">
-                        <dt className="text-xs text-troy-muted mb-0.5">{label}</dt>
+                        <dt title={label === "CRM access role" ? "Customer permission level in the CRM, such as Editor or Viewer." : undefined} className="text-xs text-troy-muted mb-0.5">{label}</dt>
                         <dd className="text-troy-text break-words">{value || (customerLoading ? "Loading?" : "Unavailable")}</dd>
                       </div>
                     ))}
@@ -438,14 +492,14 @@ export default function SupportDeskPage() {
                 )}
 
                 {/* Live Troy Thinking Dots + Animated Bars / Streaming Text */}
-                {(selectedTicket.status === "troy_thinking" || submitting || streamingText || threadData?.streaming_reply) && (
+                {(threadData?.streaming_active || submitting || threadData?.streaming_reply) && (
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
-                      {streamingText || threadData?.streaming_reply ? (
-                        <MarkdownMessage content={streamingText || threadData?.streaming_reply || ""} />
+                      {threadData?.streaming_reply ? (
+                        <MarkdownMessage content={threadData.streaming_reply} />
                       ) : (
                         <div className="space-y-2.5 pt-2">
-                          <ThinkingIndicator label={streamingStatus} />
+                          <ThinkingIndicator label={threadData?.streaming_status || streamingStatus} />
                         </div>
                       )}
                     </div>
@@ -503,7 +557,7 @@ export default function SupportDeskPage() {
                 {threadData?.conversation_closed && !submitting && (
                   <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
                     <CheckCircle size={14} weight="fill" />
-                    <span>Issue resolved — conversation ended</span>
+                    <span>{threadData.ticket_status === "closed" ? "Ticket closed" : "Issue resolved"} — conversation ended</span>
                   </div>
                 )}
 
@@ -528,14 +582,14 @@ export default function SupportDeskPage() {
                   type="text"
                   value={replyInput}
                   onChange={(e) => setReplyInput(e.target.value)}
-                  disabled={submitting}
+                  disabled={submitting || !!threadData?.conversation_closed}
                   placeholder="Reply directly as Support Agent..."
                   className="flex-1 bg-troy-navy/90 border border-troy-muted/20 rounded-xl px-3.5 py-2 text-xs text-troy-text placeholder:text-troy-muted focus:outline-none focus:border-troy-peach/50"
                 />
                 <button
                   type="submit"
                   aria-label="Send support reply"
-                  disabled={submitting || !replyInput.trim()}
+                  disabled={submitting || !!threadData?.conversation_closed || !replyInput.trim()}
                   className="h-8 w-8 rounded-full bg-white text-zinc-950 flex items-center justify-center hover:bg-zinc-200 disabled:opacity-40 active:scale-[0.96] transition shrink-0"
                 >
                   <ArrowUp size={15} weight="bold" />

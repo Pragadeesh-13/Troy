@@ -27,7 +27,11 @@ export interface ChatResponse {
   messages: ChatMessage[];
   suggestions?: string[];
   conversation_closed?: boolean;
+  ticket_status?: string;
   streaming_reply?: string;
+  streaming_message_id?: string;
+  streaming_status?: string;
+  streaming_active?: boolean;
   review_state?: { status: "running" | "completed" | "rejected" | "failed"; label: string } | null;
 }
 
@@ -94,6 +98,7 @@ export function sendChat(threadId: string, message: string, userEmail: string): 
 }
 
 export interface StreamHandlers {
+  onSnapshot?: (response: ChatResponse) => void;
   onStatus?: (message: string) => void;
   onToken?: (token: string, messageId?: string) => void;
   onDone?: (response: ChatResponse) => void;
@@ -130,7 +135,9 @@ async function consumeSse(res: Response, handlers: StreamHandlers): Promise<void
       }
       if (dataLines.length === 0) continue;
       const payload = JSON.parse(dataLines.join("\n"));
-      if (eventName === "status") {
+      if (eventName === "snapshot") {
+        handlers.onSnapshot?.(payload as ChatResponse);
+      } else if (eventName === "status") {
         handlers.onStatus?.(payload.message ?? "");
       } else if (eventName === "token") {
         handlers.onToken?.(payload.token ?? "", payload.message_id);
@@ -264,4 +271,13 @@ export function reportAgentMessage(threadId: string, messageIndex: number, reaso
   return request(`/api/threads/${encodeURIComponent(threadId)}/reports`, {
     method: "POST", body: JSON.stringify({ message_index: messageIndex, reason, message_content: content }),
   });
+}
+
+export async function observeThread(threadId: string, handlers: StreamHandlers, signal: AbortSignal): Promise<void> {
+  const response = await authFetch(`${API_BASE}/api/threads/${encodeURIComponent(threadId)}/events`, { signal });
+  return consumeSse(response, handlers);
+}
+
+export function closeTicket(threadId: string): Promise<{ closed: boolean; thread_id: string }> {
+  return request(`/api/tickets/${encodeURIComponent(threadId)}/close`, { method: "POST" });
 }
