@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 export type SessionUser = { email: string; customer_id: string | null; name: string; role: string };
 const Session = createContext<SessionUser | null>(null);
 export const useSession = () => useContext(Session);
-const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const base = process.env.NEXT_PUBLIC_API_URL || '';
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [user, setUser] = useState<SessionUser | null>(null);

@@ -249,3 +249,12 @@ Saved settings override environment defaults, persist in the backend data volume
 and apply to new model calls without a restart. API keys are stored server-side in
 the local runtime settings database and are never returned by the configuration API.
 Leaving the API key field blank retains the saved key.
+
+### Mobile and remote previews
+
+The browser calls `/api/...` on the frontend's own address. Next.js proxies those
+requests to `BACKEND_URL` (`http://backend:8000` in Docker), so a remote preview
+only needs to expose frontend port 3000. The phone never calls `localhost:8000`.
+For development without Docker, the proxy defaults to `http://127.0.0.1:8000`.
+Leave `NEXT_PUBLIC_API_URL` empty to use this proxy; set it only when deliberately
+using a separate publicly reachable API. Bearer tokens are forwarded by the proxy.

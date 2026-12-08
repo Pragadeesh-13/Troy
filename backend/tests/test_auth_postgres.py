@@ -56,11 +56,11 @@ def test_support_and_admin_permissions(client):
             conn.execute('UPDATE users SET name=? WHERE id=?', (original['name'],'usr_001'))
 
 
-def test_sessions_wrong_portal_no_expiry_and_origin(client):
+def test_sessions_wrong_portal_no_expiry_and_bearer_required(client):
     assert client.post('/api/auth/login',json={'email':'alex.login@example.com','password':'TroyCustomer!2026','portal':'support'}).status_code == 401
     response = sign_in(client)
     assert response.status_code == 200 and 'set-cookie' not in response.headers
-    assert client.post('/api/tickets/typing',json={'thread_id':'x','user_email':'other'},headers={'origin':'https://untrusted.example'}).status_code == 403
+    assert client.post('/api/tickets/typing',json={'thread_id':'x','user_email':'other'},headers={'origin':'https://remote-preview.example', 'authorization':''}).status_code == 401
     with get_memory_conn() as conn:
         conn.execute('UPDATE auth_sessions SET expires_at=?',(time.time()-1,))
         row=conn.execute('SELECT password_hash FROM auth_accounts LIMIT 1').fetchone()

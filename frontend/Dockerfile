@@ -4,8 +4,9 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 FROM dependencies AS build
-ARG NEXT_PUBLIC_API_URL=http://localhost:8000
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+ARG NEXT_PUBLIC_API_URL=
+ENV BACKEND_URL=http://backend:8000 \
+    NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_TELEMETRY_DISABLED=1
 COPY . .
 RUN npm run build

@@ -1,4 +1,4 @@
-const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const base = process.env.NEXT_PUBLIC_API_URL || '';
 export function authFetch(input: RequestInfo | URL, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   const token = typeof window !== 'undefined' ? sessionStorage.getItem('troy_token') : null;

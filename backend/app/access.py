@@ -13,11 +13,8 @@ async def protect(request: Request, call_next):
     user = current_user(request)
     if not user:
         return JSONResponse({'detail': 'Sign in to continue.'}, 401)
-    if request.method not in ('GET', 'HEAD'):
-        origin = request.headers.get('origin')
-        from app.config import settings
-        if origin and origin not in [x.strip() for x in settings.allowed_origins.split(',')]:
-            return JSONResponse({'detail': 'Origin not allowed.'}, 403)
+    # Bearer tokens are explicit authorization; no cookies are accepted.
+    # Same-origin frontend proxies can therefore work from remote preview URLs.
     admin_only = path.startswith('/api/admin') or path.startswith('/api/database')
     if admin_only and user['role'] != 'admin':
         return JSONResponse({'detail': 'Administrator access required.'}, 403)

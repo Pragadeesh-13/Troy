@@ -31,7 +31,7 @@ export default function DatabasePage() {
             <div><h2 className="text-xl">{customer.name}</h2><p className="text-sm text-troy-muted">{customer.email} · {customer.id} · {customer.status}</p></div>
             <form className="flex flex-wrap items-end gap-3" onSubmit={async e => {
               e.preventDefault(); setBusy(true); setMessage('');
-              try { const r = await authFetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/database/customers/${customer.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: phone || null }) }); if (!r.ok) throw new Error((await r.json()).detail); await load(); setMessage('Saved to PostgreSQL.'); } catch(e) { setMessage(e instanceof Error ? e.message : 'Save failed.'); } finally { setBusy(false); }
+              try { const r = await authFetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/database/customers/${customer.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: phone || null }) }); if (!r.ok) throw new Error((await r.json()).detail); await load(); setMessage('Saved to PostgreSQL.'); } catch(e) { setMessage(e instanceof Error ? e.message : 'Save failed.'); } finally { setBusy(false); }
             }}>
               <label className="text-sm text-troy-muted">Name<input required maxLength={120} value={name} onChange={e => setName(e.target.value)} className="mt-1 block rounded-lg bg-white/5 p-2 text-troy-text" /></label>
               <label className="text-sm text-troy-muted">Phone<input maxLength={40} value={phone} onChange={e => setPhone(e.target.value)} className="mt-1 block rounded-lg bg-white/5 p-2 text-troy-text" /></label>
