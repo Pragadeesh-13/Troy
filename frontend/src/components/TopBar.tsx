@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "./AuthGate";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ModelConfigButton } from "./ModelConfigButton";
-import { FontSizeControls } from "./FontSizeControls";
-import { NotePencil, SignOut, User } from "@phosphor-icons/react";
+import { SignOut, Ticket, User } from "@phosphor-icons/react";
 
 export interface TopBarPreset {
   id: number;
@@ -49,11 +48,11 @@ export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () 
 
       {/* Account profile menu */}
       <nav className="flex items-center gap-3.5 text-xs text-zinc-400">
-        <FontSizeControls />
         {session?.role === 'customer' && onNewChat && (
-          <button type="button" title="New chat" aria-label="New chat" onClick={onNewChat} disabled={newChatDisabled}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-peach hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach disabled:opacity-40 disabled:pointer-events-none transition-colors">
-            <NotePencil size={19} />
+          <button type="button" title="New ticket" aria-label="New ticket" onClick={onNewChat} disabled={newChatDisabled}
+            className="inline-flex items-center gap-1.5 rounded-full bg-troy-peach px-3.5 py-1.5 text-xs font-semibold text-troy-navy hover:bg-[#ffd5be] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach disabled:opacity-40 disabled:pointer-events-none transition">
+            <Ticket size={14} weight="bold" aria-hidden="true" />
+            <span>New Ticket</span>
           </button>
         )}
         <ModelConfigButton />

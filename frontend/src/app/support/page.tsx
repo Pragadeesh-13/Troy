@@ -804,9 +804,9 @@ export default function SupportDeskPage() {
                 )}
 
                 {threadData?.conversation_closed && !submitting && (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
-                    <CheckCircle size={14} weight="fill" />
-                    <span>{threadData.ticket_status === "closed" ? "Ticket closed" : "Issue resolved"} — conversation ended</span>
+                  <div className="rounded-2xl bg-[#39FF88] px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-[#062012] shadow-[0_6px_24px_rgba(57,255,136,0.28)]">
+                    <CheckCircle size={15} weight="fill" className="shrink-0" />
+                    <span>{threadData.ticket_status === "closed" ? "Ticket closed" : "Issue resolved"} — conversation ended.</span>
                   </div>
                 )}
 
