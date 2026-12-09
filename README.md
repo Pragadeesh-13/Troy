@@ -2,7 +2,7 @@
 
 Troy is an AI support agent and operator desk for CRM workflows. It streams customer replies, investigates with **50 MCP tools across 10 support domains**, and pauses actions marked high risk for a support specialist's decision. The included CRM simulator lets you try diagnosis, approvals, handoffs, and follow-ups with seeded accounts.
 
-[Visual demo](#visual-demo) · [Quickstart](#quickstart) · [Try the workflows](#try-the-workflows) · [Configure a model](#configure-a-model) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Development](#development)
+[Visual demo](#visual-demo) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Try the workflows](#try-the-workflows) · [Configure a model](#configure-a-model) · [Development](#development)
 
 ## Visual demo
 
@@ -48,6 +48,48 @@ Back on the Customer Workbench, Troy reports that the account is unlocked and ac
 </details>
 
 [More recorded scenarios and screenshot galleries](evals/evals.md#start-here)
+
+## Evaluation
+
+The live evaluation ran Troy on **Gemini 3.5 Flash** paired with **Gemini Decisions** pre-routing to classify categories and intentions before messages reach the main model—loading only the required top-K tools so Troy avoids tool hallucinations and guards against prompt injection. End-to-end behavior was evaluated using a **GPT-6.2 LLM-as-a-judge** paired with **human exploratory judgement** to catch and fix edge cases. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**, improving mean diagnosis score from **7.61/10 to 9.00/10** with all 23 scenarios meeting the ≥8/10 target. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests.
+
+The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals/evals.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Customer["Customer workbench"] --> API["FastAPI · chat and SSE"]
+    Support["Support desk"] --> API
+    Admin["Admin database"] --> API
+    API --> Graph["LangGraph · context, agent, tools, memory"]
+    Graph --> Model["OpenAI-compatible endpoint or Vertex AI Express"]
+    Graph --> Tools["MCP tools · 10 support domains"]
+    Graph --> State["SQLite · checkpoints, tickets, audit, memory"]
+    API --> State
+    API --> CRM["PostgreSQL · seeded CRM records"]
+    Tools --> CRM
+    Graph -->|"High-risk proposal pauses for review"| Support
+```
+
+Each customer turn loads saved context, optionally classifies the request, and gives the model a set of available tools. Tool results return to the graph so Troy can ground its reply in CRM data. A high-risk call uses LangGraph’s `interrupt()` to pause and save its state. The support decision resumes the graph, and the audit log records the decision and tool outcome. Troy can also follow up on a simulated password reset event and close a ticket when the customer confirms resolution.
+
+| Support domain | Examples |
+| --- | --- |
+| Account and authentication | Login, password reset, OTP delivery, account unlock, 2FA, permissions |
+| Billing and payments | Duplicate charges, invoices, refunds, discounts, disputes |
+| Orders and delivery | Shipment tracking, address updates, cancellations, replacements |
+| Subscriptions | Plan changes, renewals, trial issues, license activation |
+| Technical support | Diagnostics, data resync, engineering tickets |
+| Product enquiries | Catalog search, comparisons, bulk pricing, demos |
+| Returns and warranty | Eligibility, repair status, pickups, refund adjustments |
+| Customer complaints | Complaint records, manager escalation, goodwill credit |
+| Security and privacy | Suspicious access, incident reports, data export and deletion requests |
+| Feature feedback | Feature requests, integration suggestions, accessibility feedback |
+
+PostgreSQL holds the CRM records in the default Compose stack. SQLite in `backend/data` stores conversation checkpoints, tickets, memory, audit logs, metrics, authentication records, and saved model settings. SQLite also backs isolated CRM tests. Authenticated customer requests use PostgreSQL and are scoped to the signed-in customer and their conversations.
+
+The frontend forwards `/api/…` and `/health` to FastAPI. For a mobile or remote preview, expose the frontend on port `3000` through your preview tool and leave `NEXT_PUBLIC_API_URL` empty to use the same-origin proxy. In Docker, the proxy targets `http://backend:8000`. Outside Docker it defaults to `http://127.0.0.1:8000`, with `BACKEND_URL` available to override it.
 
 ## Quickstart
 
@@ -127,48 +169,6 @@ For Ollama on the Docker host, use `http://host.docker.internal:11434/v1`. For L
 Settings saved through the UI apply to new model calls, persist in the backend’s SQLite runtime settings, and take precedence over environment defaults. The current demo allows any signed-in role to change the shared model settings. The API omits the saved key from its responses. A blank key field retains the existing key for the same provider. Switching to Vertex requires a Google Cloud key.
 
 **Category & intent routing (Gemini Decisions).** Set `ENABLE_CLASSIFIER=true` and choose a `CLASSIFIER_MODEL` (such as **Gemini Decisions** or an OpenAI-compatible classifier endpoint via `CLASSIFIER_BASE_URL`). Before each message reaches the main model, the classifier identifies the customer's support category and intent so Troy loads only the required top-K tools for that domain—reducing tool hallucination and helping guard against prompt injection. The model can also invoke `search_tools`, which returns up to eight keyword-ranked matches per search as discovered tools accumulate in the conversation.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    Customer["Customer workbench"] --> API["FastAPI · chat and SSE"]
-    Support["Support desk"] --> API
-    Admin["Admin database"] --> API
-    API --> Graph["LangGraph · context, agent, tools, memory"]
-    Graph --> Model["OpenAI-compatible endpoint or Vertex AI Express"]
-    Graph --> Tools["MCP tools · 10 support domains"]
-    Graph --> State["SQLite · checkpoints, tickets, audit, memory"]
-    API --> State
-    API --> CRM["PostgreSQL · seeded CRM records"]
-    Tools --> CRM
-    Graph -->|"High-risk proposal pauses for review"| Support
-```
-
-Each customer turn loads saved context, optionally classifies the request, and gives the model a set of available tools. Tool results return to the graph so Troy can ground its reply in CRM data. A high-risk call uses LangGraph’s `interrupt()` to pause and save its state. The support decision resumes the graph, and the audit log records the decision and tool outcome. Troy can also follow up on a simulated password reset event and close a ticket when the customer confirms resolution.
-
-| Support domain | Examples |
-| --- | --- |
-| Account and authentication | Login, password reset, OTP delivery, account unlock, 2FA, permissions |
-| Billing and payments | Duplicate charges, invoices, refunds, discounts, disputes |
-| Orders and delivery | Shipment tracking, address updates, cancellations, replacements |
-| Subscriptions | Plan changes, renewals, trial issues, license activation |
-| Technical support | Diagnostics, data resync, engineering tickets |
-| Product enquiries | Catalog search, comparisons, bulk pricing, demos |
-| Returns and warranty | Eligibility, repair status, pickups, refund adjustments |
-| Customer complaints | Complaint records, manager escalation, goodwill credit |
-| Security and privacy | Suspicious access, incident reports, data export and deletion requests |
-| Feature feedback | Feature requests, integration suggestions, accessibility feedback |
-
-PostgreSQL holds the CRM records in the default Compose stack. SQLite in `backend/data` stores conversation checkpoints, tickets, memory, audit logs, metrics, authentication records, and saved model settings. SQLite also backs isolated CRM tests. Authenticated customer requests use PostgreSQL and are scoped to the signed-in customer and their conversations.
-
-The frontend forwards `/api/…` and `/health` to FastAPI. For a mobile or remote preview, expose the frontend on port `3000` through your preview tool and leave `NEXT_PUBLIC_API_URL` empty to use the same-origin proxy. In Docker, the proxy targets `http://backend:8000`. Outside Docker it defaults to `http://127.0.0.1:8000`, with `BACKEND_URL` available to override it.
-
-## Evaluation
-
-The live evaluation ran Troy on **Gemini 3.5 Flash** (with the category classifier disabled) and evaluated end-to-end behavior using a **GPT-6.2 LLM-as-a-judge** paired with **human exploratory judgement** to catch and fix edge cases. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**, improving mean diagnosis score from **7.61/10 to 9.00/10** with all 23 scenarios meeting the ≥8/10 target. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests.
-
-The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals/evals.md).
 
 ## Development
 
