@@ -120,7 +120,7 @@ Edit `backend/.env` before startup or open **Model configuration** from a signed
 | Provider | Required settings | Connection check |
 | --- | --- | --- |
 | OpenAI-compatible endpoint | `LLM_PROVIDER=openai`, `LLM_BASE_URL`, exact `LLM_MODEL`, and `LLM_API_KEY` if the server requires one. Choose a model and endpoint that support function calling and streaming. | Lists models from the configured endpoint. Send a chat request to exercise tool calling. |
-| Google Vertex AI Express | `LLM_PROVIDER=vertex`, exact `LLM_MODEL`, and a Google Cloud API key in `LLM_API_KEY`. Troy uses native Gemini streaming for chat. | Sends a short generation request with the selected model and key. |
+| Google Vertex AI Express | `LLM_PROVIDER=vertex`, exact `LLM_MODEL`, and a Google Cloud API key in `LLM_API_KEY`. | Sends a short generation request with the selected model and key. |
 
 For Ollama on the Docker host, use `http://host.docker.internal:11434/v1`. For LM Studio on its usual local port, use `http://host.docker.internal:1234/v1`. Start the model server separately and load the model you configured. Use `127.0.0.1` for a model running on the same machine as a backend started outside Docker. Vertex Express uses the API key to identify the project and ignores `LLM_BASE_URL`. The evaluation used `gemini-3.5-flash`.
 
@@ -166,7 +166,7 @@ The frontend forwards `/api/…` and `/health` to FastAPI. For a mobile or remot
 
 ## Evaluation
 
-The live evaluation used Vertex AI with the category classifier disabled. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**. All 23 scenarios met the diagnosis target of at least 8/10 on their latest scored checks. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests. The scores are rubric-based judgments on the seeded cases.
+The live evaluation ran Troy on **Gemini 3.5 Flash** (with the category classifier disabled) and evaluated end-to-end behavior using a **GPT-6.2 LLM-as-a-judge** paired with **human exploratory judgement** to catch and fix edge cases. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**, improving mean diagnosis score from **7.61/10 to 9.00/10** with all 23 scenarios meeting the ≥8/10 target. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests.
 
 The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals/evals.md).
 
