@@ -1,260 +1,195 @@
-# Troy — Human-in-the-Loop (HITL) CRM Support Agent
+# Troy
 
-**Troy** is a full-stack, open-source **AI Customer Support & Operations Agent** built with **LangGraph**, **Model Context Protocol (MCP)**, **FastAPI**, and **Next.js**. It handles **50 MCP tools across 10 CRM support categories**, streams responses over SSE, pauses high-risk mutations at a **Human-in-the-Loop (HITL)** approval gate, and includes a live **Support Desk (`/support`)** for operators to monitor active tickets, approve/reject actions, or take over conversations.
+Troy is an AI support agent and operator desk for CRM workflows. It streams customer replies, investigates with **50 MCP tools across 10 support domains**, and pauses actions marked high risk for a support specialist's decision. The included CRM simulator lets you try diagnosis, approvals, handoffs, and follow-ups with seeded accounts.
 
-> **Using an AI coding agent to integrate Troy into your own app?**  
-> Point your agent at [`AGENT_INTEGRATION.md`](./AGENT_INTEGRATION.md) (and [`AGENTS.md`](./AGENTS.md) for Troy internals).
+[Quickstart](#quickstart) · [Try the workflows](#try-the-workflows) · [Configure a model](#configure-a-model) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Development](#development)
 
----
+## Quickstart
 
-## Live Execution Demo
+Install Docker with the Compose plugin. From the repository root, copy the backend environment example if you don’t already have a local configuration.
 
-![Troy Full Execution Preview](docs/media/troy-full-execution.gif)
+```bash
+cp backend/.env.example backend/.env
+```
 
-<video src="https://github.com/Pragadeesh-13/Troy/raw/master/docs/media/troy-full-execution.mp4" controls muted playsinline width="100%"></video>
+Edit `backend/.env` with the settings for a model you can access, then start Troy. See [model configuration](#configure-a-model) for the required values.
 
-> **HD Full-Speed Video:** [Watch `troy-full-execution.mp4` on GitHub](https://github.com/Pragadeesh-13/Troy/blob/master/docs/media/troy-full-execution.mp4)
+```bash
+docker compose up --build -d
+docker compose ps
+```
 
-### 1. Customer Workbench (`/`)
-![Customer Home](docs/media/01-customer-home.png)
+Compose starts **Next.js, FastAPI, and PostgreSQL**. On a fresh database, Troy creates the seeded CRM records and demo accounts. The default development setup runs the frontend with Fast Refresh and reloads the API when Python source changes.
 
-### 2. Switch Customer Persona (`Switch User`)
-![Switch User](docs/media/02-switch-user.png)
+| Portal | Sign-in page | What you can do |
+| --- | --- | --- |
+| Customer | [localhost:3000/login](http://localhost:3000/login) | Chat with Troy, see investigation steps, and follow the status of a request in the workbench at `/`. |
+| Support | [localhost:3000/support/login](http://localhost:3000/support/login) | Review active tickets, approve or reject proposed actions, reply directly, and pause or resume Troy at `/support`. |
+| Administrator | [localhost:3000/admin/login](http://localhost:3000/admin/login) | Browse customer records and edit names and phone numbers at `/database`. |
+| API | [localhost:8000/health](http://localhost:8000/health) · [OpenAPI docs](http://localhost:8000/docs) | Check backend readiness and inspect the endpoints. Run a chat turn to verify model access and tool calling. |
 
-### 3. Live Investigation Indicator (No Raw Tool Clutter in Customer View)
-![Troy Investigating](docs/media/03-troy-investigating.png)
+Select **Sign in with demo account**. The customer login lets you choose a seeded persona by name. Use a second tab for the support portal so you can watch both sides of the same ticket. A customer's simulated CRM lock or suspension is separate from signing in to the demo portal.
 
-### 4. Markdown Summary & Dynamic Contextual Quick-Reply Bubbles
-![Dynamic Quick Replies](docs/media/04-troy-reply-dynamic-bubbles.png)
+<details>
+<summary>Local demo credentials for manual sign-in</summary>
 
-### 5. Pending Support Specialist Review (HITL Gate in Customer View)
-![Customer HITL Pending](docs/media/05-customer-hitl-pending.png)
+| Role | Email | Password |
+| --- | --- | --- |
+| Customer | A seeded email, such as `alex.login@example.com` or `beth.forgot@example.com` | `TroyCustomer!2026` |
+| Support | `support@troy.local` | `TroySupport!2026` |
+| Administrator | `admin@troy.local` | `TroyAdmin!2026` |
 
-### 6. Support Desk (`/support`) — Active Tickets, Tool Logs & Operator Approval
-![Support Desk Approval](docs/media/06-support-desk-approval.png)
+See the [scenario manifest](eval-artifacts/manifest.json) for seeded customer emails, prompts, and expected outcomes.
 
-### 7. Support Desk — Live Post-Approval Thinking & Streaming
-![Support Desk Thinking](docs/media/07-support-desk-thinking-stream.png)
+</details>
 
-### 8. Support Desk — Streaming Resolution & Ticket Closure
-![Support Desk Resolved](docs/media/08-support-desk-resolved.png)
+## Try the workflows
 
-### 9. Customer View — Synced Resolution & Conversation Ended Banner
-![Customer Resolved](docs/media/09-customer-resolved-view.png)
+**Locked account and specialist review**
 
-### 10. Runtime Inspector (`CRM`, `Domains`, `Memory`, `Audit`)
-![Runtime Inspector](docs/media/10-runtime-inspector.png)
+1. Sign in as **Alex Mercer** and ask: “My account says it’s locked. Can you help me regain access?”
+2. Troy checks the account and explains the proposed unlock. The customer sees **Pending Support Specialist Review** while the graph waits for a decision.
+3. In the Support Desk, open **Approvals** and select the ticket. Review the proposed action and its arguments, then approve or reject it. Troy resumes from the checkpoint and reports the result.
+4. If the specialist approves the unlock, follow Troy’s next steps and confirm that you can sign in. Approval gives Troy permission to attempt the change. The ticket can stay open while the customer verifies the result.
 
----
+[Customer waiting for review](eval-artifacts/pass-01/login_locked-customer-pending.png) · [Specialist approval controls](eval-artifacts/pass-01/login_locked-support-pending.png) · [Customer confirmation and closure](eval-artifacts/pass-02/login_locked-customer-final.png)
+
+<details>
+<summary>See a customer reply after specialist approval</summary>
+
+![Troy reports an approved replacement as queued and asks the customer to confirm receipt](eval-artifacts/pass-04/missing_order-customer-approved.png)
+
+</details>
+
+**Password reset and follow-up**
+
+Sign in as **Beth Harmon** and ask for help with a forgotten password. When Troy sends a reset link in the simulator, choose **Complete password reset** in the chat. Troy receives the CRM event and asks whether you were able to sign in. Confirm that you’re back in to resolve the ticket.
+
+[Reset completion event](eval-artifacts/pass-02/password_reset-customer-crm-event.png) · [Resolved conversation](eval-artifacts/pass-02/password_reset-customer-confirmed.png)
+
+**Human takeover**
+
+In the Support Desk, open a ticket and choose **Pause Troy**, then reply directly. The customer sees that a specialist has joined. Use **Resume Troy** to return the conversation to the agent with the specialist’s reply and customer context intact.
+
+[Specialist takeover](eval-artifacts/pass-03/operator_takeover-support-paused.png) · [Reply after Troy resumes](eval-artifacts/pass-03/operator_takeover-customer-resumed.png)
+
+For other domains, try **Claire Underwood** for a duplicate charge, **Marcus Vance** for a missing shipment, **Elena Rostova** for license activation, or **Ivan Drago** for a deletion request blocked by a chargeback hold. See the [case manifest](eval-artifacts/manifest.json) for full prompts and the [screenshot galleries](evals.md#start-here) for observed results.
+
+## Configure a model
+
+Edit `backend/.env` before startup or open **Model configuration** from a signed-in portal. Start with `ENABLE_CLASSIFIER=false` to run with a single model.
+
+| Provider | Required settings | Connection check |
+| --- | --- | --- |
+| OpenAI-compatible endpoint | `LLM_PROVIDER=openai`, `LLM_BASE_URL`, exact `LLM_MODEL`, and `LLM_API_KEY` if the server requires one. Choose a model and endpoint that support function calling and streaming. | Lists models from the configured endpoint. Send a chat request to exercise tool calling. |
+| Google Vertex AI Express | `LLM_PROVIDER=vertex`, exact `LLM_MODEL`, and a Google Cloud API key in `LLM_API_KEY`. Troy uses native Gemini streaming for chat. | Sends a short generation request with the selected model and key. |
+
+For Ollama on the Docker host, use `http://host.docker.internal:11434/v1`. For LM Studio on its usual local port, use `http://host.docker.internal:1234/v1`. Start the model server separately and load the model you configured. Use `127.0.0.1` for a model running on the same machine as a backend started outside Docker. Vertex Express uses the API key to identify the project and ignores `LLM_BASE_URL`. The evaluation used `gemini-3.5-flash`.
+
+Settings saved through the UI apply to new model calls, persist in the backend’s SQLite runtime settings, and take precedence over environment defaults. The current demo allows any signed-in role to change the shared model settings. The API omits the saved key from its responses. A blank key field retains the existing key for the same provider. Switching to Vertex requires a Google Cloud key.
+
+**Optional category routing.** Set `ENABLE_CLASSIFIER=true` and choose a `CLASSIFIER_MODEL`. With an OpenAI-compatible provider, `CLASSIFIER_BASE_URL` can point to a separate endpoint, with the main API key used for authentication. With Vertex, choose a Gemini classifier model and use the same Vertex configuration. The classifier returns category labels and Troy preloads tools from those categories plus account lookup. The model can also invoke `search_tools`, which returns up to eight keyword-ranked matches per search. Discovered tools accumulate in the conversation.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Customer["Customer UI (/)<br/>SSE Stream + Markdown"] -->|POST /api/chat/stream| API["FastAPI Backend"]
-    Support["Support Desk (/support)<br/>Live Tickets + HITL + Takeover"] -->|POST /api/approvals/:id/stream| API
-
-    subgraph Graph["LangGraph StateGraph (SQLite Checkpointer)"]
-        Load["load_context<br/>Memory + Optional Jev 2B Router"] --> Agent["agent_node<br/>Primary LLM (OpenAI-Compatible)"]
-        Agent --> Tools["tool_executor<br/>Low-Risk Auto / High-Risk interrupt()"]
-        Tools --> Agent
-        Agent --> Save["save_memory + request_metrics"]
-    end
-
-    API --> Graph
-    Tools --> MCP["MCP Server (50 Tools / 10 Categories)"]
-    MCP --> DB["CRM SQLite Simulator / Host App Adapter"]
+    Customer["Customer workbench"] --> API["FastAPI · chat and SSE"]
+    Support["Support desk"] --> API
+    Admin["Admin database"] --> API
+    API --> Graph["LangGraph · context, agent, tools, memory"]
+    Graph --> Model["OpenAI-compatible endpoint or Vertex AI Express"]
+    Graph --> Tools["MCP tools · 10 support domains"]
+    Graph --> State["SQLite · checkpoints, tickets, audit, memory"]
+    API --> State
+    API --> CRM["PostgreSQL · seeded CRM records"]
+    Tools --> CRM
+    Graph -->|"High-risk proposal pauses for review"| Support
 ```
 
-### Key Capabilities
-- **10 Support Categories (50 MCP Tools):**
-  1. `account_auth` (Login, password reset, OTP, unlock, 2FA, RBAC, deletion)
-  2. `billing_payments` (Duplicate charges, refunds, tax/coupons, invoices, disputes)
-  3. `orders_delivery` (Tracking, address updates, cancellations, replacements)
-  4. `subscription_management` (Plan changes, renewals, trials, license activation)
-  5. `technical_support` (Diagnostics, data resync, engineering escalations)
-  6. `product_enquiries` (Catalog search, comparisons, bulk/demo requests)
-  7. `returns_warranty` (Eligibility, warranty repairs, pickups, refund disputes)
-  8. `customer_complaints` (Complaint logging, manager escalation, goodwill credit)
-  9. `security_privacy` (Suspicious logins, phishing, GDPR data export/deletion)
-  10. `feature_feedback` (Feature requests, integrations, UX/accessibility feedback)
-- **Optional Dual-Model Routing:** Pair a fast 2B decision model (e.g. `Jev-Style-Qwen3.5-2B-Decision-GGUF`) for multi-label category pre-loading with a primary reasoning model (or run any single OpenAI-compatible model with `ENABLE_CLASSIFIER=false`).
-- **LLMOps Metrics (`GET /api/metrics`):** Tracks total turns, average & p95 latency, average tool calls, `search_tools` fallback rate, HITL trigger rate, and per-category volume.
+Each customer turn loads saved context, optionally classifies the request, and gives the model a set of available tools. Tool results return to the graph so Troy can ground its reply in CRM data. A high-risk call uses LangGraph’s `interrupt()` to pause and save its state. The support decision resumes the graph, and the audit log records the decision and tool outcome. Troy can also follow up on a simulated password reset event and close a ticket when the customer confirms resolution.
 
----
+| Support domain | Examples |
+| --- | --- |
+| Account and authentication | Login, password reset, OTP delivery, account unlock, 2FA, permissions |
+| Billing and payments | Duplicate charges, invoices, refunds, discounts, disputes |
+| Orders and delivery | Shipment tracking, address updates, cancellations, replacements |
+| Subscriptions | Plan changes, renewals, trial issues, license activation |
+| Technical support | Diagnostics, data resync, engineering tickets |
+| Product enquiries | Catalog search, comparisons, bulk pricing, demos |
+| Returns and warranty | Eligibility, repair status, pickups, refund adjustments |
+| Customer complaints | Complaint records, manager escalation, goodwill credit |
+| Security and privacy | Suspicious access, incident reports, data export and deletion requests |
+| Feature feedback | Feature requests, integration suggestions, accessibility feedback |
 
-## Engineering Impact & Key Metrics
+PostgreSQL holds the CRM records in the default Compose stack. SQLite in `backend/data` stores conversation checkpoints, tickets, memory, audit logs, metrics, authentication records, and saved model settings. SQLite also backs isolated CRM tests. Authenticated customer requests use PostgreSQL and are scoped to the signed-in customer and their conversations.
 
-- **Dual-Model Latency & Tool-Routing Efficiency:** Reduced average end-to-end turn latency by **31.4%** (`18.91s` → `12.97s`) and eliminated **100%** of redundant `search_tools` fallback calls (`7/11` → `0/11`) across 12 live E2E scenarios by pairing a `2B` constrained-JSON router (`Jev-Style-Qwen3.5-2B-Decision-GGUF`) with a `4B` primary agent (`gemma-4-E4B-it-GGUF`) for dynamic per-turn MCP tool pre-loading.
-- **Intent Classification & Prompt Control:** Improved clean multi-label category classification by **+56 percentage points** (`36%` → `92%`, `100%` with fallback) and eliminated **100%** of 10-category prompt explosions (`5/11` → `0/12`) by enforcing strict JSON-schema routing across **50 MCP tools in 10 CRM support domains**.
-- **Deterministic HITL Safety & Auditability:** Enforced human-in-the-loop approval gating on **100%** of high-risk financial, security, and account mutations using LangGraph `interrupt()` checkpoints and persistent SQLite `audit_logs`, paired with live operator review and takeover in the `/support` Support Desk.
+The frontend forwards `/api/…` and `/health` to FastAPI. For a mobile or remote preview, expose the frontend on port `3000` through your preview tool and leave `NEXT_PUBLIC_API_URL` empty to use the same-origin proxy. In Docker, the proxy targets `http://backend:8000`. Outside Docker it defaults to `http://127.0.0.1:8000`, with `BACKEND_URL` available to override it.
 
----
+## Evaluation
 
-## Dual-Model Routing Benchmark (Jev 2B + Gemma 4B)
+The live evaluation used Vertex AI with the category classifier disabled. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**. All 23 scenarios met the diagnosis target of at least 8/10 on their latest scored checks. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests. The scores are rubric-based judgments on the seeded cases.
 
-Evaluated across 12 live end-to-end scenarios (all 10 categories + multi-intent + HITL):
+The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals.md).
 
-| Metric | Baseline (`v1`) | Refined (`v2` — Constrained JSON + Prompt Fix) | Delta |
-| :--- | :--- | :--- | :--- |
-| **Clean Category Classification** | 4 / 11 (36%) | **11 / 12 (92%)** *(100% w/ fallback)* | **+56 pts** |
-| **10-Category Prompt Explosions** | 5 / 11 (45%) | **0 / 12 (0%)** | Eliminated |
-| **Redundant `search_tools` Calls** | 7 / 11 (64%) | **0 / 11** | Eliminated |
-| **Average Turn Latency** | 18.91s | **12.97s** | **-31.4%** |
+## Development
 
-> **Hardware Note:** All local dual-model benchmarks and demo recordings were run on an **AMD Radeon RX 6700**, so turn latency reflects local consumer GPU inference. Better hardware or hosted inference endpoints will deliver significantly faster performance.
-
----
-
-## Quickstart
-
-### 1. Configure Environment
-```bash
-cp backend/.env.example backend/.env
-# Edit backend/.env with your OpenAI / OpenRouter / Ollama / LM Studio / Unsloth Studio endpoint
-```
-
-### 2. Run with Docker (recommended)
-
-Install and start Docker Desktop (or Docker Engine with the Compose plugin on Linux), then run from the repository root:
+### Docker commands
 
 ```bash
-docker compose up --build -d
+docker compose logs -f backend frontend
+docker compose stop
+docker compose up -d
+docker compose up --build -d --renew-anon-volumes
 ```
 
-This starts both services in development mode, waits for the backend to be healthy before starting the frontend, and restarts them automatically when Docker restarts. No local Node.js or Python installation is needed. Frontend edits appear automatically through Next.js Fast Refresh, and backend Python edits restart the API automatically.
+Use the rebuild command after changing dependencies or lockfiles. Use `docker compose up -d` after editing `backend/.env` to apply environment changes. Settings saved through the UI continue to take precedence.
 
-If your LLM runs on this computer, update `backend/.env` to use `host.docker.internal` instead of `localhost` or `127.0.0.1` (for example, `LLM_BASE_URL=http://host.docker.internal:11434/v1`). Do the same for `CLASSIFIER_BASE_URL` when applicable. Hosted providers and endpoints on another machine keep their existing URLs. Your LLM provider still needs to be running separately.
+`docker compose down` removes containers and keeps CRM data in the named PostgreSQL volume and SQLite files under `backend/data`. `docker compose down -v` also deletes the PostgreSQL volume. Existing SQLite CRM data is separate from the PostgreSQL seed. For an optimized frontend build served without development reload, run `docker compose -f compose.yaml up --build -d`.
 
-- **Customer Workbench:** `http://localhost:3000`
-- **Support Desk:** `http://localhost:3000/support`
-- **Backend API & Metrics:** `http://localhost:8000/health`, `http://localhost:8000/api/metrics`
+### Run the app on your host
 
-```bash
-docker compose logs -f        # View both services' logs
-docker compose stop           # Stop both services
-docker compose up -d          # Start them again
-docker compose down           # Remove containers; keep SQLite data
-docker compose up --build -d --renew-anon-volumes  # Rebuild after dependency changes
-```
+Install Node.js 22 or newer, Python 3.11 or newer, and `uv`. Copy and configure `backend/.env` as in the quickstart. Set `DATABASE_URL` to a PostgreSQL instance reachable from your host for authenticated customer flows. Use an empty local database if you want Troy to load fresh demo records.
 
-SQLite databases remain in `backend/data` on your computer, including any existing CRM data, memory, and checkpoints. Compose sets all database paths to that mounted directory. Keep `backend/.env` private; it is loaded at runtime and excluded from the images. After changing backend environment settings, run `docker compose up -d` to recreate the backend with the new settings.
-
-The default setup is for local use and binds ports 3000 and 8000 to this computer. Stop any existing Troy dev servers before starting Docker so those ports are available. `compose.override.yaml` automatically enables development servers and mounts source files; edit and save to see changes without rebuilding or refreshing. Frontend dependencies and build cache stay in Docker volumes, separate from host files.
-
-To run the optimized production build instead (without hot reload), omit the development override:
-
-```bash
-docker compose -f compose.yaml up --build -d
-```
-
-The frontend API URL is configured at runtime for development in `compose.override.yaml` and at build time for production in `compose.yaml`.
-
-### Alternative: Run without Docker
 ```bash
 npm run install:all
 npm run dev
 ```
-- **Customer Workbench:** `http://localhost:3000`
-- **Support Desk:** `http://localhost:3000/support`
-- **Backend API & Metrics:** `http://localhost:8000/health`, `http://localhost:8000/api/metrics`
 
-### 3. Verify
+The frontend and backend use the same ports as the Docker setup. Stop the Docker frontend and backend first if they occupy ports `3000` and `8000`.
+
+### Checks
+
+Run from the repository root. Set `DATABASE_URL` to a disposable local PostgreSQL database to include the PostgreSQL integration tests.
+
 ```bash
-cd backend && .venv/bin/pytest -q
+uv --directory backend run --extra dev pytest -q
+node --test frontend/tests/*.test.mjs
 npm run build
 ```
 
----
+Use a Node.js release with built-in TypeScript stripping for the frontend tests, such as Node.js 22.18 or newer.
+
+### API and source map
+
+Authenticated API requests use an `Authorization: Bearer <token>` header. Sign-in returns an opaque token, which the UI stores for the tab. Sign-out revokes it. Demo sessions currently have no automatic expiry.
+
+| Entry point | Purpose |
+| --- | --- |
+| `POST /api/auth/login`, `POST /api/auth/demo` | Sign in with credentials or a demo account. |
+| `POST /api/chat/stream` | Run a customer turn over SSE with `status`, `token`, `message`, `done`, and `error` events. |
+| `GET /api/threads/{thread_id}`, `GET /api/threads/{thread_id}/events` | Fetch conversation state and observe live updates. |
+| `GET /api/tickets`, `POST /api/approvals/{thread_id}/stream` | List tickets and stream the result of an operator decision. |
+| `POST /api/tickets/{thread_id}/reply`, `POST /api/tickets/{thread_id}/troy-mode` | Send a specialist reply and pause or resume Troy. |
+| `GET /api/metrics` | Support/admin metrics for latency, tool calls, search fallback, approval rate, and category volume. |
+
+- [Agent graph](backend/app/agent/graph.py) and [system prompt](backend/app/agent/prompts.py) define the agent loop and support behavior.
+- [MCP catalog](backend/app/mcp_server/catalog.py) and [server](backend/app/mcp_server/server.py) define tool metadata, risk, and registration.
+- [FastAPI routes](backend/app/main.py), [CRM simulator](backend/simulator/), and [SQLite store](backend/app/memory/store.py) handle requests and data.
+- [Customer workbench](frontend/src/app/page.tsx), [support desk](frontend/src/app/support/page.tsx), and [admin database](frontend/src/app/database/page.tsx) are the frontend entry points.
+
+Use the [integration guide](AGENT_INTEGRATION.md) for adapting CRM tools to your app and [AGENTS.md](AGENTS.md) for repository conventions. Before exposing an instance beyond your local demo, disable passwordless demo sign-in with `ENABLE_DEMO_LOGIN=false`, replace seeded accounts, restrict access to shared model settings, and configure HTTPS and private credentials.
 
 ## License
-MIT — see [`LICENSE`](./LICENSE).
 
-
-## Demo logins and customer database
-
-Credentials are documented here only; login screens never display or prefill them.
-These are local demonstration accounts. The portal login is separate from simulated
-CRM account status, so locked personas can sign in to ask for help.
-
-| Portal | URL | Email | Password |
-|---|---|---|---|
-| Customer | http://localhost:3000/login | Any customer email below | `TroyCustomer!2026` |
-| Support | http://localhost:3000/support/login | `support@troy.local` | `TroySupport!2026` |
-| Administrator | http://localhost:3000/admin/login | `admin@troy.local` | `TroyAdmin!2026` |
-
-| Customer | Email |
-|---|---|
-| Alex Mercer | `alex.login@example.com` |
-| Beth Harmon | `beth.forgot@example.com` |
-| Carlos Mendez | `carlos.otp@example.com` |
-| Dana Scully | `dana.suspended@example.com` |
-| Evan Wright | `evan.email@example.com` |
-| Existing Account | `taken@example.com` |
-| Fiona Gallagher | `fiona.2fa@example.com` |
-| George Orwell | `george.hacked@example.com` |
-| Hannah Abbott | `hannah.delete@example.com` |
-| Ivan Drago | `ivan.hold@example.com` |
-| Ian Malcolm | `ian.perms@example.com` |
-| Claire Underwood | `claire.billing@example.com` |
-| Marcus Vance | `marcus.orders@example.com` |
-| Elena Rostova | `elena.sub@example.com` |
-| Devon Brooks | `devon.tech@example.com` |
-| Nina Patel | `nina.product@example.com` |
-| Omar Farooq | `omar.returns@example.com` |
-| Rachel Zane | `rachel.complaint@example.com` |
-| Victor Stone | `victor.security@example.com` |
-| Sophia Chen | `sophia.feedback@example.com` |
-
-After administrator sign-in, open `/database` to search customers, inspect their
-CRM records, and save name/phone changes directly to PostgreSQL. Support accounts
-can use the Support Desk but cannot edit customers through the administrator API.
-Customer requests are bound to their signed-in identity and owned conversations;
-CRM tool access is restricted to their customer records.
-
-Docker Compose now starts PostgreSQL automatically. CRM reads and writes use its
-persistent `postgres_data` volume. The previous SQLite CRM database is retained on
-disk but is not automatically imported; PostgreSQL starts with the demo seed data.
-Conversation checkpoints, audit/memory data, and hashed login/session records remain
-in `backend/data` (SQLite). Passwords are scrypt hashed. Authentication uses opaque bearer tokens stored in the
-current tab's `sessionStorage`, with no authentication cookies. Refreshing the tab
-preserves the login; closing the tab normally clears it. Server sessions have no
-automatic expiry and sign-out revokes the token.
-
-All three login pages offer **Sign in with demo account**. The customer page lets
-you choose a seeded customer by name without displaying their password. Support
-and administrator demo buttons sign in to their respective demo accounts.
-`ENABLE_DEMO_LOGIN=false` disables these passwordless demo endpoints and buttons;
-leave demo mode enabled only when intentionally offering public demo access.
-Sign out before changing portal accounts.
-
-Without Docker, set `DATABASE_URL` to a PostgreSQL connection URL to use the same
-CRM backend. Leaving it empty preserves SQLite for isolated tool tests; authenticated customer API access requires PostgreSQL. On a deployed
-system replace the demo account provisioning and configure HTTPS and real secrets.
-
-## Configure models from the site
-
-Sign in with any role and click **Model configuration** in the customer or support
-header, or on the administrator database page. Configuration is shared across Troy;
-changes made by any signed-in user apply globally. Enter the OpenAI-compatible API base URL, exact
-model ID, optional API key, and temperature. Use **Test connection** to list models
-from the server, then **Save configuration**. Listing a model confirms connectivity;
-it does not verify tool-calling support. Keep your model server running separately.
-
-For a server running on this computer, use `host.docker.internal` rather than
-`localhost` in the API URL. An optional separate classifier can be configured in the
-same form; it uses the same API key as the main model.
-
-Saved settings override environment defaults, persist in the backend data volume,
-and apply to new model calls without a restart. API keys are stored server-side in
-the local runtime settings database and are never returned by the configuration API.
-Leaving the API key field blank retains the saved key.
-
-### Mobile and remote previews
-
-The browser calls `/api/...` on the frontend's own address. Next.js proxies those
-requests to `BACKEND_URL` (`http://backend:8000` in Docker), so a remote preview
-only needs to expose frontend port 3000. The phone never calls `localhost:8000`.
-For development without Docker, the proxy defaults to `http://127.0.0.1:8000`.
-Leave `NEXT_PUBLIC_API_URL` empty to use this proxy; set it only when deliberately
-using a separate publicly reachable API. Bearer tokens are forwarded by the proxy.
+MIT. See [LICENSE](LICENSE).
