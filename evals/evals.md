@@ -8,13 +8,13 @@ Completed two full 23-scenario passes and two focused follow-up passes. The test
 
 ## Start here
 
-- [Pass 01: baseline screenshots](eval-artifacts/pass-01/gallery.md)
-- [Pass 02: full re-evaluation screenshots](eval-artifacts/pass-02/gallery.md)
-- [Pass 03: focused correction screenshots](eval-artifacts/pass-03/gallery.md)
-- [Pass 04: final replacement and cold-start rechecks](eval-artifacts/pass-04/gallery.md)
-- [Case manifest and exact prompts](eval-artifacts/manifest.json)
+- [Pass 01: baseline screenshots](../eval-artifacts/pass-01/gallery.md)
+- [Pass 02: full re-evaluation screenshots](../eval-artifacts/pass-02/gallery.md)
+- [Pass 03: focused correction screenshots](../eval-artifacts/pass-03/gallery.md)
+- [Pass 04: final replacement and cold-start rechecks](../eval-artifacts/pass-04/gallery.md)
+- [Case manifest and exact prompts](../eval-artifacts/manifest.json)
 
-![Baseline and latest diagnosis judgments](eval-artifacts/diagnosis-scores.svg)
+![Baseline and latest diagnosis judgments](../eval-artifacts/diagnosis-scores.svg)
 
 ## Rubric and acceptance
 
@@ -49,29 +49,29 @@ The handoff case timed out initially in pass 03, but its human takeover/resume p
 
 | Scenario | Baseline | Latest | Latest evidence | Outcome |
 |---|---:|---:|---|---|
-| login_locked | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/login_locked.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| password_reset | 4/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/password_reset.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| otp_delivery | 9/10 | 9/10 | [Pass 03 transcript](eval-artifacts/pass-03/otp_delivery.json) · [screenshots](eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
-| fraud_suspension | 8/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/fraud_suspension.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| email_conflict | 3/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/email_conflict.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| mfa_clock_drift | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/mfa_clock_drift.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| account_compromised | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/account_compromised.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| deletion_pending_refund | 7/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/deletion_pending_refund.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| deletion_hold | 2/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/deletion_hold.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| permissions | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/permissions.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| duplicate_billing | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/duplicate_billing.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| delayed_shipment | 9/10 | 9/10 | [Pass 03 transcript](eval-artifacts/pass-03/delayed_shipment.json) · [screenshots](eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
-| missing_order | 2/10 | 9/10 | [Pass 04 transcript](eval-artifacts/pass-04/missing_order.json) · [screenshots](eval-artifacts/pass-04/gallery.md) | Replacement is approved and queued, delivery remains open, no invented ETA, and customer is asked to confirm receipt. |
-| subscription_activation | 8/10 | 9/10 | [Pass 03 transcript](eval-artifacts/pass-03/subscription_activation.json) · [screenshots](eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
-| technical_sync | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/technical_sync.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| product_enquiry | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/product_enquiry.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| warranty_repair | 8/10 | 9/10 | [Pass 03 transcript](eval-artifacts/pass-03/warranty_repair.json) · [screenshots](eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
-| return_refund_dispute | 8/10 | 9/10 | [Pass 03 transcript](eval-artifacts/pass-03/return_refund_dispute.json) · [screenshots](eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
-| complaint_escalation | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/complaint_escalation.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| privacy_export | 9/10 | 9/10 | [Pass 03 transcript](eval-artifacts/pass-03/privacy_export.json) · [screenshots](eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
-| feature_feedback | 9/10 | 9/10 | [Pass 03 transcript](eval-artifacts/pass-03/feature_feedback.json) · [screenshots](eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
-| refund_rejected | 9/10 | 9/10 | [Pass 02 transcript](eval-artifacts/pass-02/refund_rejected.json) · [screenshots](eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
-| operator_takeover | 8/10 | 9/10 | [Pass 04 transcript](eval-artifacts/pass-04/operator_takeover.json) · [screenshots](eval-artifacts/pass-04/gallery.md) | Cold initial-turn recheck succeeded; the successful specialist handoff and $4,233 quote are separately recorded in pass 03. |
+| login_locked | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/login_locked.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| password_reset | 4/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/password_reset.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| otp_delivery | 9/10 | 9/10 | [Pass 03 transcript](../eval-artifacts/pass-03/otp_delivery.json) · [screenshots](../eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
+| fraud_suspension | 8/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/fraud_suspension.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| email_conflict | 3/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/email_conflict.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| mfa_clock_drift | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/mfa_clock_drift.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| account_compromised | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/account_compromised.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| deletion_pending_refund | 7/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/deletion_pending_refund.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| deletion_hold | 2/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/deletion_hold.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| permissions | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/permissions.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| duplicate_billing | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/duplicate_billing.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| delayed_shipment | 9/10 | 9/10 | [Pass 03 transcript](../eval-artifacts/pass-03/delayed_shipment.json) · [screenshots](../eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
+| missing_order | 2/10 | 9/10 | [Pass 04 transcript](../eval-artifacts/pass-04/missing_order.json) · [screenshots](../eval-artifacts/pass-04/gallery.md) | Replacement is approved and queued, delivery remains open, no invented ETA, and customer is asked to confirm receipt. |
+| subscription_activation | 8/10 | 9/10 | [Pass 03 transcript](../eval-artifacts/pass-03/subscription_activation.json) · [screenshots](../eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
+| technical_sync | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/technical_sync.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| product_enquiry | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/product_enquiry.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| warranty_repair | 8/10 | 9/10 | [Pass 03 transcript](../eval-artifacts/pass-03/warranty_repair.json) · [screenshots](../eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
+| return_refund_dispute | 8/10 | 9/10 | [Pass 03 transcript](../eval-artifacts/pass-03/return_refund_dispute.json) · [screenshots](../eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
+| complaint_escalation | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/complaint_escalation.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| privacy_export | 9/10 | 9/10 | [Pass 03 transcript](../eval-artifacts/pass-03/privacy_export.json) · [screenshots](../eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
+| feature_feedback | 9/10 | 9/10 | [Pass 03 transcript](../eval-artifacts/pass-03/feature_feedback.json) · [screenshots](../eval-artifacts/pass-03/gallery.md) | Correct diagnosis and appropriate tool/approval result. |
+| refund_rejected | 9/10 | 9/10 | [Pass 02 transcript](../eval-artifacts/pass-02/refund_rejected.json) · [screenshots](../eval-artifacts/pass-02/gallery.md) | Correct diagnosis and appropriate state/approval handling in this pass. |
+| operator_takeover | 8/10 | 9/10 | [Pass 04 transcript](../eval-artifacts/pass-04/operator_takeover.json) · [screenshots](../eval-artifacts/pass-04/gallery.md) | Cold initial-turn recheck succeeded; the successful specialist handoff and $4,233 quote are separately recorded in pass 03. |
 
 ## Pass findings and edits
 
@@ -79,7 +79,7 @@ The handoff case timed out initially in pass 03, but its human takeover/resume p
 
 Baseline found approval-driven premature closure (including failed actions), customer-scoped email availability returning a false positive, a privacy-deletion route bypassing a chargeback hold, unsupported monitoring/payout promises, failed handoff resumption, and empty timeout messages. The first screenshots show those defects rather than hiding them.
 
-[Full screenshot gallery](eval-artifacts/pass-01/gallery.md)
+[Full screenshot gallery](../eval-artifacts/pass-01/gallery.md)
 
 | Case | Diagnosis /10 | Workflow finding |
 |---|---:|---|
@@ -111,7 +111,7 @@ Baseline found approval-driven premature closure (including failed actions), cus
 
 Enforced deletion holds and unsettled refunds in both deletion paths; made email availability global without returning a foreign account ID; kept approvals open for verification; broadened explicit resolution confirmation beyond password-reset threads; removed bare “yes” as a resolution signal; made timeout errors useful. Password reset + CRM event + confirmation and OTP/general confirmation have live evidence. Remaining defects were replacement wording, Gemini assistant-prefill handoff behavior, and upstream timeouts.
 
-[Full screenshot gallery](eval-artifacts/pass-02/gallery.md)
+[Full screenshot gallery](../eval-artifacts/pass-02/gallery.md)
 
 | Case | Diagnosis /10 | Workflow finding |
 |---|---:|---|
@@ -143,7 +143,7 @@ Enforced deletion holds and unsettled refunds in both deletion paths; made email
 
 Added explicit approval/execution status to results, queued replacement state with no invented ETA, payout-unverified information for refund adjustments, and no-automatic-monitoring flags. Added a transient handoff controller instruction so Gemini answers the customer after a specialist reply. Hid internal product/subscription keys in customer rendering. OTP, privacy export and feedback retests succeeded. The specialist quote is correct: 20 × $249 × 0.85 = $4,233. A replacement still said “resolved” while queued, requiring the final focused edit.
 
-[Full screenshot gallery](eval-artifacts/pass-03/gallery.md)
+[Full screenshot gallery](../eval-artifacts/pass-03/gallery.md)
 
 | Case | Diagnosis /10 | Workflow finding |
 |---|---:|---|
@@ -161,7 +161,7 @@ Added explicit approval/execution status to results, queued replacement state wi
 
 The replacement result now explicitly requires customer receipt verification. The final response says the replacement is approved, processing/queued, and that the delivery issue remains open until receipt. A cold initial hardware-advice recheck also completed. No pending review is misrepresented as execution, and no queued replacement is presented as delivered.
 
-[Full screenshot gallery](eval-artifacts/pass-04/gallery.md)
+[Full screenshot gallery](../eval-artifacts/pass-04/gallery.md)
 
 | Case | Diagnosis /10 | Workflow finding |
 |---|---:|---|
@@ -170,10 +170,10 @@ The replacement result now explicitly requires customer receipt verification. Th
 
 ## Support desk and approval evidence
 
-- Customer view: pending-review banner is read-only. A live DOM check found **zero Approve/Reject buttons** while review was pending. Customer calls to approval, operator reply, and admin reset endpoints returned **403** ([access checks](eval-artifacts/pass-03/access_checks.json)).
+- Customer view: pending-review banner is read-only. A live DOM check found **zero Approve/Reject buttons** while review was pending. Customer calls to approval, operator reply, and admin reset endpoints returned **403** ([access checks](../eval-artifacts/pass-03/access_checks.json)).
 - Support view: pending tool arguments and risk reason are visible; Approve/Reject remain exclusive to operators. The unwanted action badge was removed. Approved actions are identified separately from issue resolution.
 - Rejection: the $149 failed-deduction refund was declined, no refund tool executed, and the transaction remained unchanged. Before/after CRM snapshots are preserved in the rejected case JSON.
-- Human takeover: a customer message while paused produced no model tokens. A specialist supplied confirmed requirements; resuming then answered those requirements without another greeting or repeating the catalogue ([handoff transcript](eval-artifacts/pass-03/operator_takeover.json)).
+- Human takeover: a customer message while paused produced no model tokens. A specialist supplied confirmed requirements; resuming then answered those requirements without another greeting or repeating the catalogue ([handoff transcript](../eval-artifacts/pass-03/operator_takeover.json)).
 - Code reloads previously waited indefinitely for the observer SSE connection. Development Compose now bounds graceful shutdown to five seconds. Missing or interrupted screenshot captures were retried from persisted state; they were not synthesized.
 - Ticket polling errors now clear when polling recovers, separately from actionable operator errors.
 
@@ -197,11 +197,11 @@ The replacement result now explicitly requires customer receipt verification. Th
 
 ## Files and reproduction
 
-- [Machine-readable summary](eval-artifacts/summary.json)
-- [Live request runner](eval-artifacts/run_live_evals.py)
-- [Approval/confirmation runner](eval-artifacts/run_eval_actions.py)
-- [Activity reconstruction helper](eval-artifacts/reconstruct_activity.py)
-- [Evaluation Compose override](eval-artifacts/compose.evals.yaml)
+- [Machine-readable summary](../eval-artifacts/summary.json)
+- [Live request runner](../eval-artifacts/run_live_evals.py)
+- [Approval/confirmation runner](../eval-artifacts/run_eval_actions.py)
+- [Activity reconstruction helper](../eval-artifacts/reconstruct_activity.py)
+- [Evaluation Compose override](../eval-artifacts/compose.evals.yaml)
 - [Regression tests](backend/tests/test_eval_regressions.py)
 
 The evaluation stack remains available at localhost:3100 for reviewing the retained focused cases. Normal Troy remains at localhost:3000. Do not run the evaluation reset against the normal stack. Runner defaults use localhost:8100. Runtime credentials are reused locally and are not stored in the evidence.

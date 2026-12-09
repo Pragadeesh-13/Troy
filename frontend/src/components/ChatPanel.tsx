@@ -51,7 +51,7 @@ function ToolResultRow({ message }: { message: ChatMessage }) {
         className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition py-0.5"
       >
         {open ? <CaretDown size={11} /> : <CaretRight size={11} />}
-        <Wrench size={11} className="text-blue-400" />
+        <Wrench size={11} className="text-violet-400" />
         <span className="text-zinc-300 font-medium">{message.name}</span>
         <span className="text-zinc-600">completed</span>
       </button>
@@ -97,7 +97,7 @@ export function ChatPanel({
           aria-label="Customer Persona"
           value={selectedEmail}
           onChange={(e) => onSelectEmail(e.target.value)}
-          className="bg-[#141418] border border-white/[0.08] rounded-md px-2.5 py-1 text-xs text-zinc-100 flex-1 min-w-[210px] focus:outline-none focus:border-blue-500/60"
+          className="bg-[#141418] border border-white/[0.08] rounded-md px-2.5 py-1 text-xs text-zinc-100 flex-1 min-w-[210px] focus:outline-none focus:border-violet-500/60"
         >
           {presets.map((p) => (
             <option key={p.email} value={p.email}>
@@ -122,7 +122,7 @@ export function ChatPanel({
             if (preset) onSend(preset.prompt);
           }}
           disabled={loading || !!interrupt}
-          className="px-3 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40 active:scale-[0.98] transition whitespace-nowrap"
+          className="px-3 py-1 text-xs font-semibold rounded-md bg-violet-600 text-white hover:bg-violet-500 disabled:opacity-40 active:scale-[0.98] transition whitespace-nowrap"
         >
           Run Scenario
         </button>
@@ -133,7 +133,7 @@ export function ChatPanel({
         {messages.length === 0 && (
           <div className="py-6 space-y-6 max-w-2xl">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-xs font-mono text-blue-400 font-medium">
+              <div className="inline-flex items-center gap-1.5 text-xs font-mono text-violet-400 font-medium">
                 <TerminalWindow size={14} />
                 <span>Category 01</span>
               </div>
@@ -154,11 +154,11 @@ export function ChatPanel({
                     onSend(p.prompt, p.email);
                   }}
                   disabled={loading}
-                  className="text-left p-3 rounded-lg border border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05] hover:border-blue-500/40 active:scale-[0.98] transition group"
+                  className="text-left p-3 rounded-lg border border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05] hover:border-violet-500/40 active:scale-[0.98] transition group"
                 >
                   <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 mb-1.5">
                     <span>0{p.id}</span>
-                    <span className="text-zinc-500 group-hover:text-blue-400 transition font-medium">
+                    <span className="text-zinc-500 group-hover:text-violet-400 transition font-medium">
                       {p.tag}
                     </span>
                   </div>
@@ -186,7 +186,7 @@ export function ChatPanel({
                   transition={transitionSpring}
                   className="flex justify-end"
                 >
-                  <div className="max-w-[78%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed bg-blue-600 text-white">
+                  <div className="max-w-[78%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed bg-violet-600 text-white">
                     <p className="whitespace-pre-wrap">{m.content}</p>
                   </div>
                 </motion.div>
@@ -201,7 +201,7 @@ export function ChatPanel({
                 transition={transitionSpring}
                 className="flex items-start gap-3"
               >
-                <div className="h-6 w-6 rounded-md bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center font-mono text-[11px] font-bold shrink-0 mt-0.5">
+                <div className="h-6 w-6 rounded-md bg-violet-500/15 border border-violet-500/30 text-violet-400 flex items-center justify-center font-mono text-[11px] font-bold shrink-0 mt-0.5">
                   T
                 </div>
                 <div className="flex-1 min-w-0 space-y-2">
@@ -217,7 +217,7 @@ export function ChatPanel({
                           key={tc.id}
                           className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#131317] text-zinc-300 border border-white/[0.08]"
                         >
-                          <Wrench size={10} className="text-blue-400" />
+                          <Wrench size={10} className="text-violet-400" />
                           {tc.name}
                         </span>
                       ))}
@@ -231,7 +231,7 @@ export function ChatPanel({
 
         {loading && (
           <div className="flex items-start gap-3">
-            <div className="h-6 w-6 rounded-md bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
+            <div className="h-6 w-6 rounded-md bg-violet-500/15 border border-violet-500/30 text-violet-400 flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
               T
             </div>
             <div className="w-56 space-y-2 pt-1">
@@ -276,14 +276,14 @@ export function ChatPanel({
                   value={approvalNote}
                   onChange={(e) => onApprovalNoteChange(e.target.value)}
                   placeholder="Verified identity via ticket #104"
-                  className="w-full bg-[#09090b] border border-white/[0.09] rounded-md px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500/60"
+                  className="w-full bg-[#09090b] border border-white/[0.09] rounded-md px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-violet-500/60"
                 />
               </div>
               <div className="flex items-center gap-2 pt-0.5">
                 <button
                   onClick={() => onApprove(true)}
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50 active:scale-[0.98] transition whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-violet-600 hover:bg-violet-500 text-white disabled:opacity-50 active:scale-[0.98] transition whitespace-nowrap"
                 >
                   <CheckCircle size={14} weight="bold" />
                   Approve
@@ -322,12 +322,12 @@ export function ChatPanel({
           onChange={(e) => onInputChange(e.target.value)}
           disabled={loading || !!interrupt}
           placeholder={interrupt ? "Resolve pending approval above..." : "Message Troy..."}
-          className="flex-1 bg-[#141418] border border-white/[0.08] rounded-md px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 disabled:opacity-50 focus:outline-none focus:border-blue-500/60"
+          className="flex-1 bg-[#141418] border border-white/[0.08] rounded-md px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 disabled:opacity-50 focus:outline-none focus:border-violet-500/60"
         />
         <button
           type="submit"
           disabled={loading || !!interrupt || !input.trim()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 active:scale-[0.98] transition whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-violet-600 hover:bg-violet-500 text-white disabled:opacity-40 active:scale-[0.98] transition whitespace-nowrap"
         >
           <PaperPlaneTilt size={14} weight="bold" />
           Send

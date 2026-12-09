@@ -490,7 +490,7 @@ export default function TroyWorkbenchPage() {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="relative w-full rounded-[15px] bg-troy-navy/90 backdrop-blur-xl p-3.5 text-left space-y-2"
+                className="relative w-full rounded-[15px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-3.5 text-left space-y-2"
               >
                 {/* Borderless Textarea */}
                 <textarea
@@ -513,7 +513,7 @@ export default function TroyWorkbenchPage() {
                     type="submit"
                     aria-label="Send message"
                     disabled={loading || !input.trim()}
-                    className="h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition"
+                    className="h-8 w-8 rounded-full bg-violet-300 text-violet-950 flex items-center justify-center hover:bg-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300 disabled:opacity-50 active:scale-[0.96] transition"
                   >
                     <ArrowUp size={16} weight="bold" />
                   </button>
@@ -538,7 +538,7 @@ export default function TroyWorkbenchPage() {
                 <button
                   key={preset.id}
                   onClick={() => handleSend(`I need help with ${preset.tag.toLowerCase()}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-troy-muted/20 bg-troy-navy/90 backdrop-blur-md hover:bg-troy-peach hover:border-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach text-xs text-troy-muted active:scale-[0.98] transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-violet-300/25 bg-violet-950/75 backdrop-blur-md hover:bg-violet-300 hover:border-violet-300 hover:text-violet-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 text-xs text-violet-100 active:scale-[0.98] transition"
                 >
                   <Icon size={13} className="text-current" />
                   <span>{preset.tag}</span>
@@ -548,7 +548,7 @@ export default function TroyWorkbenchPage() {
           </motion.div>
         ) : (
           /* Active Conversation Canvas */
-          <div className="w-full max-w-[760px] min-h-0 flex-1 grid grid-rows-[minmax(0,1fr)_auto] rounded-3xl border border-white/[0.12] bg-black/55 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] p-4 sm:p-5 gap-3 overflow-hidden">
+          <div className="w-full max-w-[760px] min-h-0 flex-1 grid grid-rows-[minmax(0,1fr)_auto] rounded-2xl border border-violet-300/20 bg-violet-300/[0.08] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(196,181,253,0.18),0_24px_80px_rgba(0,0,0,0.75)] p-4 sm:p-5 gap-3 overflow-hidden">
             <div ref={messagesViewportRef} onScroll={event => {
               const viewport = event.currentTarget;
               followMessagesRef.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80;
@@ -573,7 +573,7 @@ export default function TroyWorkbenchPage() {
                         className="space-y-3"
                       >
                         <div className="flex justify-end">
-                        <div className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed bg-white/[0.08] border border-white/[0.1] text-zinc-100 backdrop-blur-md">
+                        <div className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed bg-violet-300/[0.14] border border-violet-300/25 text-violet-50 backdrop-blur-md">
                           <p className="whitespace-pre-wrap">{m.content}</p>
                         </div>
                         </div>
@@ -621,7 +621,7 @@ export default function TroyWorkbenchPage() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.99 }}
                     transition={transitionSpring}
-                    className="rounded-2xl border border-troy-peach/25 bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 text-sm leading-relaxed"
+                    className="rounded-2xl border border-troy-accent/25 bg-troy-surface/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] p-4 space-y-2 text-sm leading-relaxed"
                   >
                     {reviewState ? (
                       reviewState.status === "running" ? (
@@ -664,8 +664,8 @@ export default function TroyWorkbenchPage() {
 
             {/* Minimal Human Takeover Indicator */}
             {troyPaused && !conversationClosed && (
-              <div className="inline-flex items-center gap-2 rounded-full border border-troy-peach/25 bg-troy-navy/85 px-3 py-1 text-[11px] text-troy-muted w-fit">
-                <UserCheck size={13} className="text-troy-peach shrink-0" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-troy-accent/25 bg-troy-surface/85 px-3 py-1 text-[11px] text-troy-muted w-fit">
+                <UserCheck size={13} className="text-troy-accent shrink-0" />
                 <span>You&apos;re now chatting directly with a support specialist.</span>
               </div>
             )}
@@ -678,7 +678,7 @@ export default function TroyWorkbenchPage() {
                   disabled={triggeringEvent}
                   onClick={handleSimulateCustomerAction}
                   title={pendingCustomerAction.description}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-troy-peach/30 bg-troy-peach/10 px-3 py-1 text-[11px] font-medium text-troy-peach hover:bg-troy-peach hover:text-troy-navy disabled:opacity-50 active:scale-[0.98] transition"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/30 bg-violet-300/10 px-3 py-1 text-[11px] font-medium text-violet-300 hover:bg-violet-300 hover:text-violet-950 disabled:opacity-50 active:scale-[0.98] transition"
                 >
                   <Key size={12} />
                   <span>{triggeringEvent ? "Updating..." : pendingCustomerAction.label}</span>
@@ -694,7 +694,7 @@ export default function TroyWorkbenchPage() {
                     key={quickMsg}
                     type="button"
                     onClick={() => handleSend(quickMsg)}
-                    className="max-w-full whitespace-normal break-words text-left px-3 py-1.5 rounded-2xl border border-troy-muted/20 bg-troy-navy/90 hover:bg-troy-peach hover:border-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach text-[11px] text-troy-muted active:scale-[0.98] transition"
+                    className="max-w-full whitespace-normal break-words text-left px-3 py-1.5 rounded-2xl border border-violet-300/25 bg-violet-950/75 hover:bg-violet-300 hover:border-violet-300 hover:text-violet-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 text-[11px] text-violet-100 active:scale-[0.98] transition"
                   >
                     {quickMsg}
                   </button>
@@ -703,13 +703,13 @@ export default function TroyWorkbenchPage() {
             )}
 
             {/* Docked Troy Composer */}
-            <div className="relative rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.65)] overflow-hidden">
+            <div className="relative rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.45)] overflow-hidden">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="relative rounded-[15px] bg-troy-navy/90 backdrop-blur-xl p-2.5 flex items-center gap-2"
+                className="relative rounded-[15px] border border-violet-300/25 bg-violet-300/[0.10] backdrop-blur-xl p-2.5 flex items-center gap-2"
               >
                 <input
                   type="text"
@@ -731,7 +731,7 @@ export default function TroyWorkbenchPage() {
                   title={loading ? "Stop response" : "Send message"}
                   onClick={() => { if (loading) responseControllerRef.current?.abort(); }}
                   disabled={!loading && (!!interrupt || conversationClosed || !input.trim())}
-                  className="cursor-pointer disabled:cursor-default h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition shrink-0"
+                  className="cursor-pointer disabled:cursor-default h-8 w-8 rounded-full bg-violet-300 text-violet-950 flex items-center justify-center hover:bg-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300 disabled:opacity-50 active:scale-[0.96] transition shrink-0"
                 >
                   {loading ? <span aria-hidden="true" className="h-3 w-3 rounded-[2px] bg-black" /> : <ArrowUp size={16} weight="bold" />}
                 </button>

@@ -69,7 +69,7 @@ function AnimatedDots({ label }: { label: string }) {
       {[0, 1, 2].map((dot) => (
         <motion.span
           key={dot}
-          className="h-1.5 w-1.5 rounded-full bg-troy-peach"
+          className="h-1.5 w-1.5 rounded-full bg-troy-accent"
           animate={
             shouldReduceMotion
               ? { opacity: 0.7 }
@@ -375,7 +375,7 @@ export default function SupportDeskPage() {
   }
 
   return (
-    <div className="relative h-[100dvh] bg-troy-navy text-troy-text flex flex-col overflow-hidden">
+    <div className="relative h-[100dvh] bg-troy-surface text-troy-text flex flex-col overflow-hidden">
       <SilkWaveBackground />
 
       <TopBar />
@@ -383,7 +383,7 @@ export default function SupportDeskPage() {
       {/* Main Split View */}
       <main className="relative z-10 flex-1 min-h-0 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[410px_minmax(0,1fr)] gap-4 overflow-hidden">
         {/* Left: Active Tickets Queue */}
-        <section className="min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+        <section className="min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-surface/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
           <div className="p-4 border-b border-white/[0.08] space-y-3">
             <div className="flex items-center justify-between">
               <h1 className="text-sm font-semibold text-troy-text flex items-center gap-2">
@@ -401,11 +401,11 @@ export default function SupportDeskPage() {
                   aria-expanded={categoryFilterOpen}
                   aria-haspopup="menu"
                   onClick={() => setCategoryFilterOpen(open => !open)}
-                  className={`relative flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach/10 focus-visible:outline-2 focus-visible:outline-troy-peach ${categoryFilterOpen || selectedCategories.length > 0 ? "text-troy-peach bg-troy-peach/10" : "text-troy-muted"}`}
+                  className={`relative flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-accent/10 focus-visible:outline-2 focus-visible:outline-troy-accent ${categoryFilterOpen || selectedCategories.length > 0 ? "text-troy-accent bg-troy-accent/10" : "text-troy-muted"}`}
                 >
                   <Funnel size={17} weight={selectedCategories.length > 0 ? "fill" : "regular"} />
                   {selectedCategories.length > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-troy-peach px-1 text-[10px] font-semibold text-troy-navy tabular-nums">
+                    <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-troy-accent px-1 text-[10px] font-semibold text-troy-surface tabular-nums">
                       {selectedCategories.length}
                     </span>
                   )}
@@ -415,7 +415,7 @@ export default function SupportDeskPage() {
                   <div
                     role="menu"
                     aria-label="Filter by issue category"
-                    className="absolute right-0 top-full mt-2 z-50 w-64 rounded-2xl border border-white/[0.14] bg-[#0e1b2e]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.75)] py-1.5"
+                    className="absolute right-0 top-full mt-2 z-50 w-64 rounded-2xl border border-white/[0.14] bg-[#251932]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.75)] py-1.5"
                   >
                     <div className="max-h-72 overflow-y-auto py-0.5">
                       {Object.entries(CATEGORY_LABELS).map(([value, label]) => {
@@ -425,7 +425,7 @@ export default function SupportDeskPage() {
                           <label
                             key={value}
                             className={`group flex items-center justify-between gap-3 px-3.5 py-2 text-xs transition cursor-pointer ${
-                              checked ? "bg-troy-peach/10 text-troy-text" : "text-troy-text/90 hover:bg-white/[0.06]"
+                              checked ? "bg-troy-accent/10 text-troy-text" : "text-troy-text/90 hover:bg-white/[0.06]"
                             }`}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
@@ -440,8 +440,8 @@ export default function SupportDeskPage() {
                                 aria-hidden="true"
                                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
                                   checked
-                                    ? "border-troy-peach bg-troy-peach text-troy-navy shadow-[0_0_8px_rgba(255,196,163,0.28)]"
-                                    : "border-white/25 bg-white/[0.04] group-hover:border-troy-peach/60"
+                                    ? "border-troy-accent bg-troy-accent text-troy-surface shadow-[0_0_8px_rgba(196,181,253,0.28)]"
+                                    : "border-white/25 bg-white/[0.04] group-hover:border-troy-accent/60"
                                 }`}
                               >
                                 {checked && <Check size={11} weight="bold" />}
@@ -458,14 +458,14 @@ export default function SupportDeskPage() {
                         type="button"
                         disabled={selectedCategories.length === 0 || submitting}
                         onClick={() => setSelectedCategories([])}
-                        className="text-troy-muted hover:text-troy-peach disabled:opacity-35 transition"
+                        className="text-troy-muted hover:text-troy-accent disabled:opacity-35 transition"
                       >
                         Clear filters
                       </button>
                       <button
                         type="button"
                         onClick={() => setCategoryFilterOpen(false)}
-                        className="font-medium text-troy-peach hover:underline"
+                        className="font-medium text-troy-accent hover:underline"
                       >
                         Done
                       </button>
@@ -490,8 +490,8 @@ export default function SupportDeskPage() {
                   disabled={submitting} onClick={() => setFilter(tab.id)}
                   className={`whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border transition ${
                     filter === tab.id
-                      ? "bg-troy-peach text-troy-navy border-troy-peach"
-                      : "bg-troy-navy/90 text-troy-muted border-troy-muted/20 hover:bg-troy-peach/10 hover:border-troy-peach/30"
+                      ? "bg-troy-accent text-troy-surface border-troy-accent"
+                      : "bg-troy-surface/90 text-troy-muted border-troy-muted/20 hover:bg-troy-accent/10 hover:border-troy-accent/30"
                   }`}
                 >
                   {tab.label}
@@ -512,32 +512,28 @@ export default function SupportDeskPage() {
               const isResolved = ["resolved", "closed"].includes(t.status);
               const isApproval = t.status === "awaiting_approval";
               const unreadCount = isSelected ? 0 : Math.max(0, (t.message_count || 0) - (seenCounts[t.thread_id] || 0));
-              const cardClasses = isResolved
-                ? isSelected
-                  ? "bg-[#4DFF91] border-white/80 shadow-[0_6px_24px_rgba(57,255,136,0.35)]"
-                  : "bg-[#39FF88] border-transparent hover:bg-[#52FF96]"
-                : isApproval
-                  ? isSelected
-                    ? "bg-[#FFEB70] border-white/80 shadow-[0_6px_24px_rgba(255,228,77,0.35)]"
-                    : "bg-[#FFE44D] border-transparent hover:bg-[#FFEA6B]"
-                  : isSelected
-                    ? "bg-[#FFB085] border-white/80 shadow-[0_6px_24px_rgba(255,159,110,0.35)]"
-                    : "bg-[#FF9F6E] border-transparent hover:bg-[#FFA97D]";
-              const titleColor = isResolved ? "text-[#062012]" : isApproval ? "text-[#1F1A00]" : "text-[#241005]";
-              const mutedColor = isResolved ? "text-[#103D24]" : isApproval ? "text-[#473D06]" : "text-[#4A2310]";
-              const labelColor = isResolved ? "text-[#062012]" : isApproval ? "text-[#1F1A00]" : "text-[#241005]";
+              const cardClasses = isSelected
+                ? "bg-white border-white shadow-[0_6px_24px_rgba(255,255,255,0.22)]"
+                : isResolved
+                  ? "bg-[#39FF88] border-transparent hover:bg-[#52FF96]"
+                  : isApproval
+                    ? "bg-[#FFE44D] border-transparent hover:bg-[#FFEA6B]"
+                    : "bg-[#b6a0f5] border-transparent hover:bg-[#ddd6fe]";
+              const titleColor = isResolved ? "text-[#062012]" : isApproval ? "text-[#1F1A00]" : "text-[#201333]";
+              const mutedColor = isResolved ? "text-[#103D24]" : isApproval ? "text-[#473D06]" : "text-[#493264]";
+              const labelColor = isResolved ? "text-[#062012]" : isApproval ? "text-[#1F1A00]" : "text-[#201333]";
               const badgeColor = isResolved
                 ? "bg-[#062012] text-[#4DFF91]"
                 : isApproval
                   ? "bg-[#1F1A00] text-[#FFE44D]"
-                  : "bg-[#241005] text-[#FFB085]";
+                  : "bg-[#201333] text-[#c4b5fd]";
               const rightPad = isResolved && unreadCount > 0 ? "pr-16" : isResolved || unreadCount > 0 ? "pr-8" : "";
               return (
                 <div
                   key={t.thread_id}
                   className={`relative w-full rounded-2xl border transition ${cardClasses}`}
                 >
-                  <button type="button" disabled={submitting} onClick={() => setSelectedThreadId(t.thread_id)} aria-pressed={isSelected} className="w-full min-w-0 text-left px-3.5 py-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-troy-peach">
+                  <button type="button" disabled={submitting} onClick={() => setSelectedThreadId(t.thread_id)} aria-pressed={isSelected} className="w-full min-w-0 text-left px-3.5 py-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-troy-accent">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className={`inline-flex items-center gap-1.5 text-xs font-bold tabular-nums ${labelColor}`}>
                         {isResolved && <CheckCircle size={13} weight="fill" aria-hidden="true" />}
@@ -578,7 +574,7 @@ export default function SupportDeskPage() {
                           onClick={() => handleDeleteTicket(t.thread_id)}
                           title="Delete closed ticket"
                           aria-label={`Delete ticket ${String(index + 1).padStart(2, "0")}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-[#2E464B] hover:bg-black/10 hover:text-[#0F171A] disabled:opacity-40 transition"
+                          className="flex h-7 w-7 items-center justify-center rounded-full text-[#482f68] hover:bg-black/10 hover:text-[#211332] disabled:opacity-40 transition"
                         >
                           <Trash size={14} />
                         </button>
@@ -592,7 +588,7 @@ export default function SupportDeskPage() {
         </section>
 
         {/* Right: Ticket Transcript & Approval Console */}
-        <section className="min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+        <section className="min-h-0 h-full rounded-3xl border border-white/[0.12] bg-troy-surface/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
           {!selectedTicket ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-zinc-500 space-y-2">
               <Ticket size={28} className="text-zinc-600" />
@@ -606,7 +602,7 @@ export default function SupportDeskPage() {
               <div className="px-5 py-3.5 border-b border-white/[0.08] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs text-troy-peach mb-1 tabular-nums">Ticket {String(filteredTickets.findIndex(ticket => ticket.thread_id === selectedThreadId) + 1).padStart(2, "0")}</p>
+                    <p className="text-xs text-troy-accent mb-1 tabular-nums">Ticket {String(filteredTickets.findIndex(ticket => ticket.thread_id === selectedThreadId) + 1).padStart(2, "0")}</p>
                     <h2 className="text-base font-semibold text-troy-text break-words">
                       {selectedTicket.customer_name || selectedTicket.user_email || "Guest customer"}
                     </h2>
@@ -635,7 +631,7 @@ export default function SupportDeskPage() {
                         })()}
                         <button type="button" disabled={closing || submitting || selectedTicket.status === "troy_thinking" || !!threadData?.streaming_active || !!threadData?.interrupt_payload || selectedTicket.status === "awaiting_approval"}
                           title={selectedTicket.status === "awaiting_approval" ? "Approve or reject the pending action before closing" : "Close this support ticket"}
-                          onClick={handleCloseTicket} className="inline-flex items-center gap-1.5 rounded-lg bg-troy-peach px-3 py-1.5 text-xs font-medium text-troy-navy hover:bg-[#ffd5be] disabled:opacity-40">
+                          onClick={handleCloseTicket} className="inline-flex items-center gap-1.5 rounded-lg bg-troy-accent px-3 py-1.5 text-xs font-medium text-troy-surface hover:bg-[#ddd6fe] disabled:opacity-40">
                           <CheckCircle size={15} />{closing ? "Closing..." : "Mark as closed"}
                         </button>
                       </>
@@ -664,8 +660,8 @@ export default function SupportDeskPage() {
                       onClick={() => setDetailTab(tab.id)}
                       className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border transition ${
                         detailTab === tab.id
-                          ? "bg-troy-peach text-troy-navy border-troy-peach"
-                          : "bg-troy-navy/90 text-troy-muted border-troy-muted/20 hover:bg-troy-peach/10 hover:border-troy-peach/30"
+                          ? "bg-troy-accent text-troy-surface border-troy-accent"
+                          : "bg-troy-surface/90 text-troy-muted border-troy-muted/20 hover:bg-troy-accent/10 hover:border-troy-accent/30"
                       }`}
                     >
                       {tab.label}
@@ -676,8 +672,8 @@ export default function SupportDeskPage() {
 
               <div className="flex-1 overflow-y-auto p-5 space-y-5">
                 {detailTab === "details" && (
-                <section aria-label="Ticket details" className="rounded-2xl border border-troy-muted/15 bg-troy-navy/60 p-5 space-y-4">
-                  <h3 className="text-sm font-semibold text-troy-peach">Ticket details</h3>
+                <section aria-label="Ticket details" className="rounded-2xl border border-troy-muted/15 bg-troy-surface/60 p-5 space-y-4">
+                  <h3 className="text-sm font-semibold text-troy-accent">Ticket details</h3>
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                     {[
                       ["Name", customer?.name || selectedTicket.customer_name || "Not provided"],
@@ -767,19 +763,19 @@ export default function SupportDeskPage() {
                   </div>
                 )}
 
-                {/* Troy Navy Glass Human Approval Card */}
+                {/* Human Approval Card */}
                 {!submitting && threadData?.interrupt_payload && (
-                  <div className="rounded-2xl border border-troy-peach/25 bg-troy-navy/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.45)] p-4 space-y-3">
+                  <div className="rounded-2xl border border-troy-accent/25 bg-troy-surface/80 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.45)] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-troy-text">
-                        <LockKey size={15} weight="fill" className="text-troy-peach" />
+                        <LockKey size={15} weight="fill" className="text-troy-accent" />
                         <span className="text-xs font-semibold">Human Approval Required</span>
                       </div>
                     </div>
                     <p className="text-xs text-troy-text leading-relaxed">
                       {threadData.interrupt_payload.risk_reason}
                     </p>
-                    <div className="bg-troy-navy p-3 rounded-lg border border-white/[0.1] overflow-x-auto">
+                    <div className="bg-troy-surface p-3 rounded-lg border border-white/[0.1] overflow-x-auto">
                       <ReadableData data={threadData.interrupt_payload.args} />
                     </div>
                     <input
@@ -787,14 +783,14 @@ export default function SupportDeskPage() {
                       value={approvalNote}
                       onChange={(e) => setApprovalNote(e.target.value)}
                       placeholder="Optional operator note (e.g. Verified ticket #104)"
-                      className="w-full bg-troy-navy/90 border border-white/[0.14] rounded-lg px-3 py-1.5 text-xs text-troy-text placeholder:text-troy-muted focus:outline-none focus:border-troy-peach/50"
+                      className="w-full bg-troy-surface/90 border border-white/[0.14] rounded-lg px-3 py-1.5 text-xs text-troy-text placeholder:text-troy-muted focus:outline-none focus:border-troy-accent/50"
                     />
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleApproval(true)}
                         disabled={submitting}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-troy-peach text-troy-navy hover:bg-[#ffd5be] disabled:opacity-50 active:scale-[0.98] transition"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-troy-accent text-troy-surface hover:bg-[#ddd6fe] disabled:opacity-50 active:scale-[0.98] transition"
                       >
                         <CheckCircle size={14} weight="bold" />
                         Approve
@@ -850,7 +846,7 @@ export default function SupportDeskPage() {
                       e.preventDefault();
                       handleSendReply();
                     }}
-                    className="relative rounded-[15px] bg-troy-navy/90 backdrop-blur-xl p-2.5 flex items-center gap-2"
+                    className="relative rounded-[15px] bg-troy-surface/90 backdrop-blur-xl p-2.5 flex items-center gap-2"
                   >
                     <label htmlFor="support-reply" className="sr-only">Reply as support specialist</label>
                     <input
@@ -866,7 +862,7 @@ export default function SupportDeskPage() {
                       type="submit"
                       aria-label="Send support reply"
                       disabled={submitting || !!threadData?.conversation_closed || !replyInput.trim()}
-                      className="h-8 w-8 rounded-full bg-troy-peach text-troy-navy flex items-center justify-center hover:bg-[#ffd5be] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-peach disabled:opacity-50 active:scale-[0.96] transition shrink-0"
+                      className="h-8 w-8 rounded-full bg-troy-accent text-troy-surface flex items-center justify-center hover:bg-[#ddd6fe] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-troy-accent disabled:opacity-50 active:scale-[0.96] transition shrink-0"
                     >
                       <ArrowUp size={16} weight="bold" />
                     </button>

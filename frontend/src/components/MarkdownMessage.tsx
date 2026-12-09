@@ -71,7 +71,7 @@ export function MarkdownMessage({ content }: { content: string }) {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="text-blue-400 underline underline-offset-2 hover:text-blue-300"
+              className="text-violet-400 underline underline-offset-2 hover:text-violet-300"
             >
               {children}
             </a>

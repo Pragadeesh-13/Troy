@@ -37,7 +37,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (login && ready && !user) return children;
   if (!ready || !user) return <div className="m-auto text-troy-muted">Checking your session…</div>;
   return <Session.Provider value={user}>
-    {user.role === 'admin' && !path.startsWith('/support') && <div className="fixed bottom-2 right-3 z-50 flex gap-3 rounded-lg bg-troy-navy/95 px-3 py-2 text-xs text-troy-muted">
+    {user.role === 'admin' && !path.startsWith('/support') && <div className="fixed bottom-2 right-3 z-50 flex gap-3 rounded-lg bg-troy-surface/95 px-3 py-2 text-xs text-troy-muted">
       <span>{user.name}</span>
       <ModelConfigButton />
       {user.role === 'admin' && <a href="/database">Customer database</a>}

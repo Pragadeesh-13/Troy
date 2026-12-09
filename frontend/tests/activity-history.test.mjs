@@ -25,6 +25,17 @@ test("request review stays before the greeting when tool discovery repeats it", 
   assert.equal(startActivity(steps, 2, "Reviewing your request", 0).length, 2);
 });
 
+test("a successful retry replaces the stale request review warning", () => {
+  for (const status of ["failed", "interrupted"]) {
+    const steps = finishActivity(startActivity([], 2, "Reviewing your request"), status);
+    assert.equal(startActivity(steps, 2, "Reviewing your request", 1), steps);
+    const retry = startActivity(steps, 2, "Reviewing your request");
+    assert.equal(retry.length, 1);
+    assert.equal(retry[0].status, "running");
+    assert.equal(finishActivity(retry)[0].status, "completed");
+  }
+});
+
 test("generic preparation status is omitted from live and saved history", () => {
   const steps = startActivity([], 1, "Investigating issue");
   assert.equal(startActivity(steps, 1, "Preparing the next step"), steps);

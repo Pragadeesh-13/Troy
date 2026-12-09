@@ -27,7 +27,7 @@ export function FontSizeControls() {
     try { localStorage.setItem(STORAGE_KEY, String(next)); } catch { /* Still apply for this visit. */ }
   }
 
-  const buttonClass = "inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach disabled:opacity-40 disabled:pointer-events-none transition-colors";
+  const buttonClass = "inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-accent hover:text-troy-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-accent disabled:opacity-40 disabled:pointer-events-none transition-colors";
 
   return (
     <div role="group" aria-label="Font size" className="flex items-center gap-0.5">

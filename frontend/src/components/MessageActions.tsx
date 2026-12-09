@@ -24,7 +24,7 @@ export function MessageActions({ content, threadId, messageIndex, streaming = fa
     return () => clearTimeout(timer);
   }, [copied]);
 
-  const iconButton = "inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-peach/10 hover:text-troy-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach disabled:opacity-40 transition-colors";
+  const iconButton = "inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-accent/10 hover:text-troy-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-accent disabled:opacity-40 transition-colors";
 
   if (streaming) return null;
 
@@ -41,7 +41,7 @@ export function MessageActions({ content, threadId, messageIndex, streaming = fa
       <span className="sr-only" role="status">{copied ? "Reply copied" : reported ? "Report saved" : ""}</span>
     </div>
     {copyError && <p role="alert" className="text-xs text-rose-200">{copyError}</p>}
-    <dialog ref={dialog} aria-labelledby={titleId} className="m-auto w-[min(440px,92vw)] max-h-[90dvh] overflow-y-auto rounded-2xl border border-troy-muted/20 bg-troy-navy p-5 text-troy-text shadow-2xl backdrop:bg-black/70">
+    <dialog ref={dialog} aria-labelledby={titleId} className="m-auto w-[min(440px,92vw)] max-h-[90dvh] overflow-y-auto rounded-2xl border border-troy-muted/20 bg-troy-surface p-5 text-troy-text shadow-2xl backdrop:bg-black/70">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id={titleId} className="text-lg font-semibold">Report reply</h2>
         <button type="button" aria-label="Close report" className={iconButton} onClick={() => dialog.current?.close()}><X size={18} /></button>
@@ -57,15 +57,15 @@ export function MessageActions({ content, threadId, messageIndex, streaming = fa
         finally { setBusy(false); }
       }}>
         <label className="block space-y-1.5"><span>Reason</span>
-          <select value={reason} onChange={event => setReason(event.target.value)} className="w-full rounded-lg border border-troy-muted/25 bg-troy-navy p-2.5 focus:outline-troy-peach">
+          <select value={reason} onChange={event => setReason(event.target.value)} className="w-full rounded-lg border border-troy-muted/25 bg-troy-surface p-2.5 focus:outline-troy-accent">
             <option>Incorrect or misleading answer</option><option>Unhelpful response</option><option>Inappropriate content</option><option>Privacy concern</option><option>Other</option>
           </select>
         </label>
         <label className="block space-y-1.5"><span>Details (optional)</span>
-          <textarea rows={3} maxLength={900} value={details} onChange={event => setDetails(event.target.value)} className="w-full resize-y rounded-lg border border-troy-muted/25 bg-troy-navy p-2.5 focus:outline-troy-peach" />
+          <textarea rows={3} maxLength={900} value={details} onChange={event => setDetails(event.target.value)} className="w-full resize-y rounded-lg border border-troy-muted/25 bg-troy-surface p-2.5 focus:outline-troy-accent" />
         </label>
         {error && <p role="alert" className="text-rose-200">{error}</p>}
-        <button type="submit" disabled={busy} className="rounded-lg bg-troy-peach px-4 py-2 font-medium text-troy-navy hover:bg-[#ffd5be] disabled:opacity-50">{busy ? "Saving…" : "Submit report"}</button>
+        <button type="submit" disabled={busy} className="rounded-lg bg-troy-accent px-4 py-2 font-medium text-troy-surface hover:bg-[#ddd6fe] disabled:opacity-50">{busy ? "Saving…" : "Submit report"}</button>
       </form>
     </dialog>
   </>;

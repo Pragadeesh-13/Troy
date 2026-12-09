@@ -2,6 +2,7 @@ import { completedActivityLabel } from "./activity-history";
 
 export const TOOL_STATUS_LABELS: Record<string, string> = {
   search_tools: "Reviewing your request",
+  mark_issue_resolved: "Marking issue as resolved",
   get_user_account: "Retrieving account details",
   get_login_attempts: "Reviewing recent sign-in activity",
   get_otp_logs: "Checking verification code delivery",

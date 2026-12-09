@@ -13,7 +13,7 @@ from simulator.db import get_crm_conn
 AWAITING_CUSTOMER_ACTION_TOOLS = {
     "send_password_reset": {
         "type": "password_reset",
-        "label": "Complete password reset",
+        "label": "Simulate password reset from user's end",
         "description": "Simulates the customer completing their password reset in the CRM.",
     },
 }
@@ -27,7 +27,8 @@ _CONFIRMATION_RE = re.compile(
     r"\b("
     r"fixed|resolved|solved|sorted|"
     r"worked|working now|works now|it works|"
-    r"back in|got back in|got my account back|logged in|signed in|able to log ?in|able to sign ?in|"
+    r"back in|got back in|got my account back|logged in|signed in|"
+    r"(?:able to|can(?: now)?) (?:log ?in|sign ?in|access)|"
     r"reset (?:my )?password|changed (?:my )?password|"
     r"all good|all set|good to go|everything (?:is |looks )?(?:good|fine|working)"
     r")\b",

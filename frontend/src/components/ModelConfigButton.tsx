@@ -20,7 +20,7 @@ export function ModelConfigButton() {
   const [key, setKey] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const fieldClass = "mt-1 w-full rounded-lg border border-troy-muted/25 bg-troy-navy p-2.5 text-troy-text focus:outline-troy-peach";
+  const fieldClass = "mt-1 w-full rounded-lg border border-troy-muted/25 bg-troy-surface p-2.5 text-troy-text focus:outline-troy-accent";
   const retainsKey = config?.llm_provider === savedProvider && config?.has_api_key;
 
   function changeProvider(provider: Provider) {
@@ -64,11 +64,11 @@ export function ModelConfigButton() {
         const provider = data.llm_provider || "openai";
         setConfig({ ...data, llm_provider: provider }); setSavedProvider(provider);
       } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load settings."); }
-    }} className="inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach transition-colors"><GearSix size={19} /></button>
-    <dialog ref={dialog} aria-labelledby="model-config-title" className="m-auto max-h-[90dvh] w-[min(560px,95vw)] overflow-y-auto rounded-2xl border border-troy-muted/20 bg-troy-navy p-6 text-troy-text shadow-2xl backdrop:bg-black/70">
+    }} className="inline-flex h-8 w-8 items-center justify-center rounded-full text-troy-muted hover:bg-troy-accent hover:text-troy-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-accent transition-colors"><GearSix size={19} /></button>
+    <dialog ref={dialog} aria-labelledby="model-config-title" className="m-auto max-h-[90dvh] w-[min(560px,95vw)] overflow-y-auto rounded-2xl border border-troy-muted/20 bg-troy-surface p-6 text-troy-text shadow-2xl backdrop:bg-black/70">
       <div className="mb-5 flex items-center justify-between gap-4">
         <h2 id="model-config-title" className="text-xl font-medium">Model configuration</h2>
-        <button type="button" aria-label="Close model configuration" onClick={() => dialog.current?.close()} className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach hover:text-troy-navy"><X size={18} /></button>
+        <button type="button" aria-label="Close model configuration" onClick={() => dialog.current?.close()} className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-accent hover:text-troy-surface"><X size={18} /></button>
       </div>
       {config && <form onSubmit={event => { event.preventDefault(); action(true); }}>
         <fieldset disabled={busy} className="space-y-4 text-sm disabled:opacity-70">
@@ -99,7 +99,7 @@ export function ModelConfigButton() {
           {config.llm_provider === "vertex" && <p className="text-xs text-troy-muted">Test connection sends a short request to verify your key and selected model.</p>}
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={() => action(false)} className="rounded-lg border border-troy-muted/25 p-3 disabled:opacity-50">Test connection</button>
-            <button type="submit" className="rounded-lg bg-troy-peach p-3 text-troy-navy disabled:opacity-50">{busy ? "Working?" : "Save configuration"}</button>
+            <button type="submit" className="rounded-lg bg-troy-accent p-3 text-troy-surface disabled:opacity-50">{busy ? "Working?" : "Save configuration"}</button>
           </div>
         </fieldset>
       </form>}

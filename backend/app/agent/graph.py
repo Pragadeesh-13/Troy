@@ -138,7 +138,7 @@ def build_troy_graph(
             TOOL_CATALOG.get(call["name"]) is None
             or TOOL_CATALOG[call["name"]].risk_tier == "high"
             for call in (response.tool_calls or [])
-            if call["name"] != "search_tools"
+            if call["name"] not in ("search_tools", "mark_issue_resolved")
         )
         if requires_review and "approv" not in text.lower():
             explanation = "Before I can make this change, a support specialist needs to review it. I'm sending the proposed action for approval."
@@ -196,6 +196,17 @@ def build_troy_graph(
                 )
                 trace_events.append(
                     {"node": "tool_executor", "tool": "search_tools", "discovered": loaded_names}
+                )
+                continue
+
+            if name == "mark_issue_resolved":
+                await adispatch_custom_event("tool_progress", {"tool": name}, config=config)
+                res = {"resolved": True, "summary": str(args.get("summary") or "Issue resolved.")}
+                tool_messages.append(
+                    ToolMessage(content=json.dumps(res), tool_call_id=call_id, name=name)
+                )
+                trace_events.append(
+                    {"node": "tool_executor", "tool": "mark_issue_resolved", "summary": res["summary"]}
                 )
                 continue
 

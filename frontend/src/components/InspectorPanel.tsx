@@ -26,7 +26,7 @@ function TraceStepRow({ step }: { step: Record<string, unknown> }) {
       <div className="min-w-0 space-y-1">
         <div className="flex items-center gap-2 font-mono">
           <span className="text-zinc-200 font-medium">{node}</span>
-          {tool && <span className="text-blue-400 font-medium">{tool}</span>}
+          {tool && <span className="text-violet-400 font-medium">{tool}</span>}
           {step.iteration !== undefined && (
             <span className="text-zinc-600">#{String(step.iteration)}</span>
           )}
@@ -34,7 +34,7 @@ function TraceStepRow({ step }: { step: Record<string, unknown> }) {
         {discovered.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {discovered.map((d) => (
-              <span key={d} className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20">
+              <span key={d} className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20">
                 +{d}
               </span>
             ))}
@@ -79,7 +79,7 @@ export function InspectorPanel({
       <div className="p-4 flex flex-col max-h-[42%] overflow-hidden">
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
-            <Wrench size={14} className="text-blue-400" />
+            <Wrench size={14} className="text-violet-400" />
             <span>Dynamic MCP Tools</span>
           </div>
           <span className="text-[11px] font-mono text-zinc-500 tabular-nums">
@@ -94,7 +94,7 @@ export function InspectorPanel({
           {activeTools.map((t) => (
             <span
               key={t}
-              className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/25"
+              className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-300 border border-violet-500/25"
             >
               {t}
             </span>
@@ -120,7 +120,7 @@ export function InspectorPanel({
             onClick={() => onTabChange("crm")}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition ${
               inspectorTab === "crm"
-                ? "bg-blue-600 text-white"
+                ? "bg-violet-600 text-white"
                 : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
             }`}
           >
@@ -131,7 +131,7 @@ export function InspectorPanel({
             onClick={() => onTabChange("memory")}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition ${
               inspectorTab === "memory"
-                ? "bg-blue-600 text-white"
+                ? "bg-violet-600 text-white"
                 : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
             }`}
           >
@@ -142,7 +142,7 @@ export function InspectorPanel({
             onClick={() => onTabChange("audit")}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition ${
               inspectorTab === "audit"
-                ? "bg-blue-600 text-white"
+                ? "bg-violet-600 text-white"
                 : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
             }`}
           >
@@ -250,7 +250,7 @@ export function InspectorPanel({
               auditLogs.map((a) => (
                 <div key={a.id} className="bg-white/[0.02] p-3 rounded-md border border-white/[0.07] space-y-1">
                   <div className="flex justify-between font-mono text-[11px]">
-                    <span className="text-blue-400">{a.tool_name}</span>
+                    <span className="text-violet-400">{a.tool_name}</span>
                     <span
                       className={
                         a.approval_status === "approved"

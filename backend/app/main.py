@@ -307,18 +307,12 @@ def _sync_after_customer_turn(
     interrupt_payload = _extract_interrupt(snapshot)
     completed_actions = followup_manager.completed_actions_for(thread_id)
     pending_action = pending_customer_action_from_messages(messages, completed_actions)
-    # A clear resolution confirmation applies to every support domain, not only
-    # password-reset threads tracked by the CRM event watcher.
-    latest_customer = max((i for i, msg in enumerate(messages) if getattr(msg, "type", "") == "human"), default=0)
-    has_prior_reply = any(
-        getattr(msg, "type", "") == "ai" and message_text(getattr(msg, "content", ""))
-        for msg in messages[:latest_customer]
+    # Let Troy control resolution explicitly via the `mark_issue_resolved` tool flag.
+    marked_resolved = any(
+        getattr(msg, "type", "") == "tool" and getattr(msg, "name", "") == "mark_issue_resolved"
+        for msg in messages
     )
-    auto_resolved = bool(
-        not interrupt_payload
-        and has_prior_reply
-        and is_customer_confirmation(customer_message)
-    )
+    auto_resolved = bool(not interrupt_payload and marked_resolved)
     _sync_ticket_from_snapshot(
         thread_id,
         snapshot,
@@ -429,6 +423,7 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
 
 TOOL_STATUS_LABELS: dict[str, str] = {
     "search_tools": "Reviewing your request",
+    "mark_issue_resolved": "Marking issue as resolved",
     "get_user_account": "Retrieving account details",
     "get_login_attempts": "Reviewing recent sign-in activity",
     "get_otp_logs": "Checking verification code delivery",

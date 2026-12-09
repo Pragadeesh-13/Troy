@@ -50,7 +50,7 @@ export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () 
       <nav className="flex items-center gap-3.5 text-xs text-zinc-400">
         {session?.role === 'customer' && onNewChat && (
           <button type="button" title="New ticket" aria-label="New ticket" onClick={onNewChat} disabled={newChatDisabled}
-            className="inline-flex items-center gap-1.5 rounded-full bg-troy-peach px-3.5 py-1.5 text-xs font-semibold text-troy-navy hover:bg-[#ffd5be] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach disabled:opacity-40 disabled:pointer-events-none transition">
+            className="inline-flex items-center gap-1.5 rounded-full bg-violet-300 px-3.5 py-1.5 text-xs font-semibold text-violet-950 hover:bg-violet-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 disabled:opacity-40 disabled:pointer-events-none transition">
             <Ticket size={14} weight="bold" aria-hidden="true" />
             <span>New Ticket</span>
           </button>
@@ -96,7 +96,7 @@ export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () 
                     setSigningOut(true); setError("");
                     try { await signOut(); } catch { setError("Unable to sign out. Try again."); setSigningOut(false); }
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-troy-muted hover:bg-troy-peach hover:text-black disabled:opacity-50 transition"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-violet-100 hover:bg-violet-300 hover:text-violet-950 disabled:opacity-50 transition"
                 >
                   <SignOut size={16} />{signingOut ? "Signing out…" : "Sign out"}
                 </button>

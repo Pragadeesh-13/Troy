@@ -43,7 +43,16 @@ export function finishActivity(steps: ActivityStep[], status: ActivityStep["stat
 export function startActivity(steps: ActivityStep[], turn: number, message: string, afterResponse = 0): ActivityStep[] {
   const label = message.trim().replace(/\.+$/, "");
   if (!label || hiddenActivity(label)) return steps;
-  if (label === "Reviewing your request" && steps.some(step => step.turn === turn && step.label === label)) return steps;
+  if (label === "Reviewing your request") {
+    const reviewIndex = steps.findIndex(step => step.turn === turn && step.label === label);
+    if (reviewIndex !== -1) {
+      const { status } = steps[reviewIndex];
+      if (afterResponse === 0 && (status === "failed" || status === "interrupted")) {
+        return steps.map((step, index) => index === reviewIndex ? { ...step, status: "running" } : step);
+      }
+      return steps;
+    }
+  }
   const previous = steps.at(-1);
   if (previous?.turn === turn && previous.label === label && (previous.afterResponse || 0) === afterResponse) return steps;
   return [...finishActivity(steps), { turn, label, afterResponse, status: "running" }];

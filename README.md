@@ -6,30 +6,48 @@ Troy is an AI support agent and operator desk for CRM workflows. It streams cust
 
 ## Visual demo
 
-[![Troy account unlock demo, from specialist review through customer confirmation](docs/media/troy-full-execution.gif)](docs/media/troy-full-execution.mp4)
+[![Troy full end-to-end demo: customer request, specialist approval, and resolution](docs/media/troy-full-execution.gif)](docs/media/troy-full-execution.mp4)
 
-In this walkthrough, Troy diagnoses a locked account, a support specialist approves the unlock, and the customer confirms they can sign in again. The video opens on the customer’s pending-review screen and cuts between the two portals. Waiting time is trimmed. [Watch the MP4 walkthrough](docs/media/troy-full-execution.mp4).
+In this end-to-end walkthrough of the updated lavender frosted-glass UI, Troy diagnoses a locked account, pauses for human approval, a support specialist inspects the ticket details and tool calls before approving the unlock, and the customer confirms they can sign in again. [Watch the full MP4 walkthrough](docs/media/troy-full-execution.mp4).
 
-### From customer request to specialist approval
+### Step-by-step walkthrough GIFs
 
-These screenshots follow the same ticket shown in the recording. Troy identifies five failed sign-in attempts and explains the proposed unlock before requesting approval.
+#### 1. Customer request to pending specialist review
+
+The customer reports a locked account on the Customer Workbench. Troy greets once, checks account details, explains the proposed unlock, and pauses on **Pending Support Specialist Review**.
+
+![Customer request through pending specialist review](docs/media/demo-part1-customer-pending.gif)
+
+#### 2. Support Desk review, tool-call inspection, and approval
+
+In the Support Desk, the specialist filters **Approvals**, selects the pending ticket, reviews the **Details** and **Conversation** tabs, expands the `Retrieved account details` tool call to inspect its output, and clicks **Approve**.
+
+![Support specialist reviewing ticket details, inspecting tool calls, and approving unlock](docs/media/demo-part2-support-approval.gif)
+
+#### 3. Customer unlock confirmation and resolution
+
+Back on the Customer Workbench, Troy reports that the account is unlocked and active. Once the customer confirms they can sign in, Troy flags the ticket as resolved (`mark_issue_resolved`) and displays the green **Issue resolved — conversation ended.** banner.
+
+![Customer receives unlock confirmation and resolves the ticket](docs/media/demo-part3-customer-resolved.gif)
+
+### Key screens
 
 | Customer workbench | Support Desk |
 | --- | --- |
-| The customer sees a pending-review notice and waits for the specialist’s decision. | The specialist reviews the action and its arguments, then approves or rejects it. |
-| [![Customer waiting for specialist review of an account unlock](docs/media/current-customer-pending.png)](docs/media/current-customer-pending.png) | [![Support Desk showing the unlock request and Approve and Reject buttons](docs/media/current-support-approval.png)](docs/media/current-support-approval.png) |
+| The customer sees a pending-review notice and waits for the specialist’s decision. | The specialist reviews the ticket, inspects tool calls, and approves or rejects the action. |
+| [![Customer waiting for specialist review of an account unlock](docs/media/current-customer-pending.png)](docs/media/current-customer-pending.png) | [![Support Desk showing the unlock request, inspected tool call, and Approve and Reject buttons](docs/media/current-support-approval.png)](docs/media/current-support-approval.png) |
 
 <details>
 <summary>After approval and customer confirmation</summary>
 
 | Account unlocked | Conversation resolved |
 | --- | --- |
-| Troy reports the unlock and asks the customer to verify access. | Troy closes the ticket after the customer confirms they can sign in. |
-| [![Troy reports the approved account unlock and asks the customer to sign in](docs/media/current-customer-unlocked.png)](docs/media/current-customer-unlocked.png) | [![Customer confirms sign-in and Troy shows the conversation ended](docs/media/current-customer-resolved.png)](docs/media/current-customer-resolved.png) |
+| Troy reports the unlock and asks the customer to verify access. | Customer confirms sign-in and Troy triggers the green **Issue resolved — conversation ended.** banner. |
+| [![Troy reports the approved account unlock and asks the customer to sign in](docs/media/current-customer-unlocked.png)](docs/media/current-customer-unlocked.png) | [![Customer confirms sign-in and Troy shows the green Issue resolved banner](docs/media/current-customer-resolved.png)](docs/media/current-customer-resolved.png) |
 
 </details>
 
-[More recorded scenarios and screenshot galleries](evals.md#start-here)
+[More recorded scenarios and screenshot galleries](evals/evals.md#start-here)
 
 ## Quickstart
 
@@ -83,7 +101,7 @@ See the [scenario manifest](eval-artifacts/manifest.json) for seeded customer em
 
 **Password reset and follow-up**
 
-Sign in as **Beth Harmon** and ask for help with a forgotten password. When Troy sends a reset link in the simulator, choose **Complete password reset** in the chat. Troy receives the CRM event and asks whether you were able to sign in. Confirm that you’re back in to resolve the ticket.
+Sign in as **Beth Harmon** and ask for help with a forgotten password. When Troy sends a reset link in the simulator, choose **Simulate password reset from user's end** in the chat. Troy receives the CRM event and asks whether you were able to sign in. Confirm that you’re back in so Troy marks the ticket resolved.
 
 [Reset completion event](eval-artifacts/pass-02/password_reset-customer-crm-event.png) · [Resolved conversation](eval-artifacts/pass-02/password_reset-customer-confirmed.png)
 
@@ -93,7 +111,7 @@ In the Support Desk, open a ticket and choose **Pause Troy**, then reply directl
 
 [Specialist takeover](eval-artifacts/pass-03/operator_takeover-support-paused.png) · [Reply after Troy resumes](eval-artifacts/pass-03/operator_takeover-customer-resumed.png)
 
-For other domains, try **Claire Underwood** for a duplicate charge, **Marcus Vance** for a missing shipment, **Elena Rostova** for license activation, or **Ivan Drago** for a deletion request blocked by a chargeback hold. See the [case manifest](eval-artifacts/manifest.json) for full prompts and the [screenshot galleries](evals.md#start-here) for observed results.
+For other domains, try **Claire Underwood** for a duplicate charge, **Marcus Vance** for a missing shipment, **Elena Rostova** for license activation, or **Ivan Drago** for a deletion request blocked by a chargeback hold. See the [case manifest](eval-artifacts/manifest.json) for full prompts and the [screenshot galleries](evals/evals.md#start-here) for observed results.
 
 ## Configure a model
 
@@ -150,7 +168,7 @@ The frontend forwards `/api/…` and `/health` to FastAPI. For a mobile or remot
 
 The live evaluation used Vertex AI with the category classifier disabled. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**. All 23 scenarios met the diagnosis target of at least 8/10 on their latest scored checks. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests. The scores are rubric-based judgments on the seeded cases.
 
-The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals.md).
+The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals/evals.md).
 
 ## Development
 
@@ -208,7 +226,7 @@ Authenticated API requests use an `Authorization: Bearer <token>` header. Sign-i
 - [FastAPI routes](backend/app/main.py), [CRM simulator](backend/simulator/), and [SQLite store](backend/app/memory/store.py) handle requests and data.
 - [Customer workbench](frontend/src/app/page.tsx), [support desk](frontend/src/app/support/page.tsx), and [admin database](frontend/src/app/database/page.tsx) are the frontend entry points.
 
-Use the [integration guide](AGENT_INTEGRATION.md) for adapting CRM tools to your app and [AGENTS.md](AGENTS.md) for repository conventions. Before exposing an instance beyond your local demo, disable passwordless demo sign-in with `ENABLE_DEMO_LOGIN=false`, replace seeded accounts, restrict access to shared model settings, and configure HTTPS and private credentials.
+Use the [integration guide](agents/AGENT_INTEGRATION.md) for adapting CRM tools to your app and [AGENTS.md](agents/AGENTS.md) for repository conventions. Before exposing an instance beyond your local demo, disable passwordless demo sign-in with `ENABLE_DEMO_LOGIN=false`, replace seeded accounts, restrict access to shared model settings, and configure HTTPS and private credentials.
 
 ## License
 

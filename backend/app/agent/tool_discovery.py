@@ -58,7 +58,28 @@ def build_openai_tool_definitions(
                     "required": ["query"],
                 },
             },
-        }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "mark_issue_resolved",
+                "description": (
+                    "Mark the customer's support issue as resolved and end the conversation. "
+                    "Call this ONLY when the customer confirms their issue is fixed/resolved, "
+                    "or when a completed action requires no further customer verification."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "summary": {
+                            "type": "string",
+                            "description": "Short 1-sentence summary of how the issue was resolved.",
+                        },
+                    },
+                    "required": ["summary"],
+                },
+            },
+        },
     ]
 
     for name in active_tool_names:
