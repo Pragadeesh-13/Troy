@@ -103,6 +103,7 @@ export interface StreamHandlers {
   onSnapshot?: (response: ChatResponse) => void;
   onStatus?: (message: string) => void;
   onToken?: (token: string, messageId?: string) => void;
+  onMessage?: (message: ChatMessage) => void;
   onDone?: (response: ChatResponse) => void;
   onError?: (detail: string) => void;
 }
@@ -143,6 +144,8 @@ async function consumeSse(res: Response, handlers: StreamHandlers): Promise<void
         handlers.onStatus?.(payload.message ?? "");
       } else if (eventName === "token") {
         handlers.onToken?.(payload.token ?? "", payload.message_id);
+      } else if (eventName === "message") {
+        handlers.onMessage?.(payload as ChatMessage);
       } else if (eventName === "done") {
         handlers.onDone?.(payload as ChatResponse);
       } else if (eventName === "error") {

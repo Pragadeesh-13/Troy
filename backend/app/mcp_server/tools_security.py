@@ -40,15 +40,24 @@ def process_privacy_request(
     reason: str,
     db_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Process a GDPR/CCPA personal data export or personal data deletion request."""
+    """Process a GDPR/CCPA request (request_type: data_export or data_deletion). Deletion is blocked by active holds or unsettled refunds."""
     uid = resolve_user_id(user_id_or_email, db_path)
     if not uid:
         return {"processed": False, "error": f"No user found matching '{user_id_or_email}'."}
     req_clean = request_type.strip().lower()
+    if req_clean not in ("data_export", "export", "data_deletion", "deletion", "delete"):
+        return {"processed": False, "error": "Choose data_export or data_deletion."}
     sec_id = f"sec_{uuid.uuid4().hex[:6]}"
     export_status = "ready_for_download" if "export" in req_clean else "not_requested"
     deletion_status = "scheduled_for_erasure" if "delet" in req_clean else "not_requested"
     with get_crm_conn(db_path) as conn:
+        if deletion_status != "not_requested":
+            user = conn.execute("SELECT deletion_hold, deletion_hold_reason FROM users WHERE id = ?", (uid,)).fetchone()
+            if user["deletion_hold"]:
+                return {"processed": False, "error": f"Account has an active deletion hold: {user['deletion_hold_reason']}"}
+            pending = conn.execute("SELECT id FROM transactions WHERE user_id = ? AND status = 'pending_refund'", (uid,)).fetchone()
+            if pending:
+                return {"processed": False, "error": "A refund is still awaiting settlement. Resolve the pending refund before scheduling data deletion."}
         conn.execute(
             """
             INSERT INTO security_incidents (

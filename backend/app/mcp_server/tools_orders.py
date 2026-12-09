@@ -33,6 +33,8 @@ def track_shipment(order_id: str, db_path: Path | None = None) -> dict[str, Any]
         "delivery_status": row["delivery_status"],
         "estimated_delivery": row["estimated_delivery"],
         "shipping_address": row["shipping_address"],
+        "automatic_monitoring": False,
+        "next_update": "Request a fresh tracking lookup; no automatic shipment notifications are registered.",
     }
 
 
@@ -72,8 +74,8 @@ def create_replacement_order(order_id: str, reason: str, db_path: Path | None = 
             INSERT INTO orders (
                 id, user_id, product_id, product_name, quantity, total_amount, status,
                 shipping_address, tracking_number, carrier, delivery_status, estimated_delivery
-            ) VALUES (?, ?, ?, ?, ?, 0.0, 'processing', ?, NULL, ?, 'replacement_queued', '2026-12-08')
+            ) VALUES (?, ?, ?, ?, ?, 0.0, 'processing', ?, NULL, ?, 'replacement_queued', NULL)
             """,
             (rep_id, row["user_id"], row["product_id"], row["product_name"], row["quantity"], row["shipping_address"], row["carrier"] or "UPS"),
         )
-    return {"created": True, "replacement_order_id": rep_id, "original_order_id": order_id, "reason": reason}
+    return {"created": True, "replacement_order_id": rep_id, "original_order_id": order_id, "status": "processing", "delivery_status": "replacement_queued", "estimated_delivery": None, "reason": reason, "customer_verification_required": True, "next_step": "The replacement is queued, not delivered. Keep the delivery issue open until the customer confirms receipt."}

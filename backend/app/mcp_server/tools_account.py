@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from simulator.db import get_crm_conn
+from app.config import settings
 
 
 def _now_iso() -> str:
@@ -56,14 +57,17 @@ def check_email_availability(new_email: str, db_path: Path | None = None) -> dic
     """Check if an email address is available for use."""
     clean = new_email.strip().lower()
     with get_crm_conn(db_path) as conn:
+        # Availability is global even when CRM reads use a customer-scoped view.
+        # Only disclose availability; never another customer's identifier.
+        table = "public.users" if settings.database_url and db_path is None else "users"
         row = conn.execute(
-            "SELECT id FROM users WHERE lower(email) = ?",
+            f"SELECT id FROM {table} WHERE lower(email) = ?",
             (clean,),
         ).fetchone()
     return {
         "email": clean,
         "available": row is None,
-        "conflict_user_id": row["id"] if row else None,
+        "conflict_user_id": None,
     }
 
 
@@ -103,15 +107,17 @@ def check_deletion_eligibility(user_id: str, db_path: Path | None = None) -> dic
             "SELECT id, email, status, deletion_hold, deletion_hold_reason FROM users WHERE id = ?",
             (user_id,),
         ).fetchone()
+        pending_refund = conn.execute("SELECT id FROM transactions WHERE user_id = ? AND status = 'pending_refund'", (user_id,)).fetchone()
     if not row:
         return {"found": False, "error": f"User '{user_id}' not found."}
-    eligible = not bool(row["deletion_hold"]) and row["status"] != "pending_deletion"
+    eligible = not bool(row["deletion_hold"]) and not pending_refund and row["status"] != "pending_deletion"
     return {
         "found": True,
         "user_id": row["id"],
         "eligible": eligible,
         "deletion_hold": bool(row["deletion_hold"]),
-        "hold_reason": row["deletion_hold_reason"],
+        "hold_reason": row["deletion_hold_reason"] or ("A refund is still awaiting settlement." if pending_refund else None),
+        "pending_refund": bool(pending_refund),
         "current_status": row["status"],
     }
 
@@ -309,6 +315,9 @@ def request_account_deletion(user_id: str, reason: str, db_path: Path | None = N
                 "scheduled": False,
                 "error": f"Account has an active deletion hold: {row['deletion_hold_reason']}",
             }
+        pending = conn.execute("SELECT id FROM transactions WHERE user_id = ? AND status = 'pending_refund'", (user_id,)).fetchone()
+        if pending:
+            return {"scheduled": False, "error": "A refund is still awaiting settlement. Resolve the pending refund before scheduling account deletion."}
         conn.execute(
             "UPDATE users SET status = 'pending_deletion', lock_reason = ? WHERE id = ?",
             (f"Deletion requested: {reason}", user_id),

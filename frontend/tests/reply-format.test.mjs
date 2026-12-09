@@ -29,3 +29,10 @@ test("literal code examples retain their content", () => {
   remarkReplyEmails()(root);
   assert.equal(root.children[0].type, "code");
 });
+
+test("product and subscription keys stay internal while customer references survive", () => {
+  assert.equal(customerReplyText("Enterprise (ID: sub_401) is active."), "Enterprise is active.");
+  assert.equal(customerReplyText("Enterprise (ID sub_401) is active."), "Enterprise is active.");
+  assert.equal(customerReplyText("SmartHub Pro (ID: prod_01) costs $249."), "SmartHub Pro costs $249.");
+  assert.equal(customerReplyText("Return ret_702, order ord_302, invoice inv_201."), "Return ret_702, order ord_302, invoice inv_201.");
+});

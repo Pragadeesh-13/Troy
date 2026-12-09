@@ -21,6 +21,8 @@ def test_is_customer_confirmation():
     assert not is_customer_confirmation("I haven't received the email yet")
     assert not is_customer_confirmation("No, still not working")
     assert not is_customer_confirmation("It didn't work")
+    assert not is_customer_confirmation("Yes, please send the link")
+    assert not is_customer_confirmation("Yes")
 
 
 def test_pending_customer_action_detection():

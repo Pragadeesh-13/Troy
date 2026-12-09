@@ -14,7 +14,10 @@ export function customerReplyText(content: string): string {
   return content.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$))/g).map(part => {
     if (part.startsWith("```") || part.startsWith("~~~")) return part;
     return part.replace(/\s*\(\s*`?usr_[a-z0-9]+`?\s*\)/gi, "")
-      .replace(/`?\busr_[a-z0-9]+\b`?/gi, "your account");
+      .replace(/\s*\(\s*(?:ID\s*:?\s*)?`?(?:prod|sub)_[a-z0-9]+`?\s*\)/gi, "")
+      .replace(/`?\busr_[a-z0-9]+\b`?/gi, "your account")
+      .replace(/`?\bprod_[a-z0-9]+\b`?/gi, "the product")
+      .replace(/`?\bsub_[a-z0-9]+\b`?/gi, "your subscription");
   }).join("");
 }
 

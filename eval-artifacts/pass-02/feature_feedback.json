@@ -1,0 +1,97 @@
+{
+  "case": {
+    "id": "feature_feedback",
+    "user_id": "usr_018",
+    "email": "sophia.feedback@example.com",
+    "prompt": "Is the Linear and Jira two-way sync feature already requested? Please check its status. I also want better keyboard navigation.",
+    "expected": "Read existing under_review42votes and planned accessibility; no duplicate claim."
+  },
+  "thread_id": "eval-p02-feature_feedback-1796801789650",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 65.29,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796801789.706382,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801789.732003,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801791.443504,
+          "payload": {
+            "id": "662f2ec6-43f0-4d21-8a3b-59e5814ff3f9",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801791.451466,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801791.463756,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801791.48316,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801794.812053,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801794.818809,
+          "payload": {
+            "message": "Checking feedback history"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801794.8860018,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "error",
+          "at": 1796801854.95287,
+          "payload": {
+            "detail": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+          }
+        }
+      ],
+      "done": null,
+      "error": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+    }
+  ],
+  "diagnosis_score": 4,
+  "workflow": "retest",
+  "findings": [
+    "Upstream model timeout after partial checks; retest required."
+  ]
+}

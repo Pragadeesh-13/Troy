@@ -1,0 +1,5 @@
+{
+  "customer_approval_denied": 403,
+  "customer_operator_reply_denied": 403,
+  "customer_admin_reset_denied": 403
+}

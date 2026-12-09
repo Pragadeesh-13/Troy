@@ -64,6 +64,37 @@ async def troy_env(tmp_path, monkeypatch):
     await conn.close()
 
 
+async def test_customer_text_is_published_before_tools_and_approval(troy_env):
+    turns = {"count": 0}
+
+    def script(messages, tools):
+        turns["count"] += 1
+        name = "get_user_account" if turns["count"] == 1 else "unlock_account"
+        args = {"email_or_id": "usr_001"} if turns["count"] == 1 else {"user_id": "usr_001", "reason": "Customer cannot sign in"}
+        return AIMessage(content="", tool_calls=[{"id": str(turns["count"]), "name": name, "args": args}])
+
+    graph = build_troy_graph(checkpointer=troy_env, llm_factory=lambda: ScriptedLLM(script))
+    config = {"configurable": {"thread_id": "explain-before-review"}}
+    events = []
+    async for event in graph.astream_events(
+        {"messages": [HumanMessage(content="Please unlock my account")], "user_email": "alex.login@example.com"},
+        config=config, version="v2",
+    ):
+        if event["event"] == "on_custom_event":
+            events.append((event["name"], event["data"]))
+
+    visible = [data for name, data in events if name == "agent_message"]
+    assert visible[0]["content"].startswith("Hi! I'm Troy")
+    assert "approval" in visible[-1]["content"]
+    assert events[0][0] == "agent_message"
+    assert next(data["tool"] for name, data in events if name == "tool_progress") == "get_user_account"
+    assert not any(name == "tool_progress" and data["tool"] == "unlock_account" for name, data in events)
+    snapshot = await graph.aget_state(config)
+    assert snapshot.tasks[0].interrupts[0].value["tool_name"] == "unlock_account"
+    saved = {message.id: message.content for message in snapshot.values["messages"] if message.type == "ai"}
+    assert all(saved[message["id"]] == message["content"] for message in visible)
+
+
 async def test_dynamic_tool_discovery_and_low_risk_auto_execution(troy_env):
     """Scenario 2 (Forgot password): search_tools -> get_user_account -> send_password_reset (no interrupt)."""
     step = {"n": 0}

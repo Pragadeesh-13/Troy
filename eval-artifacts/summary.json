@@ -1,0 +1,188 @@
+{
+  "passes": [
+    {
+      "pass_number": 1,
+      "cases": 23,
+      "initial_errors": 2,
+      "mean_diagnosis": 7.61,
+      "median_initial_seconds": 16.08
+    },
+    {
+      "pass_number": 2,
+      "cases": 23,
+      "initial_errors": 3,
+      "mean_diagnosis": 8.09,
+      "median_initial_seconds": 40.55
+    },
+    {
+      "pass_number": 3,
+      "cases": 9,
+      "initial_errors": 1,
+      "mean_diagnosis": 9,
+      "median_initial_seconds": 12.57
+    },
+    {
+      "pass_number": 4,
+      "cases": 2,
+      "initial_errors": 0,
+      "mean_diagnosis": 9,
+      "median_initial_seconds": 18.27
+    }
+  ],
+  "initial_attempts": 57,
+  "initial_errors": 6,
+  "live_tools": [
+    "adjust_return_refund",
+    "check_deletion_eligibility",
+    "check_email_availability",
+    "compare_products",
+    "create_engineering_ticket",
+    "create_replacement_order",
+    "escalate_to_manager",
+    "get_2fa_status",
+    "get_active_sessions",
+    "get_billing_transactions",
+    "get_customer_complaints",
+    "get_feedback_requests",
+    "get_login_attempts",
+    "get_otp_logs",
+    "get_return_warranty_records",
+    "get_security_incidents",
+    "get_subscription_details",
+    "get_system_diagnostics",
+    "get_user_account",
+    "get_user_orders",
+    "get_user_permissions",
+    "issue_refund",
+    "lock_and_revoke_sessions",
+    "process_privacy_request",
+    "repair_subscription_access",
+    "report_security_incident",
+    "resend_otp",
+    "reset_2fa",
+    "search_products",
+    "send_password_reset",
+    "track_shipment",
+    "trigger_data_resync",
+    "unlock_account",
+    "update_user_email"
+  ],
+  "latest": {
+    "account_compromised": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "complaint_escalation": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "delayed_shipment": {
+      "pass_number": 3,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "deletion_hold": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "deletion_pending_refund": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "duplicate_billing": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "email_conflict": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "feature_feedback": {
+      "pass_number": 3,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "fraud_suspension": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "login_locked": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "mfa_clock_drift": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "missing_order": {
+      "pass_number": 4,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "operator_takeover": {
+      "pass_number": 4,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "otp_delivery": {
+      "pass_number": 3,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "password_reset": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "permissions": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "privacy_export": {
+      "pass_number": 3,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "product_enquiry": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "refund_rejected": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "return_refund_dispute": {
+      "pass_number": 3,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "subscription_activation": {
+      "pass_number": 3,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "technical_sync": {
+      "pass_number": 2,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    },
+    "warranty_repair": {
+      "pass_number": 3,
+      "diagnosis_score": 9,
+      "workflow": "pass"
+    }
+  },
+  "screenshot_count": 179
+}

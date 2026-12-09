@@ -141,14 +141,16 @@ export default function SupportDeskPage() {
   const filterMenuRef = useRef<HTMLDivElement | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [ticketLoadError, setTicketLoadError] = useState<string | null>(null);
 
   const loadTickets = useCallback(async () => {
     try {
       const res = await fetchTickets();
       setTickets(res.tickets);
       setPendingCount(res.pending_approvals);
+      setTicketLoadError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load tickets.");
+      setTicketLoadError(err instanceof Error ? err.message : "Failed to load tickets.");
     }
   }, []);
 
@@ -247,6 +249,16 @@ export default function SupportDeskPage() {
               if (!previous || previous.thread_id !== threadId || previous.messages.some(message => message.id && message.id === messageId)) return previous;
               const text = previous.streaming_message_id === messageId ? (previous.streaming_reply || "") + token : token;
               return { ...previous, streaming_reply: text, streaming_message_id: messageId, streaming_active: true };
+            });
+          },
+          onMessage: message => {
+            if (cancelled) return;
+            setThreadData(previous => {
+              if (!previous || previous.thread_id !== threadId) return previous;
+              const messages = previous.messages.some(existing => existing.id === message.id)
+                ? previous.messages.map(existing => existing.id === message.id ? message : existing)
+                : [...previous.messages, message];
+              return { ...previous, messages, streaming_reply: "", streaming_message_id: undefined };
             });
           },
           onError: detail => { if (!cancelled) setError(detail); },
@@ -462,7 +474,7 @@ export default function SupportDeskPage() {
                 )}
               </div>
             </div>
-            {error && <p role="alert" className="text-xs text-rose-200">{error}</p>}
+            {(error || ticketLoadError) && <p role="alert" className="text-xs text-rose-200">{error || ticketLoadError}</p>}
             <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto">
               {(
                 [
@@ -763,9 +775,6 @@ export default function SupportDeskPage() {
                         <LockKey size={15} weight="fill" className="text-troy-peach" />
                         <span className="text-xs font-semibold">Human Approval Required</span>
                       </div>
-                      <span className="text-xs px-2.5 py-0.5 rounded-md bg-troy-peach/10 border border-troy-peach/30 text-troy-peach">
-                        {toolActivityLabel(threadData.interrupt_payload.tool_name)}
-                      </span>
                     </div>
                     <p className="text-xs text-troy-text leading-relaxed">
                       {threadData.interrupt_payload.risk_reason}
@@ -810,9 +819,9 @@ export default function SupportDeskPage() {
                   </div>
                 )}
 
-                {error && (
+                {(error || ticketLoadError) && (
                   <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
-                    {error}
+                    {error || ticketLoadError}
                   </div>
                 )}
                 </>

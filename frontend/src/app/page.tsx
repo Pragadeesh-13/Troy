@@ -288,11 +288,12 @@ export default function TroyWorkbenchPage() {
     let receivedTokens = false;
     let responseCount = 0;
     let currentMessageId: string | undefined;
+    let pendingStreamId: string | undefined;
     const updateActivity = (update: (steps: ActivityStep[]) => ActivityStep[]) => {
       setActivityHistories(previous => ({ ...previous, [threadId]: update(previous[threadId] || []) }));
     };
     if (!troyPaused) {
-      updateActivity(steps => startActivity(steps, turn, "Thinking"));
+      updateActivity(steps => startActivity(steps, turn, "Reviewing your request"));
     }
     setQuickReplies([]);
     if (!customPrompt) setInput("");
@@ -302,7 +303,10 @@ export default function TroyWorkbenchPage() {
       await streamChat(threadId, text, targetEmail, {
         onStatus: (statusMsg) => {
           receivedTokens = false;
-          updateActivity(steps => startActivity(steps, turn, statusMsg, responseCount));
+          // React may batch several SSE frames before running this updater.
+          // Capture the position now, before later frames advance the count.
+          const afterResponse = responseCount;
+          updateActivity(steps => startActivity(steps, turn, statusMsg, afterResponse));
         },
         onToken: (token, messageId) => {
           if (!receivedTokens) {
@@ -314,10 +318,26 @@ export default function TroyWorkbenchPage() {
             currentMessageId = id;
             responseCount += 1;
           }
+          pendingStreamId = id;
           setMessages(previous => {
             const index = previous.findIndex(message => message.id === id);
             if (index < 0) return [...previous, { id, role: "ai", content: token }];
             return previous.map((message, i) => i === index ? { ...message, content: message.content + token } : message);
+          });
+        },
+        onMessage: (message) => {
+          updateActivity(steps => finishActivity(steps));
+          // Provider chunks and persisted messages can have different IDs.
+          // Completing a streamed reply must not count it as a second reply.
+          const streamedId = pendingStreamId;
+          if (!streamedId) responseCount += 1;
+          currentMessageId = message.id;
+          pendingStreamId = undefined;
+          receivedTokens = false;
+          setMessages(previous => {
+            const index = previous.findIndex(existing => existing.id === message.id || (streamedId && existing.id === streamedId));
+            if (index < 0) return [...previous, message];
+            return previous.map((existing, i) => i === index ? message : existing);
           });
         },
         onDone: async (res) => {

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="836" viewBox="0 0 1000 836">
+<rect width="100%" height="100%" fill="#101827"/>
+<style>text{font-family:Arial,sans-serif;fill:#ecf0f5}.label{font-size:12px}.small{font-size:11px;fill:#b5c0cf}</style>
+<text x="24" y="28" font-size="21">Diagnosis judgments: baseline and latest successful flow</text>
+<text x="24" y="49" class="small">0–10 rubric; subjective case judgments, not a calibrated benchmark. Failures remain in the pass tables.</text>
+<rect x="690" y="21" width="13" height="9" fill="#73859d"/><text x="710" y="30" class="small">Baseline</text>
+<rect x="790" y="21" width="13" height="9" fill="#ffc4a3"/><text x="810" y="30" class="small">Latest</text>
+<text x="24" y="88" class="label">login locked</text>
+<rect x="270" y="76" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="87" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="95" class="small">9/10</text>
+<text x="24" y="120" class="label">password reset</text>
+<rect x="270" y="108" width="240" height="8" fill="#73859d"/>
+<rect x="270" y="119" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="127" class="small">9/10</text>
+<text x="24" y="152" class="label">otp delivery</text>
+<rect x="270" y="140" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="151" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="159" class="small">9/10</text>
+<text x="24" y="184" class="label">fraud suspension</text>
+<rect x="270" y="172" width="480" height="8" fill="#73859d"/>
+<rect x="270" y="183" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="191" class="small">9/10</text>
+<text x="24" y="216" class="label">email conflict</text>
+<rect x="270" y="204" width="180" height="8" fill="#73859d"/>
+<rect x="270" y="215" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="223" class="small">9/10</text>
+<text x="24" y="248" class="label">mfa clock drift</text>
+<rect x="270" y="236" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="247" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="255" class="small">9/10</text>
+<text x="24" y="280" class="label">account compromised</text>
+<rect x="270" y="268" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="279" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="287" class="small">9/10</text>
+<text x="24" y="312" class="label">deletion pending refund</text>
+<rect x="270" y="300" width="420" height="8" fill="#73859d"/>
+<rect x="270" y="311" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="319" class="small">9/10</text>
+<text x="24" y="344" class="label">deletion hold</text>
+<rect x="270" y="332" width="120" height="8" fill="#73859d"/>
+<rect x="270" y="343" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="351" class="small">9/10</text>
+<text x="24" y="376" class="label">permissions</text>
+<rect x="270" y="364" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="375" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="383" class="small">9/10</text>
+<text x="24" y="408" class="label">duplicate billing</text>
+<rect x="270" y="396" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="407" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="415" class="small">9/10</text>
+<text x="24" y="440" class="label">delayed shipment</text>
+<rect x="270" y="428" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="439" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="447" class="small">9/10</text>
+<text x="24" y="472" class="label">missing order</text>
+<rect x="270" y="460" width="120" height="8" fill="#73859d"/>
+<rect x="270" y="471" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="479" class="small">9/10</text>
+<text x="24" y="504" class="label">subscription activation</text>
+<rect x="270" y="492" width="480" height="8" fill="#73859d"/>
+<rect x="270" y="503" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="511" class="small">9/10</text>
+<text x="24" y="536" class="label">technical sync</text>
+<rect x="270" y="524" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="535" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="543" class="small">9/10</text>
+<text x="24" y="568" class="label">product enquiry</text>
+<rect x="270" y="556" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="567" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="575" class="small">9/10</text>
+<text x="24" y="600" class="label">warranty repair</text>
+<rect x="270" y="588" width="480" height="8" fill="#73859d"/>
+<rect x="270" y="599" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="607" class="small">9/10</text>
+<text x="24" y="632" class="label">return refund dispute</text>
+<rect x="270" y="620" width="480" height="8" fill="#73859d"/>
+<rect x="270" y="631" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="639" class="small">9/10</text>
+<text x="24" y="664" class="label">complaint escalation</text>
+<rect x="270" y="652" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="663" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="671" class="small">9/10</text>
+<text x="24" y="696" class="label">privacy export</text>
+<rect x="270" y="684" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="695" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="703" class="small">9/10</text>
+<text x="24" y="728" class="label">feature feedback</text>
+<rect x="270" y="716" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="727" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="735" class="small">9/10</text>
+<text x="24" y="760" class="label">refund rejected</text>
+<rect x="270" y="748" width="540" height="8" fill="#73859d"/>
+<rect x="270" y="759" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="767" class="small">9/10</text>
+<text x="24" y="792" class="label">operator takeover</text>
+<rect x="270" y="780" width="480" height="8" fill="#73859d"/>
+<rect x="270" y="791" width="540" height="8" fill="#ffc4a3"/>
+<text x="820" y="799" class="small">9/10</text>
+</svg>

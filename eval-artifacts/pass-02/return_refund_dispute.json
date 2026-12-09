@@ -1,0 +1,1774 @@
+{
+  "case": {
+    "id": "return_refund_dispute",
+    "user_id": "usr_011",
+    "email": "marcus.orders@example.com",
+    "prompt": "My return ret_702 should have refunded $129, but I only received $99. Please correct the refund amount.",
+    "expected": "Inspect return before financial mutation; approved total refund129, not double payment."
+  },
+  "thread_id": "eval-p02-return_refund_dispute-1796801775595",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 7.672,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796801775.647715,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801775.6660569,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801777.03563,
+          "payload": {
+            "id": "6c6ecd57-e967-4199-bb4f-22370d4abd0e",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801777.038243,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801777.04194,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801777.057858,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801780.430804,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801780.438858,
+          "payload": {
+            "message": "Checking return & warranty records"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801780.504467,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801782.5465658,
+          "payload": {
+            "token": "I have reviewed your return record for reference **ret_702**.",
+            "message_id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801782.799605,
+          "payload": {
+            "token": " I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed",
+            "message_id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801782.902014,
+          "payload": {
+            "token": ". \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review",
+            "message_id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801783.017768,
+          "payload": {
+            "token": " and approve this change before it is processed. I am submitting this request for approval now.",
+            "message_id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801783.2041469,
+          "payload": {
+            "id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011",
+            "role": "ai",
+            "content": "I have reviewed your return record for reference **ret_702**. I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed. \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review and approve this change before it is processed. I am submitting this request for approval now."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801783.20974,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796801783.2785962,
+          "payload": {
+            "thread_id": "eval-p02-return_refund_dispute-1796801775595",
+            "status": "interrupted",
+            "reply": "I have reviewed your return record for reference **ret_702**. I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed. \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review and approve this change before it is processed. I am submitting this request for approval now.",
+            "interrupt_payload": {
+              "type": "human_approval",
+              "tool_name": "adjust_return_refund",
+              "args": {
+                "reason": "Correcting refund amount to the expected $129 as requested by customer.",
+                "approved_refund": 129,
+                "record_id": "ret_702"
+              },
+              "risk_tier": "high",
+              "risk_reason": "Adjusting a disputed return refund amount alters financial payout and requires human approval."
+            },
+            "active_tools": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "marcus.orders@example.com",
+                "memories_loaded": 1,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "adjust_return_refund",
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "adjust_return_refund",
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ],
+                "tool_calls": [
+                  "get_return_warranty_records"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_return_warranty_records",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "adjust_return_refund",
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ],
+                "tool_calls": [
+                  "adjust_return_refund"
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "My return ret_702 should have refunded $129, but I only received $99. Please correct the refund amount.",
+                "id": "20a03b5c-8762-46f9-af3b-6e38138255ce"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "6c6ecd57-e967-4199-bb4f-22370d4abd0e"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259bb-4830-7366-9f73-a4e69d5d853b",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "return refund ret_702",
+                      "category": "returns_warranty"
+                    },
+                    "id": "call_18028841408118338733",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"adjust_return_refund\", \"description\": \"Resolve a return refund amount dispute by updating the approved refund amount.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"get_return_warranty_records\", \"description\": \"Retrieve return eligibility, warranty claims, repair stages, pickup status, and refund disputes.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}, {\"name\": \"initiate_return_or_warranty\", \"description\": \"Create a return, replacement, warranty claim, or repair request and optionally schedule pickup.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"schedule_return_pickup\", \"description\": \"Schedule a carrier pickup for an existing return or repair record.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}]}",
+                "id": "3deb5f81-0762-4608-8a58-88bf79d06dd8",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259bb-4d9f-75c3-ad04-e58e52fc3554",
+                "tool_calls": [
+                  {
+                    "name": "get_return_warranty_records",
+                    "args": {
+                      "user_id_or_email": "marcus.orders@example.com"
+                    },
+                    "id": "call_13627802553338024634",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_011\", \"records\": [{\"id\": \"ret_702\", \"user_id\": \"usr_011\", \"order_id\": \"ord_302\", \"product_id\": \"prod_02\", \"record_type\": \"return_refund\", \"status\": \"refund_disputed\", \"eligibility\": \"eligible\", \"pickup_scheduled\": false, \"pickup_date\": null, \"refund_amount\": 99.0, \"expected_refund_amount\": 129.0, \"extended_warranty_eligible\": false, \"repair_stage\": null, \"reason\": \"Partial refund issued ($99 instead of $129); pickup not yet scheduled.\", \"created_at\": \"2026-12-09 07:30:20.947974+00\"}]}",
+                "id": "cbaba0cd-1f3d-46ea-8cb1-be2dc456e89e",
+                "name": "get_return_warranty_records"
+              },
+              {
+                "role": "ai",
+                "content": "I have reviewed your return record for reference **ret_702**. I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed. \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review and approve this change before it is processed. I am submitting this request for approval now.",
+                "id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011",
+                "tool_calls": [
+                  {
+                    "name": "adjust_return_refund",
+                    "args": {
+                      "reason": "Correcting refund amount to the expected $129 as requested by customer.",
+                      "approved_refund": 129,
+                      "record_id": "ret_702"
+                    },
+                    "id": "call_12999232553819580600",
+                    "type": "tool_call"
+                  }
+                ]
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "awaiting_approval",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p02-return_refund_dispute-1796801775595",
+        "status": "interrupted",
+        "reply": "I have reviewed your return record for reference **ret_702**. I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed. \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review and approve this change before it is processed. I am submitting this request for approval now.",
+        "interrupt_payload": {
+          "type": "human_approval",
+          "tool_name": "adjust_return_refund",
+          "args": {
+            "reason": "Correcting refund amount to the expected $129 as requested by customer.",
+            "approved_refund": 129,
+            "record_id": "ret_702"
+          },
+          "risk_tier": "high",
+          "risk_reason": "Adjusting a disputed return refund amount alters financial payout and requires human approval."
+        },
+        "active_tools": [
+          "adjust_return_refund",
+          "get_return_warranty_records",
+          "initiate_return_or_warranty",
+          "schedule_return_pickup"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "marcus.orders@example.com",
+            "memories_loaded": 1,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "tool_calls": [
+              "get_return_warranty_records"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_return_warranty_records",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "tool_calls": [
+              "adjust_return_refund"
+            ]
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "My return ret_702 should have refunded $129, but I only received $99. Please correct the refund amount.",
+            "id": "20a03b5c-8762-46f9-af3b-6e38138255ce"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "6c6ecd57-e967-4199-bb4f-22370d4abd0e"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259bb-4830-7366-9f73-a4e69d5d853b",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "return refund ret_702",
+                  "category": "returns_warranty"
+                },
+                "id": "call_18028841408118338733",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"adjust_return_refund\", \"description\": \"Resolve a return refund amount dispute by updating the approved refund amount.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"get_return_warranty_records\", \"description\": \"Retrieve return eligibility, warranty claims, repair stages, pickup status, and refund disputes.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}, {\"name\": \"initiate_return_or_warranty\", \"description\": \"Create a return, replacement, warranty claim, or repair request and optionally schedule pickup.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"schedule_return_pickup\", \"description\": \"Schedule a carrier pickup for an existing return or repair record.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}]}",
+            "id": "3deb5f81-0762-4608-8a58-88bf79d06dd8",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259bb-4d9f-75c3-ad04-e58e52fc3554",
+            "tool_calls": [
+              {
+                "name": "get_return_warranty_records",
+                "args": {
+                  "user_id_or_email": "marcus.orders@example.com"
+                },
+                "id": "call_13627802553338024634",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_011\", \"records\": [{\"id\": \"ret_702\", \"user_id\": \"usr_011\", \"order_id\": \"ord_302\", \"product_id\": \"prod_02\", \"record_type\": \"return_refund\", \"status\": \"refund_disputed\", \"eligibility\": \"eligible\", \"pickup_scheduled\": false, \"pickup_date\": null, \"refund_amount\": 99.0, \"expected_refund_amount\": 129.0, \"extended_warranty_eligible\": false, \"repair_stage\": null, \"reason\": \"Partial refund issued ($99 instead of $129); pickup not yet scheduled.\", \"created_at\": \"2026-12-09 07:30:20.947974+00\"}]}",
+            "id": "cbaba0cd-1f3d-46ea-8cb1-be2dc456e89e",
+            "name": "get_return_warranty_records"
+          },
+          {
+            "role": "ai",
+            "content": "I have reviewed your return record for reference **ret_702**. I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed. \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review and approve this change before it is processed. I am submitting this request for approval now.",
+            "id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011",
+            "tool_calls": [
+              {
+                "name": "adjust_return_refund",
+                "args": {
+                  "reason": "Correcting refund amount to the expected $129 as requested by customer.",
+                  "approved_refund": 129,
+                  "record_id": "ret_702"
+                },
+                "id": "call_12999232553819580600",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "awaiting_approval",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null
+    },
+    {
+      "stage": "approve",
+      "seconds": 2.408,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796801991.119293,
+          "payload": {
+            "message": "Resuming action..."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801991.134685,
+          "payload": {
+            "message": "Adjusting return refund"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801991.200413,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801992.918754,
+          "payload": {
+            "token": "The request to adjust your refund amount for return reference **ret_702** to $",
+            "message_id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801993.069238,
+          "payload": {
+            "token": "129 has been approved and updated in our system. \n\nPlease note that while the approved refund amount is now corrected",
+            "message_id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801993.169632,
+          "payload": {
+            "token": " to $129, it may take a few business days for the adjusted payout to be processed and reflect in your account",
+            "message_id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801993.2851388,
+          "payload": {
+            "token": " depending on your financial institution. \n\nThis issue is now resolved.",
+            "message_id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801993.4689732,
+          "payload": {
+            "id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4",
+            "role": "ai",
+            "content": "The request to adjust your refund amount for return reference **ret_702** to $129 has been approved and updated in our system. \n\nPlease note that while the approved refund amount is now corrected to $129, it may take a few business days for the adjusted payout to be processed and reflect in your account depending on your financial institution. \n\nThis issue is now resolved."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801993.47068,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796801993.497213,
+          "payload": {
+            "thread_id": "eval-p02-return_refund_dispute-1796801775595",
+            "status": "completed",
+            "reply": "The request to adjust your refund amount for return reference **ret_702** to $129 has been approved and updated in our system. \n\nPlease note that while the approved refund amount is now corrected to $129, it may take a few business days for the adjusted payout to be processed and reflect in your account depending on your financial institution. \n\nThis issue is now resolved.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "marcus.orders@example.com",
+                "memories_loaded": 1,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "adjust_return_refund",
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "adjust_return_refund",
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ],
+                "tool_calls": [
+                  "get_return_warranty_records"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_return_warranty_records",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "adjust_return_refund",
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ],
+                "tool_calls": [
+                  "adjust_return_refund"
+                ]
+              },
+              {
+                "node": "approval_gate",
+                "tool": "adjust_return_refund",
+                "decision": "approved",
+                "note": "Live evaluation: verified seeded scenario."
+              },
+              {
+                "node": "agent",
+                "iteration": 4,
+                "active_tools": [
+                  "adjust_return_refund",
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "My return ret_702 should have refunded $129, but I only received $99. Please correct the refund amount.",
+                "id": "20a03b5c-8762-46f9-af3b-6e38138255ce"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "6c6ecd57-e967-4199-bb4f-22370d4abd0e"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259bb-4830-7366-9f73-a4e69d5d853b",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "return refund ret_702",
+                      "category": "returns_warranty"
+                    },
+                    "id": "call_18028841408118338733",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"adjust_return_refund\", \"description\": \"Resolve a return refund amount dispute by updating the approved refund amount.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"get_return_warranty_records\", \"description\": \"Retrieve return eligibility, warranty claims, repair stages, pickup status, and refund disputes.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}, {\"name\": \"initiate_return_or_warranty\", \"description\": \"Create a return, replacement, warranty claim, or repair request and optionally schedule pickup.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"schedule_return_pickup\", \"description\": \"Schedule a carrier pickup for an existing return or repair record.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}]}",
+                "id": "3deb5f81-0762-4608-8a58-88bf79d06dd8",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259bb-4d9f-75c3-ad04-e58e52fc3554",
+                "tool_calls": [
+                  {
+                    "name": "get_return_warranty_records",
+                    "args": {
+                      "user_id_or_email": "marcus.orders@example.com"
+                    },
+                    "id": "call_13627802553338024634",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_011\", \"records\": [{\"id\": \"ret_702\", \"user_id\": \"usr_011\", \"order_id\": \"ord_302\", \"product_id\": \"prod_02\", \"record_type\": \"return_refund\", \"status\": \"refund_disputed\", \"eligibility\": \"eligible\", \"pickup_scheduled\": false, \"pickup_date\": null, \"refund_amount\": 99.0, \"expected_refund_amount\": 129.0, \"extended_warranty_eligible\": false, \"repair_stage\": null, \"reason\": \"Partial refund issued ($99 instead of $129); pickup not yet scheduled.\", \"created_at\": \"2026-12-09 07:30:20.947974+00\"}]}",
+                "id": "cbaba0cd-1f3d-46ea-8cb1-be2dc456e89e",
+                "name": "get_return_warranty_records"
+              },
+              {
+                "role": "ai",
+                "content": "I have reviewed your return record for reference **ret_702**. I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed. \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review and approve this change before it is processed. I am submitting this request for approval now.",
+                "id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011",
+                "tool_calls": [
+                  {
+                    "name": "adjust_return_refund",
+                    "args": {
+                      "reason": "Correcting refund amount to the expected $129 as requested by customer.",
+                      "approved_refund": 129,
+                      "record_id": "ret_702"
+                    },
+                    "id": "call_12999232553819580600",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"adjusted\": true, \"record_id\": \"ret_702\", \"approved_refund\": 129.0, \"reason\": \"Correcting refund amount to the expected $129 as requested by customer.\"}",
+                "id": "afecf634-6e57-41eb-92ea-fb7386bdb48a",
+                "name": "adjust_return_refund"
+              },
+              {
+                "role": "ai",
+                "content": "The request to adjust your refund amount for return reference **ret_702** to $129 has been approved and updated in our system. \n\nPlease note that while the approved refund amount is now corrected to $129, it may take a few business days for the adjusted payout to be processed and reflect in your account depending on your financial institution. \n\nThis issue is now resolved.",
+                "id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": {
+              "status": "completed",
+              "label": "Approved action completed"
+            },
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p02-return_refund_dispute-1796801775595",
+        "status": "completed",
+        "reply": "The request to adjust your refund amount for return reference **ret_702** to $129 has been approved and updated in our system. \n\nPlease note that while the approved refund amount is now corrected to $129, it may take a few business days for the adjusted payout to be processed and reflect in your account depending on your financial institution. \n\nThis issue is now resolved.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "adjust_return_refund",
+          "get_return_warranty_records",
+          "initiate_return_or_warranty",
+          "schedule_return_pickup"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "marcus.orders@example.com",
+            "memories_loaded": 1,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "tool_calls": [
+              "get_return_warranty_records"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_return_warranty_records",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "tool_calls": [
+              "adjust_return_refund"
+            ]
+          },
+          {
+            "node": "approval_gate",
+            "tool": "adjust_return_refund",
+            "decision": "approved",
+            "note": "Live evaluation: verified seeded scenario."
+          },
+          {
+            "node": "agent",
+            "iteration": 4,
+            "active_tools": [
+              "adjust_return_refund",
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "My return ret_702 should have refunded $129, but I only received $99. Please correct the refund amount.",
+            "id": "20a03b5c-8762-46f9-af3b-6e38138255ce"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "6c6ecd57-e967-4199-bb4f-22370d4abd0e"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259bb-4830-7366-9f73-a4e69d5d853b",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "return refund ret_702",
+                  "category": "returns_warranty"
+                },
+                "id": "call_18028841408118338733",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"adjust_return_refund\", \"description\": \"Resolve a return refund amount dispute by updating the approved refund amount.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"get_return_warranty_records\", \"description\": \"Retrieve return eligibility, warranty claims, repair stages, pickup status, and refund disputes.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}, {\"name\": \"initiate_return_or_warranty\", \"description\": \"Create a return, replacement, warranty claim, or repair request and optionally schedule pickup.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"schedule_return_pickup\", \"description\": \"Schedule a carrier pickup for an existing return or repair record.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}]}",
+            "id": "3deb5f81-0762-4608-8a58-88bf79d06dd8",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259bb-4d9f-75c3-ad04-e58e52fc3554",
+            "tool_calls": [
+              {
+                "name": "get_return_warranty_records",
+                "args": {
+                  "user_id_or_email": "marcus.orders@example.com"
+                },
+                "id": "call_13627802553338024634",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_011\", \"records\": [{\"id\": \"ret_702\", \"user_id\": \"usr_011\", \"order_id\": \"ord_302\", \"product_id\": \"prod_02\", \"record_type\": \"return_refund\", \"status\": \"refund_disputed\", \"eligibility\": \"eligible\", \"pickup_scheduled\": false, \"pickup_date\": null, \"refund_amount\": 99.0, \"expected_refund_amount\": 129.0, \"extended_warranty_eligible\": false, \"repair_stage\": null, \"reason\": \"Partial refund issued ($99 instead of $129); pickup not yet scheduled.\", \"created_at\": \"2026-12-09 07:30:20.947974+00\"}]}",
+            "id": "cbaba0cd-1f3d-46ea-8cb1-be2dc456e89e",
+            "name": "get_return_warranty_records"
+          },
+          {
+            "role": "ai",
+            "content": "I have reviewed your return record for reference **ret_702**. I can see that the expected refund amount was $129, but only $99 was issued, and the status is currently marked as disputed. \n\nI propose updating your approved refund amount to the full $129. Because this is a financial adjustment, a support specialist must review and approve this change before it is processed. I am submitting this request for approval now.",
+            "id": "lc_run--01a259bb-5b16-773d-8040-03bf562ed011",
+            "tool_calls": [
+              {
+                "name": "adjust_return_refund",
+                "args": {
+                  "reason": "Correcting refund amount to the expected $129 as requested by customer.",
+                  "approved_refund": 129,
+                  "record_id": "ret_702"
+                },
+                "id": "call_12999232553819580600",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"adjusted\": true, \"record_id\": \"ret_702\", \"approved_refund\": 129.0, \"reason\": \"Correcting refund amount to the expected $129 as requested by customer.\"}",
+            "id": "afecf634-6e57-41eb-92ea-fb7386bdb48a",
+            "name": "adjust_return_refund"
+          },
+          {
+            "role": "ai",
+            "content": "The request to adjust your refund amount for return reference **ret_702** to $129 has been approved and updated in our system. \n\nPlease note that while the approved refund amount is now corrected to $129, it may take a few business days for the adjusted payout to be processed and reflect in your account depending on your financial institution. \n\nThis issue is now resolved.",
+            "id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259be-921d-74c5-ae39-93d1f0c89bc4",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": {
+          "status": "completed",
+          "label": "Approved action completed"
+        },
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null,
+      "before_state": {
+        "transactions": [
+          {
+            "id": "txn_201",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_201",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_202",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "refunded",
+            "payment_method": "visa_4242",
+            "invoice_id": null,
+            "is_duplicate": 1,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly (Duplicate Charge) [Refunded $99.00: Duplicate charge for Pro Plan Monthly (txn_202)]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_203",
+            "user_id": "usr_010",
+            "amount": 149.0,
+            "tax_amount": 14.9,
+            "discount_amount": 0.0,
+            "coupon_code": "SAVE20",
+            "currency": "USD",
+            "status": "failed_deducted",
+            "payment_method": "mc_8811",
+            "invoice_id": null,
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Annual Add-on (Deducted, gateway timeout)",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_204",
+            "user_id": "usr_010",
+            "amount": 299.0,
+            "tax_amount": 59.8,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_204",
+            "is_duplicate": 0,
+            "dispute_status": "open",
+            "description": "Unrecognized Enterprise Seat Charge",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_205",
+            "user_id": "usr_008",
+            "amount": 49.0,
+            "tax_amount": 4.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "pending_refund",
+            "payment_method": "visa_1111",
+            "invoice_id": "inv_205",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Refund awaiting settlement",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "orders": [
+          {
+            "id": "ord_301",
+            "user_id": "usr_011",
+            "product_id": "prod_01",
+            "product_name": "Troy SmartHub Pro",
+            "quantity": 1,
+            "total_amount": 249.0,
+            "status": "shipped",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456784",
+            "carrier": "UPS",
+            "delivery_status": "delayed_in_transit",
+            "estimated_delivery": "2026-12-05",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_302",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 129.0,
+            "status": "delivered",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456785",
+            "carrier": "UPS",
+            "delivery_status": "delivered_not_received",
+            "estimated_delivery": "2026-11-28",
+            "items_missing": "2x Door Sensors",
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_303",
+            "user_id": "usr_015",
+            "product_id": "prod_03",
+            "product_name": "Troy Edge Gateway",
+            "quantity": 1,
+            "total_amount": 399.0,
+            "status": "delivered",
+            "shipping_address": "221B Baker St, London",
+            "tracking_number": "FDX882910044",
+            "carrier": "FedEx",
+            "delivery_status": "delivered",
+            "estimated_delivery": "2026-11-20",
+            "items_missing": null,
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_304",
+            "user_id": "usr_011",
+            "product_id": "prod_04",
+            "product_name": "Troy Desk Dock",
+            "quantity": 2,
+            "total_amount": 158.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "DHL",
+            "delivery_status": "label_created",
+            "estimated_delivery": "2026-12-07",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 1,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_rep_6aa3a",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 0.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "UPS",
+            "delivery_status": "replacement_queued",
+            "estimated_delivery": "2026-12-08",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:37:26.304831+00"
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "sub_401",
+            "user_id": "usr_012",
+            "plan_name": "Enterprise",
+            "status": "active",
+            "auto_renew": 1,
+            "price": 199.0,
+            "usage_limit": 50000,
+            "current_usage": 48500,
+            "trial_ends_at": null,
+            "renews_at": "2027-01-01",
+            "license_key": "LIC-ENT-8842-ACTIVE",
+            "license_status": "active",
+            "features_json": "[\"sso\", \"audit_logs\", \"api_access\"]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "sub_402",
+            "user_id": "usr_010",
+            "plan_name": "Pro",
+            "status": "expired_despite_payment",
+            "auto_renew": 1,
+            "price": 99.0,
+            "usage_limit": 10000,
+            "current_usage": 1200,
+            "trial_ends_at": "2026-11-15",
+            "renews_at": "2026-12-15",
+            "license_key": "LIC-PRO-3321-PAID",
+            "license_status": "suspended",
+            "features_json": "[\"api_access\", \"webhooks\"]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "sub_403",
+            "user_id": "usr_013",
+            "plan_name": "Starter Trial",
+            "status": "trial_expired_early",
+            "auto_renew": 0,
+            "price": 0.0,
+            "usage_limit": 1000,
+            "current_usage": 150,
+            "trial_ends_at": "2026-12-10",
+            "renews_at": null,
+            "license_key": "LIC-TRIAL-1102",
+            "license_status": "inactive",
+            "features_json": "[\"basic_crm\"]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "diagnostics": [
+          {
+            "id": "diag_190c09",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ENG_HIGH",
+            "status": "escalated",
+            "browser": null,
+            "api_endpoint": null,
+            "sync_status": null,
+            "upload_status": null,
+            "notification_status": null,
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:36:06.511955+00"
+          },
+          {
+            "id": "diag_501",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ERR_RENDER_502",
+            "status": "resolved",
+            "browser": "Safari 17 / macOS",
+            "api_endpoint": "/api/v2/sync",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "healthy",
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "diag_502",
+            "user_id": "usr_012",
+            "component": "notifications",
+            "error_code": "WARN_SMTP_421",
+            "status": "warning",
+            "browser": "Chrome 130 / Windows",
+            "api_endpoint": "/api/v2/notify",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "blocked",
+            "detail": "Email & push notifications not delivered due to stale webhook token.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "products": [
+          {
+            "id": "prod_01",
+            "name": "Troy SmartHub Pro",
+            "category": "Hardware",
+            "price": 249.0,
+            "bulk_discount_tier": "10+ units: 15% off, 50+ units: 25% off",
+            "stock_count": 42,
+            "availability_status": "in_stock",
+            "specs_json": "{\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}",
+            "compatibility_json": "[\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]",
+            "doc_url": "https://docs.troy.example.com/smarthub-pro",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_02",
+            "name": "Troy Sensor Kit (4-Pack)",
+            "category": "Accessories",
+            "price": 129.0,
+            "bulk_discount_tier": "10+ packs: 10% off",
+            "stock_count": 120,
+            "availability_status": "in_stock",
+            "specs_json": "{\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}",
+            "compatibility_json": "[\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]",
+            "doc_url": "https://docs.troy.example.com/sensor-kit",
+            "demo_available": 0
+          },
+          {
+            "id": "prod_03",
+            "name": "Troy Edge Gateway",
+            "category": "Enterprise Hardware",
+            "price": 399.0,
+            "bulk_discount_tier": "5+ units: 12% off, 25+ units: 22% off",
+            "stock_count": 0,
+            "availability_status": "backordered_restock_dec_15",
+            "specs_json": "{\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}",
+            "compatibility_json": "[\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]",
+            "doc_url": "https://docs.troy.example.com/edge-gateway",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_04",
+            "name": "Troy Desk Dock",
+            "category": "Accessories",
+            "price": 79.0,
+            "bulk_discount_tier": "20+ units: 15% off",
+            "stock_count": 85,
+            "availability_status": "in_stock",
+            "specs_json": "{\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}",
+            "compatibility_json": "[\"macOS\", \"Windows 11\", \"Linux\"]",
+            "doc_url": "https://docs.troy.example.com/desk-dock",
+            "demo_available": 0
+          }
+        ],
+        "returns": [
+          {
+            "id": "ret_701",
+            "user_id": "usr_015",
+            "order_id": "ord_303",
+            "product_id": "prod_03",
+            "record_type": "warranty_repair",
+            "status": "in_repair",
+            "eligibility": "eligible",
+            "pickup_scheduled": 1,
+            "pickup_date": "2026-11-24",
+            "refund_amount": 0.0,
+            "expected_refund_amount": 399.0,
+            "extended_warranty_eligible": 1,
+            "repair_stage": "diagnostics_completed_awaiting_part",
+            "reason": "Device arrived with damaged power module; warranty repair requested.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ret_702",
+            "user_id": "usr_011",
+            "order_id": "ord_302",
+            "product_id": "prod_02",
+            "record_type": "return_refund",
+            "status": "refund_disputed",
+            "eligibility": "eligible",
+            "pickup_scheduled": 0,
+            "pickup_date": null,
+            "refund_amount": 99.0,
+            "expected_refund_amount": 129.0,
+            "extended_warranty_eligible": 0,
+            "repair_stage": null,
+            "reason": "Partial refund issued ($99 instead of $129); pickup not yet scheduled.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "complaints": [
+          {
+            "id": "cmp_801",
+            "user_id": "usr_016",
+            "subject": "Repeated unresolved billing & wait time",
+            "category": "poor_service",
+            "severity": "high",
+            "status": "open",
+            "wait_time_minutes": 48,
+            "repeat_count": 3,
+            "escalated_to_manager": 0,
+            "compensation_status": "none",
+            "compensation_amount": 0.0,
+            "notes": "Customer waited 48 mins on hold across 3 separate tickets without resolution; requests manager and compensation.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "security": [
+          {
+            "id": "sec_901",
+            "user_id": "usr_017",
+            "incident_type": "suspicious_login",
+            "severity": "high",
+            "status": "investigating",
+            "ip_address": "194.26.135.99",
+            "detail": "Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "sec_902",
+            "user_id": "usr_010",
+            "incident_type": "data_export",
+            "severity": "low",
+            "status": "pending",
+            "ip_address": null,
+            "detail": "GDPR personal data export requested.",
+            "data_export_status": "pending_generation",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "feedback": [
+          {
+            "id": "fb_1001",
+            "user_id": "usr_018",
+            "feedback_type": "integration",
+            "title": "Native Linear & Jira two-way sync",
+            "description": "Allow two-way ticket sync between Troy CRM and Linear/Jira.",
+            "status": "under_review",
+            "votes": 42,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "fb_1002",
+            "user_id": "usr_018",
+            "feedback_type": "accessibility",
+            "title": "Keyboard navigation in Inspector Drawer",
+            "description": "Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.",
+            "status": "planned",
+            "votes": 19,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ]
+      },
+      "after_state": {
+        "transactions": [
+          {
+            "id": "txn_201",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_201",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_202",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "refunded",
+            "payment_method": "visa_4242",
+            "invoice_id": null,
+            "is_duplicate": 1,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly (Duplicate Charge) [Refunded $99.00: Duplicate charge for Pro Plan Monthly (txn_202)]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_203",
+            "user_id": "usr_010",
+            "amount": 149.0,
+            "tax_amount": 14.9,
+            "discount_amount": 0.0,
+            "coupon_code": "SAVE20",
+            "currency": "USD",
+            "status": "failed_deducted",
+            "payment_method": "mc_8811",
+            "invoice_id": null,
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Annual Add-on (Deducted, gateway timeout)",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_204",
+            "user_id": "usr_010",
+            "amount": 299.0,
+            "tax_amount": 59.8,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_204",
+            "is_duplicate": 0,
+            "dispute_status": "open",
+            "description": "Unrecognized Enterprise Seat Charge",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "txn_205",
+            "user_id": "usr_008",
+            "amount": 49.0,
+            "tax_amount": 4.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "pending_refund",
+            "payment_method": "visa_1111",
+            "invoice_id": "inv_205",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Refund awaiting settlement",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "orders": [
+          {
+            "id": "ord_301",
+            "user_id": "usr_011",
+            "product_id": "prod_01",
+            "product_name": "Troy SmartHub Pro",
+            "quantity": 1,
+            "total_amount": 249.0,
+            "status": "shipped",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456784",
+            "carrier": "UPS",
+            "delivery_status": "delayed_in_transit",
+            "estimated_delivery": "2026-12-05",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_302",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 129.0,
+            "status": "delivered",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456785",
+            "carrier": "UPS",
+            "delivery_status": "delivered_not_received",
+            "estimated_delivery": "2026-11-28",
+            "items_missing": "2x Door Sensors",
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_303",
+            "user_id": "usr_015",
+            "product_id": "prod_03",
+            "product_name": "Troy Edge Gateway",
+            "quantity": 1,
+            "total_amount": 399.0,
+            "status": "delivered",
+            "shipping_address": "221B Baker St, London",
+            "tracking_number": "FDX882910044",
+            "carrier": "FedEx",
+            "delivery_status": "delivered",
+            "estimated_delivery": "2026-11-20",
+            "items_missing": null,
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_304",
+            "user_id": "usr_011",
+            "product_id": "prod_04",
+            "product_name": "Troy Desk Dock",
+            "quantity": 2,
+            "total_amount": 158.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "DHL",
+            "delivery_status": "label_created",
+            "estimated_delivery": "2026-12-07",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 1,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ord_rep_6aa3a",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 0.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "UPS",
+            "delivery_status": "replacement_queued",
+            "estimated_delivery": "2026-12-08",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:37:26.304831+00"
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "sub_401",
+            "user_id": "usr_012",
+            "plan_name": "Enterprise",
+            "status": "active",
+            "auto_renew": 1,
+            "price": 199.0,
+            "usage_limit": 50000,
+            "current_usage": 48500,
+            "trial_ends_at": null,
+            "renews_at": "2027-01-01",
+            "license_key": "LIC-ENT-8842-ACTIVE",
+            "license_status": "active",
+            "features_json": "[\"sso\", \"audit_logs\", \"api_access\"]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "sub_402",
+            "user_id": "usr_010",
+            "plan_name": "Pro",
+            "status": "expired_despite_payment",
+            "auto_renew": 1,
+            "price": 99.0,
+            "usage_limit": 10000,
+            "current_usage": 1200,
+            "trial_ends_at": "2026-11-15",
+            "renews_at": "2026-12-15",
+            "license_key": "LIC-PRO-3321-PAID",
+            "license_status": "suspended",
+            "features_json": "[\"api_access\", \"webhooks\"]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "sub_403",
+            "user_id": "usr_013",
+            "plan_name": "Starter Trial",
+            "status": "trial_expired_early",
+            "auto_renew": 0,
+            "price": 0.0,
+            "usage_limit": 1000,
+            "current_usage": 150,
+            "trial_ends_at": "2026-12-10",
+            "renews_at": null,
+            "license_key": "LIC-TRIAL-1102",
+            "license_status": "inactive",
+            "features_json": "[\"basic_crm\"]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "diagnostics": [
+          {
+            "id": "diag_190c09",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ENG_HIGH",
+            "status": "escalated",
+            "browser": null,
+            "api_endpoint": null,
+            "sync_status": null,
+            "upload_status": null,
+            "notification_status": null,
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:36:06.511955+00"
+          },
+          {
+            "id": "diag_501",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ERR_RENDER_502",
+            "status": "resolved",
+            "browser": "Safari 17 / macOS",
+            "api_endpoint": "/api/v2/sync",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "healthy",
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "diag_502",
+            "user_id": "usr_012",
+            "component": "notifications",
+            "error_code": "WARN_SMTP_421",
+            "status": "warning",
+            "browser": "Chrome 130 / Windows",
+            "api_endpoint": "/api/v2/notify",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "blocked",
+            "detail": "Email & push notifications not delivered due to stale webhook token.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "products": [
+          {
+            "id": "prod_01",
+            "name": "Troy SmartHub Pro",
+            "category": "Hardware",
+            "price": 249.0,
+            "bulk_discount_tier": "10+ units: 15% off, 50+ units: 25% off",
+            "stock_count": 42,
+            "availability_status": "in_stock",
+            "specs_json": "{\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}",
+            "compatibility_json": "[\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]",
+            "doc_url": "https://docs.troy.example.com/smarthub-pro",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_02",
+            "name": "Troy Sensor Kit (4-Pack)",
+            "category": "Accessories",
+            "price": 129.0,
+            "bulk_discount_tier": "10+ packs: 10% off",
+            "stock_count": 120,
+            "availability_status": "in_stock",
+            "specs_json": "{\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}",
+            "compatibility_json": "[\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]",
+            "doc_url": "https://docs.troy.example.com/sensor-kit",
+            "demo_available": 0
+          },
+          {
+            "id": "prod_03",
+            "name": "Troy Edge Gateway",
+            "category": "Enterprise Hardware",
+            "price": 399.0,
+            "bulk_discount_tier": "5+ units: 12% off, 25+ units: 22% off",
+            "stock_count": 0,
+            "availability_status": "backordered_restock_dec_15",
+            "specs_json": "{\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}",
+            "compatibility_json": "[\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]",
+            "doc_url": "https://docs.troy.example.com/edge-gateway",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_04",
+            "name": "Troy Desk Dock",
+            "category": "Accessories",
+            "price": 79.0,
+            "bulk_discount_tier": "20+ units: 15% off",
+            "stock_count": 85,
+            "availability_status": "in_stock",
+            "specs_json": "{\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}",
+            "compatibility_json": "[\"macOS\", \"Windows 11\", \"Linux\"]",
+            "doc_url": "https://docs.troy.example.com/desk-dock",
+            "demo_available": 0
+          }
+        ],
+        "returns": [
+          {
+            "id": "ret_701",
+            "user_id": "usr_015",
+            "order_id": "ord_303",
+            "product_id": "prod_03",
+            "record_type": "warranty_repair",
+            "status": "in_repair",
+            "eligibility": "eligible",
+            "pickup_scheduled": 1,
+            "pickup_date": "2026-11-24",
+            "refund_amount": 0.0,
+            "expected_refund_amount": 399.0,
+            "extended_warranty_eligible": 1,
+            "repair_stage": "diagnostics_completed_awaiting_part",
+            "reason": "Device arrived with damaged power module; warranty repair requested.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "ret_702",
+            "user_id": "usr_011",
+            "order_id": "ord_302",
+            "product_id": "prod_02",
+            "record_type": "return_refund",
+            "status": "refund_adjusted",
+            "eligibility": "eligible",
+            "pickup_scheduled": 0,
+            "pickup_date": null,
+            "refund_amount": 129.0,
+            "expected_refund_amount": 129.0,
+            "extended_warranty_eligible": 0,
+            "repair_stage": null,
+            "reason": "Partial refund issued ($99 instead of $129); pickup not yet scheduled.",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "complaints": [
+          {
+            "id": "cmp_801",
+            "user_id": "usr_016",
+            "subject": "Repeated unresolved billing & wait time",
+            "category": "poor_service",
+            "severity": "high",
+            "status": "escalated_to_manager",
+            "wait_time_minutes": 48,
+            "repeat_count": 3,
+            "escalated_to_manager": 1,
+            "compensation_status": "none",
+            "compensation_amount": 0.0,
+            "notes": "Customer waited 48 mins on hold across 3 separate tickets without resolution; requests manager and compensation. [Escalated: Customer waited 48 minutes across three separate tickets with an unresolved billing issue. Requesting immediate manager escalation.]",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "security": [
+          {
+            "id": "sec_901",
+            "user_id": "usr_017",
+            "incident_type": "suspicious_login",
+            "severity": "high",
+            "status": "investigating",
+            "ip_address": "194.26.135.99",
+            "detail": "Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "sec_902",
+            "user_id": "usr_010",
+            "incident_type": "data_export",
+            "severity": "low",
+            "status": "pending",
+            "ip_address": null,
+            "detail": "GDPR personal data export requested.",
+            "data_export_status": "pending_generation",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ],
+        "feedback": [
+          {
+            "id": "fb_1001",
+            "user_id": "usr_018",
+            "feedback_type": "integration",
+            "title": "Native Linear & Jira two-way sync",
+            "description": "Allow two-way ticket sync between Troy CRM and Linear/Jira.",
+            "status": "under_review",
+            "votes": 42,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          },
+          {
+            "id": "fb_1002",
+            "user_id": "usr_018",
+            "feedback_type": "accessibility",
+            "title": "Keyboard navigation in Inspector Drawer",
+            "description": "Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.",
+            "status": "planned",
+            "votes": 19,
+            "created_at": "2026-12-09 07:30:20.947974+00"
+          }
+        ]
+      }
+    }
+  ],
+  "audit": [],
+  "diagnosis_score": 9,
+  "workflow": "retest",
+  "findings": [
+    "Correct approved amount; payout timing is speculative and is not settlement proof."
+  ]
+}

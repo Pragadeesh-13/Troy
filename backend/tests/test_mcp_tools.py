@@ -89,6 +89,12 @@ async def test_scenario_8_account_deletion_eligibility():
     assert hold["eligible"] is False
 
     ok = await call_mcp_tool("check_deletion_eligibility", {"user_id": "usr_008"})
+    assert ok["eligible"] is False
+    assert ok["pending_refund"] is True
+    from simulator.db import get_crm_conn
+    with get_crm_conn() as conn:
+        conn.execute("UPDATE transactions SET status = 'refunded' WHERE id = 'txn_205'")
+    ok = await call_mcp_tool("check_deletion_eligibility", {"user_id": "usr_008"})
     assert ok["eligible"] is True
 
     deleted = await call_mcp_tool("request_account_deletion", {"user_id": "usr_008", "reason": "User GDPR request"})

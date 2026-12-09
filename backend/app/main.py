@@ -307,10 +307,16 @@ def _sync_after_customer_turn(
     interrupt_payload = _extract_interrupt(snapshot)
     completed_actions = followup_manager.completed_actions_for(thread_id)
     pending_action = pending_customer_action_from_messages(messages, completed_actions)
-    awaiting_confirmation = followup_manager.is_awaiting_confirmation(thread_id, messages)
+    # A clear resolution confirmation applies to every support domain, not only
+    # password-reset threads tracked by the CRM event watcher.
+    latest_customer = max((i for i, msg in enumerate(messages) if getattr(msg, "type", "") == "human"), default=0)
+    has_prior_reply = any(
+        getattr(msg, "type", "") == "ai" and message_text(getattr(msg, "content", ""))
+        for msg in messages[:latest_customer]
+    )
     auto_resolved = bool(
         not interrupt_payload
-        and awaiting_confirmation
+        and has_prior_reply
         and is_customer_confirmation(customer_message)
     )
     _sync_ticket_from_snapshot(
@@ -502,6 +508,11 @@ def _sse_event(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload)}\n\n"
 
 
+def _stream_error_detail(exc: Exception) -> str:
+    detail = str(exc).strip()
+    return detail or "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+
+
 def _thread_event(thread_id: str, event: str, payload: dict[str, Any]) -> str:
     if event == "status":
         LIVE_STATUSES[thread_id] = payload.get("message", "")
@@ -511,6 +522,9 @@ def _thread_event(thread_id: str, event: str, payload: dict[str, Any]) -> str:
             LIVE_STREAMS[thread_id] = ""
             LIVE_MESSAGE_IDS[thread_id] = message_id
         LIVE_STREAMS[thread_id] = LIVE_STREAMS.get(thread_id, "") + payload.get("token", "")
+    elif event == "message":
+        LIVE_MESSAGE_IDS[thread_id] = payload.get("id")
+        LIVE_STREAMS[thread_id] = payload.get("content", "")
     elif event in ("done", "error"):
         LIVE_MESSAGE_IDS.pop(thread_id, None)
         LIVE_STATUSES.pop(thread_id, None)
@@ -562,7 +576,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
             paused_generator(),
             media_type="text/event-stream",
             headers={
-                "Cache-Control": "no-cache",
+                "Cache-Control": "no-cache, no-transform",
                 "Connection": "keep-alive",
                 "X-Accel-Buffering": "no",
             },
@@ -596,6 +610,8 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
 
                 if kind == "on_chain_start" and node == "agent":
                     yield _thread_event(req.thread_id, "status", {"message": _reasoning_status_from_event(ev)})
+                elif kind == "on_custom_event" and ev.get("name") == "agent_message":
+                    yield _thread_event(req.thread_id, "message", ev["data"])
                 elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
                     tool = (ev.get("data") or {}).get("tool", "")
                     label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
@@ -618,7 +634,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
             yield _thread_event(req.thread_id, "done", resp)
         except Exception as exc:
             LIVE_STREAMS.pop(req.thread_id, None)
-            yield _thread_event(req.thread_id, "error", {"detail": str(exc)})
+            yield _thread_event(req.thread_id, "error", {"detail": _stream_error_detail(exc)})
         finally:
             await _finish_thread_stream(req.thread_id, graph, config)
 
@@ -626,7 +642,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
         event_generator(),
         media_type="text/event-stream",
         headers={
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-cache, no-transform",
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",
         },
@@ -650,7 +666,7 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
         raise HTTPException(status_code=500, detail=f"Approval resume failed: {exc}") from exc
 
     updated = await graph.aget_state(config)
-    _sync_ticket_from_snapshot(thread_id, updated, resolved=req.approved)
+    _sync_after_customer_turn(thread_id, updated, str(updated.values.get("user_email") or ""), "", graph)
     return _build_chat_response(thread_id, updated)
 
 
@@ -694,6 +710,8 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
                 node = meta.get("langgraph_node")
                 if kind == "on_chain_start" and node == "agent":
                     yield _thread_event(thread_id, "status", {"message": _reasoning_status_from_event(ev)})
+                elif kind == "on_custom_event" and ev.get("name") == "agent_message":
+                    yield _thread_event(thread_id, "message", ev["data"])
                 elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
                     tool = (ev.get("data") or {}).get("tool", "")
                     label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
@@ -706,7 +724,7 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
 
             LIVE_STREAMS.pop(thread_id, None)
             updated = await graph.aget_state(config)
-            _sync_ticket_from_snapshot(thread_id, updated, resolved=req.approved)
+            _sync_after_customer_turn(thread_id, updated, str(updated.values.get("user_email") or ""), "", graph)
             LIVE_REVIEWS.pop(thread_id, None)
             resp = _build_chat_response(thread_id, updated)
             resp["suggestions"] = []
@@ -714,7 +732,7 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
         except Exception as exc:
             LIVE_STREAMS.pop(thread_id, None)
             LIVE_REVIEWS[thread_id] = {"status": "failed", "label": "Action interrupted. Please contact support"}
-            yield _thread_event(thread_id, "error", {"detail": str(exc)})
+            yield _thread_event(thread_id, "error", {"detail": _stream_error_detail(exc)})
         finally:
             await _finish_thread_stream(thread_id, graph, config)
 
@@ -722,7 +740,7 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
         event_generator(),
         media_type="text/event-stream",
         headers={
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-cache, no-transform",
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",
         },
@@ -778,7 +796,7 @@ async def support_reply(thread_id: str, req: SupportReplyRequest) -> dict[str, A
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": thread_id}}
     formatted = f"**[{req.operator_name}]** {text}"
-    await graph.aupdate_state(config, {"messages": [AIMessage(content=formatted)]})
+    await graph.aupdate_state(config, {"messages": [AIMessage(content=formatted, additional_kwargs={"human_operator": True})]})
     updated = await graph.aget_state(config)
     _sync_ticket_from_snapshot(thread_id, updated, last_message=text)
     set_ticket_troy_paused(thread_id, True)
@@ -818,6 +836,8 @@ async def _resume_troy_from_context(thread_id: str, user_email: str, last_custom
             node = meta.get("langgraph_node")
             if kind == "on_chain_start" and node == "agent":
                 _thread_event(thread_id, "status", {"message": _reasoning_status_from_event(ev)})
+            elif kind == "on_custom_event" and ev.get("name") == "agent_message":
+                _thread_event(thread_id, "message", ev["data"])
             elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
                 tool = (ev.get("data") or {}).get("tool", "")
                 label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
@@ -837,7 +857,7 @@ async def _resume_troy_from_context(thread_id: str, user_email: str, last_custom
         _thread_event(thread_id, "done", resp)
     except Exception as exc:
         LIVE_STREAMS.pop(thread_id, None)
-        _thread_event(thread_id, "error", {"detail": str(exc)})
+        _thread_event(thread_id, "error", {"detail": _stream_error_detail(exc)})
     finally:
         await _finish_thread_stream(thread_id, graph, config)
 
@@ -858,10 +878,12 @@ async def toggle_troy_mode(thread_id: str, body: TroyModeRequest, request: Reque
             snapshot = await graph.aget_state({"configurable": {"thread_id": thread_id}})
             values = getattr(snapshot, "values", {}) or {}
             messages = values.get("messages") or []
-            if messages and getattr(messages[-1], "type", "") == "human" and not _extract_interrupt(snapshot):
+            last = messages[-1] if messages else None
+            specialist_reply = getattr(last, "type", "") == "ai" and (getattr(last, "additional_kwargs", {}).get("human_operator") or message_text(getattr(last, "content", "")).startswith("**[Support Agent]**"))
+            if messages and (getattr(last, "type", "") == "human" or specialist_reply) and not _extract_interrupt(snapshot):
                 ticket = get_support_ticket(thread_id) or {}
                 email = str(values.get("user_email") or ticket.get("user_email") or "")
-                last_customer_msg = str(getattr(messages[-1], "content", "") or "")
+                last_customer_msg = next((str(msg.content) for msg in reversed(messages) if getattr(msg, "type", "") == "human"), "")
                 asyncio.create_task(_resume_troy_from_context(thread_id, email, last_customer_msg))
                 resumed_turn = True
     thread_feed.publish(thread_id, "resync", {})
@@ -1001,13 +1023,13 @@ async def observe_thread(thread_id: str) -> StreamingResponse:
                 if revision <= cursor:
                     continue
                 cursor = revision
-                if event in ("status", "token", "error"):
+                if event in ("status", "token", "message", "error"):
                     yield _sse_event(event, payload)
                 if event in ("status", "resync", "done", "error"):
                     yield await snapshot_event()
         finally:
             thread_feed.unsubscribe(thread_id, queue)
-    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/crm/users")

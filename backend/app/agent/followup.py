@@ -25,7 +25,6 @@ _NEGATION_RE = re.compile(
 
 _CONFIRMATION_RE = re.compile(
     r"\b("
-    r"yes|yep|yeah|yup|"
     r"fixed|resolved|solved|sorted|"
     r"worked|working now|works now|it works|"
     r"back in|got back in|got my account back|logged in|signed in|able to log ?in|able to sign ?in|"

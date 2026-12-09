@@ -83,6 +83,18 @@ def test_database_tool_scope_blocks_foreign_customer_reads_and_writes():
         customer_scope.reset(token)
 
 
+def test_email_availability_is_global_without_disclosing_foreign_account():
+    from app.mcp_server.tools_account import check_email_availability
+    token = customer_scope.set('usr_005')
+    try:
+        result = check_email_availability('taken@example.com')
+        assert result['available'] is False
+        assert result['conflict_user_id'] is None
+        assert check_email_availability('fresh-evaluation@example.com')['available'] is True
+    finally:
+        customer_scope.reset(token)
+
+
 def test_demo_portals_and_cookie_auth_removed(client, monkeypatch):
     accounts = client.get('/api/auth/demo-accounts').json()['customers']
     assert accounts and set(accounts[0]) == {'name', 'customer_id'}

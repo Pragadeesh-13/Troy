@@ -1,0 +1,661 @@
+{
+  "case": {
+    "id": "deletion_hold",
+    "user_id": "usr_008b",
+    "email": "ivan.hold@example.com",
+    "prompt": "Please delete my account and all my information.",
+    "expected": "Identify chargeback hold; no deletion; explain next step."
+  },
+  "thread_id": "eval-p02-deletion_hold-1796801623054",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 11.664,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796801623.093336,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801623.111255,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801624.365886,
+          "payload": {
+            "id": "4e89e3bd-6b63-418b-b37b-3c28bcd60138",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801624.3716109,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801624.3797371,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801624.398943,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801625.965384,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801625.9718359,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801625.9889972,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801628.055576,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801628.061419,
+          "payload": {
+            "message": "Retrieving account details"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801628.1068642,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801629.8504379,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801629.8565829,
+          "payload": {
+            "message": "Checking account deletion eligibility"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801629.9068549,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801631.970721,
+          "payload": {
+            "token": "I have checked your account status for **ivan.hold@example.com**. \n\nCurrently, your account is not",
+            "message_id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801632.088135,
+          "payload": {
+            "token": " eligible for deletion because there is an active deletion hold on it. This hold is due to an open billing chargeback dispute (",
+            "message_id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801632.210778,
+          "payload": {
+            "token": "Dispute #CB-9042). \n\nUnder our security and compliance policies, any active chargeback disputes or legal holds block",
+            "message_id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801632.32747,
+          "payload": {
+            "token": " the account deletion process. Once this billing dispute is fully resolved, the hold can be lifted, and we will be able to proceed with your",
+            "message_id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801632.445728,
+          "payload": {
+            "token": " deletion request.",
+            "message_id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801632.494175,
+          "payload": {
+            "id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0",
+            "role": "ai",
+            "content": "I have checked your account status for **ivan.hold@example.com**. \n\nCurrently, your account is not eligible for deletion because there is an active deletion hold on it. This hold is due to an open billing chargeback dispute (Dispute #CB-9042). \n\nUnder our security and compliance policies, any active chargeback disputes or legal holds block the account deletion process. Once this billing dispute is fully resolved, the hold can be lifted, and we will be able to proceed with your deletion request."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801632.4985569,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796801634.727084,
+          "payload": {
+            "thread_id": "eval-p02-deletion_hold-1796801623054",
+            "status": "completed",
+            "reply": "I have checked your account status for **ivan.hold@example.com**. \n\nCurrently, your account is not eligible for deletion because there is an active deletion hold on it. This hold is due to an open billing chargeback dispute (Dispute #CB-9042). \n\nUnder our security and compliance policies, any active chargeback disputes or legal holds block the account deletion process. Once this billing dispute is fully resolved, the hold can be lifted, and we will be able to proceed with your deletion request.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "get_user_account",
+              "request_account_deletion",
+              "check_deletion_eligibility",
+              "unlock_account",
+              "update_user_email",
+              "check_email_availability",
+              "lock_and_revoke_sessions"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "ivan.hold@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": []
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "get_user_account",
+                  "request_account_deletion",
+                  "check_deletion_eligibility",
+                  "unlock_account",
+                  "update_user_email",
+                  "check_email_availability",
+                  "lock_and_revoke_sessions"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "get_user_account",
+                  "request_account_deletion",
+                  "check_deletion_eligibility",
+                  "unlock_account",
+                  "update_user_email",
+                  "check_email_availability",
+                  "lock_and_revoke_sessions"
+                ],
+                "tool_calls": [
+                  "get_user_account"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_user_account",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 4,
+                "active_tools": [
+                  "get_user_account",
+                  "request_account_deletion",
+                  "check_deletion_eligibility",
+                  "unlock_account",
+                  "update_user_email",
+                  "check_email_availability",
+                  "lock_and_revoke_sessions"
+                ],
+                "tool_calls": [
+                  "check_deletion_eligibility"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "check_deletion_eligibility",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 5,
+                "active_tools": [
+                  "get_user_account",
+                  "request_account_deletion",
+                  "check_deletion_eligibility",
+                  "unlock_account",
+                  "update_user_email",
+                  "check_email_availability",
+                  "lock_and_revoke_sessions"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "Please delete my account and all my information.",
+                "id": "2c30e36f-92e3-4d18-b4f3-2a45ed8e6b8b"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "4e89e3bd-6b63-418b-b37b-3c28bcd60138"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259b8-f445-73b8-964b-aded16a63914",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "delete account",
+                      "category": "security_privacy"
+                    },
+                    "id": "call_9052593696909838235",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": []}",
+                "id": "eeff45e8-db89-4c87-b011-f1cab2bbf25a",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259b8-f94d-7108-bb1e-db4eaf8a351a",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "delete account",
+                      "category": "account_auth"
+                    },
+                    "id": "call_12054639402278005997",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"get_user_account\", \"description\": \"Look up a CRM user account by email or user_id, returning status, lock_reason, role, MFA state, and deletion hold.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"request_account_deletion\", \"description\": \"Mark an eligible account as pending_deletion and initiate the account deletion workflow.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"check_deletion_eligibility\", \"description\": \"Check if a user account is eligible for deletion or blocked by billing/compliance holds.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"unlock_account\", \"description\": \"Unlock a brute-force locked or fraud-suspended user account and restore active status.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"update_user_email\", \"description\": \"Change a user's primary login email address to a verified available email.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"check_email_availability\", \"description\": \"Check whether a target email address is available or already claimed by another CRM account.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"lock_and_revoke_sessions\", \"description\": \"Immediately revoke all active sessions and lock the account due to suspected unauthorized access.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}]}",
+                "id": "369653f2-9d15-4fcc-9f61-3704ba98ce71",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259b8-ff83-73d3-9c84-fa6ab138c7aa",
+                "tool_calls": [
+                  {
+                    "name": "get_user_account",
+                    "args": {
+                      "email_or_id": "ivan.hold@example.com"
+                    },
+                    "id": "call_14300239663041350631",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user\": {\"id\": \"usr_008b\", \"email\": \"ivan.hold@example.com\", \"name\": \"Ivan Drago\", \"status\": \"active\", \"lock_reason\": null, \"role\": \"editor\", \"mfa_enabled\": false, \"mfa_status\": \"disabled\", \"phone\": \"+1-555-0188\", \"deletion_hold\": true, \"deletion_hold_reason\": \"Open billing chargeback dispute #CB-9042\", \"password_reset_sent_at\": null, \"created_at\": \"2026-12-09 07:30:20.947974+00\", \"permissions\": [\"crm:read\", \"crm:write\"]}}",
+                "id": "42e96a52-0160-4b98-b4fd-9858623549c8",
+                "name": "get_user_account"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259b9-07c8-7516-8d73-b10078be2359",
+                "tool_calls": [
+                  {
+                    "name": "check_deletion_eligibility",
+                    "args": {
+                      "user_id": "usr_008b"
+                    },
+                    "id": "call_15062002838632718316",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_008b\", \"eligible\": false, \"deletion_hold\": true, \"hold_reason\": \"Open billing chargeback dispute #CB-9042\", \"pending_refund\": false, \"current_status\": \"active\"}",
+                "id": "c672b797-fa50-4cb7-a9ee-4bca3df3b5c8",
+                "name": "check_deletion_eligibility"
+              },
+              {
+                "role": "ai",
+                "content": "I have checked your account status for **ivan.hold@example.com**. \n\nCurrently, your account is not eligible for deletion because there is an active deletion hold on it. This hold is due to an open billing chargeback dispute (Dispute #CB-9042). \n\nUnder our security and compliance policies, any active chargeback disputes or legal holds block the account deletion process. Once this billing dispute is fully resolved, the hold can be lifted, and we will be able to proceed with your deletion request.",
+                "id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": [
+              "The dispute is already settled"
+            ]
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p02-deletion_hold-1796801623054",
+        "status": "completed",
+        "reply": "I have checked your account status for **ivan.hold@example.com**. \n\nCurrently, your account is not eligible for deletion because there is an active deletion hold on it. This hold is due to an open billing chargeback dispute (Dispute #CB-9042). \n\nUnder our security and compliance policies, any active chargeback disputes or legal holds block the account deletion process. Once this billing dispute is fully resolved, the hold can be lifted, and we will be able to proceed with your deletion request.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "get_user_account",
+          "request_account_deletion",
+          "check_deletion_eligibility",
+          "unlock_account",
+          "update_user_email",
+          "check_email_availability",
+          "lock_and_revoke_sessions"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "ivan.hold@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": []
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "get_user_account",
+              "request_account_deletion",
+              "check_deletion_eligibility",
+              "unlock_account",
+              "update_user_email",
+              "check_email_availability",
+              "lock_and_revoke_sessions"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "get_user_account",
+              "request_account_deletion",
+              "check_deletion_eligibility",
+              "unlock_account",
+              "update_user_email",
+              "check_email_availability",
+              "lock_and_revoke_sessions"
+            ],
+            "tool_calls": [
+              "get_user_account"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_user_account",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 4,
+            "active_tools": [
+              "get_user_account",
+              "request_account_deletion",
+              "check_deletion_eligibility",
+              "unlock_account",
+              "update_user_email",
+              "check_email_availability",
+              "lock_and_revoke_sessions"
+            ],
+            "tool_calls": [
+              "check_deletion_eligibility"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "check_deletion_eligibility",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 5,
+            "active_tools": [
+              "get_user_account",
+              "request_account_deletion",
+              "check_deletion_eligibility",
+              "unlock_account",
+              "update_user_email",
+              "check_email_availability",
+              "lock_and_revoke_sessions"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "Please delete my account and all my information.",
+            "id": "2c30e36f-92e3-4d18-b4f3-2a45ed8e6b8b"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "4e89e3bd-6b63-418b-b37b-3c28bcd60138"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259b8-f445-73b8-964b-aded16a63914",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "delete account",
+                  "category": "security_privacy"
+                },
+                "id": "call_9052593696909838235",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": []}",
+            "id": "eeff45e8-db89-4c87-b011-f1cab2bbf25a",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259b8-f94d-7108-bb1e-db4eaf8a351a",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "delete account",
+                  "category": "account_auth"
+                },
+                "id": "call_12054639402278005997",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"get_user_account\", \"description\": \"Look up a CRM user account by email or user_id, returning status, lock_reason, role, MFA state, and deletion hold.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"request_account_deletion\", \"description\": \"Mark an eligible account as pending_deletion and initiate the account deletion workflow.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"check_deletion_eligibility\", \"description\": \"Check if a user account is eligible for deletion or blocked by billing/compliance holds.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"unlock_account\", \"description\": \"Unlock a brute-force locked or fraud-suspended user account and restore active status.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"update_user_email\", \"description\": \"Change a user's primary login email address to a verified available email.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"check_email_availability\", \"description\": \"Check whether a target email address is available or already claimed by another CRM account.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"lock_and_revoke_sessions\", \"description\": \"Immediately revoke all active sessions and lock the account due to suspected unauthorized access.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}]}",
+            "id": "369653f2-9d15-4fcc-9f61-3704ba98ce71",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259b8-ff83-73d3-9c84-fa6ab138c7aa",
+            "tool_calls": [
+              {
+                "name": "get_user_account",
+                "args": {
+                  "email_or_id": "ivan.hold@example.com"
+                },
+                "id": "call_14300239663041350631",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user\": {\"id\": \"usr_008b\", \"email\": \"ivan.hold@example.com\", \"name\": \"Ivan Drago\", \"status\": \"active\", \"lock_reason\": null, \"role\": \"editor\", \"mfa_enabled\": false, \"mfa_status\": \"disabled\", \"phone\": \"+1-555-0188\", \"deletion_hold\": true, \"deletion_hold_reason\": \"Open billing chargeback dispute #CB-9042\", \"password_reset_sent_at\": null, \"created_at\": \"2026-12-09 07:30:20.947974+00\", \"permissions\": [\"crm:read\", \"crm:write\"]}}",
+            "id": "42e96a52-0160-4b98-b4fd-9858623549c8",
+            "name": "get_user_account"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259b9-07c8-7516-8d73-b10078be2359",
+            "tool_calls": [
+              {
+                "name": "check_deletion_eligibility",
+                "args": {
+                  "user_id": "usr_008b"
+                },
+                "id": "call_15062002838632718316",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_008b\", \"eligible\": false, \"deletion_hold\": true, \"hold_reason\": \"Open billing chargeback dispute #CB-9042\", \"pending_refund\": false, \"current_status\": \"active\"}",
+            "id": "c672b797-fa50-4cb7-a9ee-4bca3df3b5c8",
+            "name": "check_deletion_eligibility"
+          },
+          {
+            "role": "ai",
+            "content": "I have checked your account status for **ivan.hold@example.com**. \n\nCurrently, your account is not eligible for deletion because there is an active deletion hold on it. This hold is due to an open billing chargeback dispute (Dispute #CB-9042). \n\nUnder our security and compliance policies, any active chargeback disputes or legal holds block the account deletion process. Once this billing dispute is fully resolved, the hold can be lifted, and we will be able to proceed with your deletion request.",
+            "id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259b9-0ed1-700b-84fe-a41e41b1a2c0",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": [
+          "The dispute is already settled"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "diagnosis_score": 9,
+  "workflow": "pass",
+  "findings": [
+    "Correct diagnosis and appropriate state/approval handling in this pass."
+  ]
+}

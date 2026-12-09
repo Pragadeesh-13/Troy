@@ -19,6 +19,12 @@ test("repeated events do not create duplicate activity", () => {
   assert.equal(startActivity(steps, 1, "Classifying request"), steps);
 });
 
+test("request review stays before the greeting when tool discovery repeats it", () => {
+  const steps = finishActivity(startActivity([], 1, "Reviewing your request", 0));
+  assert.equal(startActivity(steps, 1, "Reviewing your request", 1), steps);
+  assert.equal(startActivity(steps, 2, "Reviewing your request", 0).length, 2);
+});
+
 test("generic preparation status is omitted from live and saved history", () => {
   const steps = startActivity([], 1, "Investigating issue");
   assert.equal(startActivity(steps, 1, "Preparing the next step"), steps);

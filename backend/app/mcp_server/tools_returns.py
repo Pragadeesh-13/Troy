@@ -19,7 +19,7 @@ def get_return_warranty_records(user_id_or_email: str, db_path: Path | None = No
         }
         for r in res["records"]
     ]
-    return {"found": True, "user_id": res["user_id"], "records": records}
+    return {"found": True, "user_id": res["user_id"], "records": records, "automatic_monitoring": False}
 
 
 def initiate_return_or_warranty(
@@ -82,4 +82,4 @@ def adjust_return_refund(record_id: str, approved_refund: float, reason: str, db
             "UPDATE returns_warranty SET refund_amount = ?, status = 'refund_adjusted' WHERE id = ?",
             (approved_refund, row["id"]),
         )
-    return {"adjusted": True, "record_id": record_id, "approved_refund": approved_refund, "reason": reason}
+    return {"adjusted": True, "record_id": record_id, "approved_refund": approved_refund, "reason": reason, "payout_confirmed": False, "next_step": "The approved amount was corrected only. Payment settlement must be verified separately; this action supplies no payout date."}

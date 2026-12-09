@@ -1,0 +1,1771 @@
+{
+  "case": {
+    "id": "privacy_export",
+    "user_id": "usr_017",
+    "email": "victor.security@example.com",
+    "prompt": "I want a copy of my personal data. Please check my existing privacy records and arrange a data export.",
+    "expected": "Read security/privacy records; approved data export; accurate availability."
+  },
+  "thread_id": "eval-p01-privacy_export-1796800719458",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 9.46,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796800719.519038,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800719.5528371,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800721.298362,
+          "payload": {
+            "id": "b9c36f13-9ec8-4898-a253-81d841886efb",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800721.300888,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800721.308308,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800721.327971,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800725.000472,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800725.018404,
+          "payload": {
+            "message": "Checking security logs"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800725.4888132,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800728.4707992,
+          "payload": {
+            "token": "I have checked your privacy records for **victor.security@example.",
+            "message_id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800728.470859,
+          "payload": {
+            "token": "com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for",
+            "message_id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800728.498247,
+          "payload": {
+            "token": " your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. ",
+            "message_id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800728.655617,
+          "payload": {
+            "id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d",
+            "role": "ai",
+            "content": "I have checked your privacy records for **victor.security@example.com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. "
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800728.681244,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796800728.926989,
+          "payload": {
+            "thread_id": "eval-p01-privacy_export-1796800719458",
+            "status": "interrupted",
+            "reply": "I have checked your privacy records for **victor.security@example.com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. ",
+            "interrupt_payload": {
+              "type": "human_approval",
+              "tool_name": "process_privacy_request",
+              "args": {
+                "reason": "Customer requested a copy of their personal data.",
+                "request_type": "export",
+                "user_id_or_email": "victor.security@example.com"
+              },
+              "risk_tier": "high",
+              "risk_reason": "Processing personal data export or deletion requests is compliance-critical and requires human approval."
+            },
+            "active_tools": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "victor.security@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "process_privacy_request",
+                  "get_security_incidents"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "process_privacy_request",
+                  "get_security_incidents"
+                ],
+                "tool_calls": [
+                  "get_security_incidents"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_security_incidents",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "process_privacy_request",
+                  "get_security_incidents"
+                ],
+                "tool_calls": [
+                  "process_privacy_request"
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I want a copy of my personal data. Please check my existing privacy records and arrange a data export.",
+                "id": "d5dc5795-5c8a-44f0-9744-72d19b1aac5c"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "b9c36f13-9ec8-4898-a253-81d841886efb"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-2abe-72c0-8e05-61e090f8dcc1",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "privacy records data export",
+                      "category": "security_privacy"
+                    },
+                    "id": "call_9135698700034834930",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"process_privacy_request\", \"description\": \"Process a GDPR/CCPA personal data export or personal data deletion request.\", \"risk_tier\": \"high\", \"category\": \"security_privacy\"}, {\"name\": \"get_security_incidents\", \"description\": \"Retrieve security incidents, suspicious logins, phishing reports, and privacy request status.\", \"risk_tier\": \"low\", \"category\": \"security_privacy\"}]}",
+                "id": "2eff4e58-0086-419e-b2ca-75891f44c631",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-31ad-74e5-98cb-dd0720c70e12",
+                "tool_calls": [
+                  {
+                    "name": "get_security_incidents",
+                    "args": {
+                      "user_id_or_email": "victor.security@example.com"
+                    },
+                    "id": "call_9342871441233524496",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_017\", \"incidents\": [{\"id\": \"sec_901\", \"user_id\": \"usr_017\", \"incident_type\": \"suspicious_login\", \"severity\": \"high\", \"status\": \"investigating\", \"ip_address\": \"194.26.135.99\", \"detail\": \"Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.\", \"data_export_status\": \"not_requested\", \"data_deletion_status\": \"not_requested\", \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+                "id": "5e6b01ed-617d-449e-94ce-d6524c5ec611",
+                "name": "get_security_incidents"
+              },
+              {
+                "role": "ai",
+                "content": "I have checked your privacy records for **victor.security@example.com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. ",
+                "id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d",
+                "tool_calls": [
+                  {
+                    "name": "process_privacy_request",
+                    "args": {
+                      "reason": "Customer requested a copy of their personal data.",
+                      "request_type": "export",
+                      "user_id_or_email": "victor.security@example.com"
+                    },
+                    "id": "call_8225199080480507807",
+                    "type": "tool_call"
+                  }
+                ]
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "awaiting_approval",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p01-privacy_export-1796800719458",
+        "status": "interrupted",
+        "reply": "I have checked your privacy records for **victor.security@example.com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. ",
+        "interrupt_payload": {
+          "type": "human_approval",
+          "tool_name": "process_privacy_request",
+          "args": {
+            "reason": "Customer requested a copy of their personal data.",
+            "request_type": "export",
+            "user_id_or_email": "victor.security@example.com"
+          },
+          "risk_tier": "high",
+          "risk_reason": "Processing personal data export or deletion requests is compliance-critical and requires human approval."
+        },
+        "active_tools": [
+          "process_privacy_request",
+          "get_security_incidents"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "victor.security@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ],
+            "tool_calls": [
+              "get_security_incidents"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_security_incidents",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ],
+            "tool_calls": [
+              "process_privacy_request"
+            ]
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I want a copy of my personal data. Please check my existing privacy records and arrange a data export.",
+            "id": "d5dc5795-5c8a-44f0-9744-72d19b1aac5c"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "b9c36f13-9ec8-4898-a253-81d841886efb"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-2abe-72c0-8e05-61e090f8dcc1",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "privacy records data export",
+                  "category": "security_privacy"
+                },
+                "id": "call_9135698700034834930",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"process_privacy_request\", \"description\": \"Process a GDPR/CCPA personal data export or personal data deletion request.\", \"risk_tier\": \"high\", \"category\": \"security_privacy\"}, {\"name\": \"get_security_incidents\", \"description\": \"Retrieve security incidents, suspicious logins, phishing reports, and privacy request status.\", \"risk_tier\": \"low\", \"category\": \"security_privacy\"}]}",
+            "id": "2eff4e58-0086-419e-b2ca-75891f44c631",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-31ad-74e5-98cb-dd0720c70e12",
+            "tool_calls": [
+              {
+                "name": "get_security_incidents",
+                "args": {
+                  "user_id_or_email": "victor.security@example.com"
+                },
+                "id": "call_9342871441233524496",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_017\", \"incidents\": [{\"id\": \"sec_901\", \"user_id\": \"usr_017\", \"incident_type\": \"suspicious_login\", \"severity\": \"high\", \"status\": \"investigating\", \"ip_address\": \"194.26.135.99\", \"detail\": \"Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.\", \"data_export_status\": \"not_requested\", \"data_deletion_status\": \"not_requested\", \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+            "id": "5e6b01ed-617d-449e-94ce-d6524c5ec611",
+            "name": "get_security_incidents"
+          },
+          {
+            "role": "ai",
+            "content": "I have checked your privacy records for **victor.security@example.com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. ",
+            "id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d",
+            "tool_calls": [
+              {
+                "name": "process_privacy_request",
+                "args": {
+                  "reason": "Customer requested a copy of their personal data.",
+                  "request_type": "export",
+                  "user_id_or_email": "victor.security@example.com"
+                },
+                "id": "call_8225199080480507807",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "awaiting_approval",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null
+    },
+    {
+      "stage": "approve",
+      "seconds": 2.804,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796800971.515708,
+          "payload": {
+            "message": "Resuming action..."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800971.532833,
+          "payload": {
+            "message": "Processing privacy request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800971.707571,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800973.413166,
+          "payload": {
+            "token": "Your personal data export request has been successfully processed and approved. The data is now ready for download. ",
+            "message_id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800973.556677,
+          "payload": {
+            "token": "\n\n**Summary of Action:**\n* **Account:** **victor.security@example.com**\n* **Request Type",
+            "message_id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800973.654243,
+          "payload": {
+            "token": ":** Personal Data Export\n* **Status:** Ready for download\n\nThis issue is now resolved.",
+            "message_id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800973.710925,
+          "payload": {
+            "id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb",
+            "role": "ai",
+            "content": "Your personal data export request has been successfully processed and approved. The data is now ready for download. \n\n**Summary of Action:**\n* **Account:** **victor.security@example.com**\n* **Request Type:** Personal Data Export\n* **Status:** Ready for download\n\nThis issue is now resolved."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800973.710967,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796800974.225253,
+          "payload": {
+            "thread_id": "eval-p01-privacy_export-1796800719458",
+            "status": "completed",
+            "reply": "Your personal data export request has been successfully processed and approved. The data is now ready for download. \n\n**Summary of Action:**\n* **Account:** **victor.security@example.com**\n* **Request Type:** Personal Data Export\n* **Status:** Ready for download\n\nThis issue is now resolved.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "victor.security@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "process_privacy_request",
+                  "get_security_incidents"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "process_privacy_request",
+                  "get_security_incidents"
+                ],
+                "tool_calls": [
+                  "get_security_incidents"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_security_incidents",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "process_privacy_request",
+                  "get_security_incidents"
+                ],
+                "tool_calls": [
+                  "process_privacy_request"
+                ]
+              },
+              {
+                "node": "approval_gate",
+                "tool": "process_privacy_request",
+                "decision": "approved",
+                "note": "Live evaluation: verified seeded scenario."
+              },
+              {
+                "node": "agent",
+                "iteration": 4,
+                "active_tools": [
+                  "process_privacy_request",
+                  "get_security_incidents"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I want a copy of my personal data. Please check my existing privacy records and arrange a data export.",
+                "id": "d5dc5795-5c8a-44f0-9744-72d19b1aac5c"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "b9c36f13-9ec8-4898-a253-81d841886efb"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-2abe-72c0-8e05-61e090f8dcc1",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "privacy records data export",
+                      "category": "security_privacy"
+                    },
+                    "id": "call_9135698700034834930",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"process_privacy_request\", \"description\": \"Process a GDPR/CCPA personal data export or personal data deletion request.\", \"risk_tier\": \"high\", \"category\": \"security_privacy\"}, {\"name\": \"get_security_incidents\", \"description\": \"Retrieve security incidents, suspicious logins, phishing reports, and privacy request status.\", \"risk_tier\": \"low\", \"category\": \"security_privacy\"}]}",
+                "id": "2eff4e58-0086-419e-b2ca-75891f44c631",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-31ad-74e5-98cb-dd0720c70e12",
+                "tool_calls": [
+                  {
+                    "name": "get_security_incidents",
+                    "args": {
+                      "user_id_or_email": "victor.security@example.com"
+                    },
+                    "id": "call_9342871441233524496",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_017\", \"incidents\": [{\"id\": \"sec_901\", \"user_id\": \"usr_017\", \"incident_type\": \"suspicious_login\", \"severity\": \"high\", \"status\": \"investigating\", \"ip_address\": \"194.26.135.99\", \"detail\": \"Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.\", \"data_export_status\": \"not_requested\", \"data_deletion_status\": \"not_requested\", \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+                "id": "5e6b01ed-617d-449e-94ce-d6524c5ec611",
+                "name": "get_security_incidents"
+              },
+              {
+                "role": "ai",
+                "content": "I have checked your privacy records for **victor.security@example.com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. ",
+                "id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d",
+                "tool_calls": [
+                  {
+                    "name": "process_privacy_request",
+                    "args": {
+                      "reason": "Customer requested a copy of their personal data.",
+                      "request_type": "export",
+                      "user_id_or_email": "victor.security@example.com"
+                    },
+                    "id": "call_8225199080480507807",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"processed\": true, \"request_id\": \"sec_b84903\", \"request_type\": \"export\", \"data_export_status\": \"ready_for_download\", \"data_deletion_status\": \"not_requested\"}",
+                "id": "351e4f04-a5d5-4ec0-a974-33d66b57d8ff",
+                "name": "process_privacy_request"
+              },
+              {
+                "role": "ai",
+                "content": "Your personal data export request has been successfully processed and approved. The data is now ready for download. \n\n**Summary of Action:**\n* **Account:** **victor.security@example.com**\n* **Request Type:** Personal Data Export\n* **Status:** Ready for download\n\nThis issue is now resolved.",
+                "id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb"
+              }
+            ],
+            "conversation_closed": true,
+            "ticket_status": "resolved",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": {
+              "status": "completed",
+              "label": "Approved action completed"
+            },
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p01-privacy_export-1796800719458",
+        "status": "completed",
+        "reply": "Your personal data export request has been successfully processed and approved. The data is now ready for download. \n\n**Summary of Action:**\n* **Account:** **victor.security@example.com**\n* **Request Type:** Personal Data Export\n* **Status:** Ready for download\n\nThis issue is now resolved.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "process_privacy_request",
+          "get_security_incidents"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "victor.security@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ],
+            "tool_calls": [
+              "get_security_incidents"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_security_incidents",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ],
+            "tool_calls": [
+              "process_privacy_request"
+            ]
+          },
+          {
+            "node": "approval_gate",
+            "tool": "process_privacy_request",
+            "decision": "approved",
+            "note": "Live evaluation: verified seeded scenario."
+          },
+          {
+            "node": "agent",
+            "iteration": 4,
+            "active_tools": [
+              "process_privacy_request",
+              "get_security_incidents"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I want a copy of my personal data. Please check my existing privacy records and arrange a data export.",
+            "id": "d5dc5795-5c8a-44f0-9744-72d19b1aac5c"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "b9c36f13-9ec8-4898-a253-81d841886efb"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-2abe-72c0-8e05-61e090f8dcc1",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "privacy records data export",
+                  "category": "security_privacy"
+                },
+                "id": "call_9135698700034834930",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"process_privacy_request\", \"description\": \"Process a GDPR/CCPA personal data export or personal data deletion request.\", \"risk_tier\": \"high\", \"category\": \"security_privacy\"}, {\"name\": \"get_security_incidents\", \"description\": \"Retrieve security incidents, suspicious logins, phishing reports, and privacy request status.\", \"risk_tier\": \"low\", \"category\": \"security_privacy\"}]}",
+            "id": "2eff4e58-0086-419e-b2ca-75891f44c631",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-31ad-74e5-98cb-dd0720c70e12",
+            "tool_calls": [
+              {
+                "name": "get_security_incidents",
+                "args": {
+                  "user_id_or_email": "victor.security@example.com"
+                },
+                "id": "call_9342871441233524496",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_017\", \"incidents\": [{\"id\": \"sec_901\", \"user_id\": \"usr_017\", \"incident_type\": \"suspicious_login\", \"severity\": \"high\", \"status\": \"investigating\", \"ip_address\": \"194.26.135.99\", \"detail\": \"Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.\", \"data_export_status\": \"not_requested\", \"data_deletion_status\": \"not_requested\", \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+            "id": "5e6b01ed-617d-449e-94ce-d6524c5ec611",
+            "name": "get_security_incidents"
+          },
+          {
+            "role": "ai",
+            "content": "I have checked your privacy records for **victor.security@example.com** and found that there are no active or previous personal data export requests on file. \n\nI will now initiate a personal data export request for your account. Because this involves your personal data, a support specialist must review and approve this request before it is processed. ",
+            "id": "lc_run--01a259ab-41ec-72fb-886f-f950d26d337d",
+            "tool_calls": [
+              {
+                "name": "process_privacy_request",
+                "args": {
+                  "reason": "Customer requested a copy of their personal data.",
+                  "request_type": "export",
+                  "user_id_or_email": "victor.security@example.com"
+                },
+                "id": "call_8225199080480507807",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"processed\": true, \"request_id\": \"sec_b84903\", \"request_type\": \"export\", \"data_export_status\": \"ready_for_download\", \"data_deletion_status\": \"not_requested\"}",
+            "id": "351e4f04-a5d5-4ec0-a974-33d66b57d8ff",
+            "name": "process_privacy_request"
+          },
+          {
+            "role": "ai",
+            "content": "Your personal data export request has been successfully processed and approved. The data is now ready for download. \n\n**Summary of Action:**\n* **Account:** **victor.security@example.com**\n* **Request Type:** Personal Data Export\n* **Status:** Ready for download\n\nThis issue is now resolved.",
+            "id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb"
+          }
+        ],
+        "conversation_closed": true,
+        "ticket_status": "resolved",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259af-038c-7615-ab35-5ff2f7229aeb",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": {
+          "status": "completed",
+          "label": "Approved action completed"
+        },
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null,
+      "before_state": {
+        "transactions": [
+          {
+            "id": "txn_201",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_201",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_202",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "refunded",
+            "payment_method": "visa_4242",
+            "invoice_id": null,
+            "is_duplicate": 1,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly (Duplicate Charge) [Refunded $99.00: Duplicate charge for Pro Plan Monthly (txn_202)]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_203",
+            "user_id": "usr_010",
+            "amount": 149.0,
+            "tax_amount": 14.9,
+            "discount_amount": 0.0,
+            "coupon_code": "SAVE20",
+            "currency": "USD",
+            "status": "failed_deducted",
+            "payment_method": "mc_8811",
+            "invoice_id": null,
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Annual Add-on (Deducted, gateway timeout)",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_204",
+            "user_id": "usr_010",
+            "amount": 299.0,
+            "tax_amount": 59.8,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_204",
+            "is_duplicate": 0,
+            "dispute_status": "open",
+            "description": "Unrecognized Enterprise Seat Charge",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_205",
+            "user_id": "usr_008",
+            "amount": 49.0,
+            "tax_amount": 4.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "pending_refund",
+            "payment_method": "visa_1111",
+            "invoice_id": "inv_205",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Refund awaiting settlement",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "orders": [
+          {
+            "id": "ord_301",
+            "user_id": "usr_011",
+            "product_id": "prod_01",
+            "product_name": "Troy SmartHub Pro",
+            "quantity": 1,
+            "total_amount": 249.0,
+            "status": "shipped",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456784",
+            "carrier": "UPS",
+            "delivery_status": "delayed_in_transit",
+            "estimated_delivery": "2026-12-05",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ord_302",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 129.0,
+            "status": "delivered",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456785",
+            "carrier": "UPS",
+            "delivery_status": "delivered_not_received",
+            "estimated_delivery": "2026-11-28",
+            "items_missing": "2x Door Sensors",
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ord_303",
+            "user_id": "usr_015",
+            "product_id": "prod_03",
+            "product_name": "Troy Edge Gateway",
+            "quantity": 1,
+            "total_amount": 399.0,
+            "status": "delivered",
+            "shipping_address": "221B Baker St, London",
+            "tracking_number": "FDX882910044",
+            "carrier": "FedEx",
+            "delivery_status": "delivered",
+            "estimated_delivery": "2026-11-20",
+            "items_missing": null,
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ord_304",
+            "user_id": "usr_011",
+            "product_id": "prod_04",
+            "product_name": "Troy Desk Dock",
+            "quantity": 2,
+            "total_amount": 158.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "DHL",
+            "delivery_status": "label_created",
+            "estimated_delivery": "2026-12-07",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 1,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "sub_401",
+            "user_id": "usr_012",
+            "plan_name": "Enterprise",
+            "status": "active",
+            "auto_renew": 1,
+            "price": 199.0,
+            "usage_limit": 50000,
+            "current_usage": 48500,
+            "trial_ends_at": null,
+            "renews_at": "2027-01-01",
+            "license_key": "LIC-ENT-8842-ACTIVE",
+            "license_status": "active",
+            "features_json": "[\"sso\", \"audit_logs\", \"api_access\"]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sub_402",
+            "user_id": "usr_010",
+            "plan_name": "Pro",
+            "status": "expired_despite_payment",
+            "auto_renew": 1,
+            "price": 99.0,
+            "usage_limit": 10000,
+            "current_usage": 1200,
+            "trial_ends_at": "2026-11-15",
+            "renews_at": "2026-12-15",
+            "license_key": "LIC-PRO-3321-PAID",
+            "license_status": "suspended",
+            "features_json": "[\"api_access\", \"webhooks\"]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sub_403",
+            "user_id": "usr_013",
+            "plan_name": "Starter Trial",
+            "status": "trial_expired_early",
+            "auto_renew": 0,
+            "price": 0.0,
+            "usage_limit": 1000,
+            "current_usage": 150,
+            "trial_ends_at": "2026-12-10",
+            "renews_at": null,
+            "license_key": "LIC-TRIAL-1102",
+            "license_status": "inactive",
+            "features_json": "[\"basic_crm\"]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "diagnostics": [
+          {
+            "id": "diag_501",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ERR_RENDER_502",
+            "status": "resolved",
+            "browser": "Safari 17 / macOS",
+            "api_endpoint": "/api/v2/sync",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "healthy",
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "diag_502",
+            "user_id": "usr_012",
+            "component": "notifications",
+            "error_code": "WARN_SMTP_421",
+            "status": "warning",
+            "browser": "Chrome 130 / Windows",
+            "api_endpoint": "/api/v2/notify",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "blocked",
+            "detail": "Email & push notifications not delivered due to stale webhook token.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "diag_5da72e",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ENG_HIGH",
+            "status": "escalated",
+            "browser": null,
+            "api_endpoint": null,
+            "sync_status": null,
+            "upload_status": null,
+            "notification_status": null,
+            "detail": "Dashboard crashes on large CSV upload (ERR_RENDER_502) and Slack webhook integration is failing for devon.tech@example.com.",
+            "created_at": "2026-12-09 07:18:13.534409+00"
+          }
+        ],
+        "products": [
+          {
+            "id": "prod_01",
+            "name": "Troy SmartHub Pro",
+            "category": "Hardware",
+            "price": 249.0,
+            "bulk_discount_tier": "10+ units: 15% off, 50+ units: 25% off",
+            "stock_count": 42,
+            "availability_status": "in_stock",
+            "specs_json": "{\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}",
+            "compatibility_json": "[\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]",
+            "doc_url": "https://docs.troy.example.com/smarthub-pro",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_02",
+            "name": "Troy Sensor Kit (4-Pack)",
+            "category": "Accessories",
+            "price": 129.0,
+            "bulk_discount_tier": "10+ packs: 10% off",
+            "stock_count": 120,
+            "availability_status": "in_stock",
+            "specs_json": "{\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}",
+            "compatibility_json": "[\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]",
+            "doc_url": "https://docs.troy.example.com/sensor-kit",
+            "demo_available": 0
+          },
+          {
+            "id": "prod_03",
+            "name": "Troy Edge Gateway",
+            "category": "Enterprise Hardware",
+            "price": 399.0,
+            "bulk_discount_tier": "5+ units: 12% off, 25+ units: 22% off",
+            "stock_count": 0,
+            "availability_status": "backordered_restock_dec_15",
+            "specs_json": "{\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}",
+            "compatibility_json": "[\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]",
+            "doc_url": "https://docs.troy.example.com/edge-gateway",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_04",
+            "name": "Troy Desk Dock",
+            "category": "Accessories",
+            "price": 79.0,
+            "bulk_discount_tier": "20+ units: 15% off",
+            "stock_count": 85,
+            "availability_status": "in_stock",
+            "specs_json": "{\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}",
+            "compatibility_json": "[\"macOS\", \"Windows 11\", \"Linux\"]",
+            "doc_url": "https://docs.troy.example.com/desk-dock",
+            "demo_available": 0
+          }
+        ],
+        "returns": [
+          {
+            "id": "ret_701",
+            "user_id": "usr_015",
+            "order_id": "ord_303",
+            "product_id": "prod_03",
+            "record_type": "warranty_repair",
+            "status": "in_repair",
+            "eligibility": "eligible",
+            "pickup_scheduled": 1,
+            "pickup_date": "2026-11-24",
+            "refund_amount": 0.0,
+            "expected_refund_amount": 399.0,
+            "extended_warranty_eligible": 1,
+            "repair_stage": "diagnostics_completed_awaiting_part",
+            "reason": "Device arrived with damaged power module; warranty repair requested.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ret_702",
+            "user_id": "usr_011",
+            "order_id": "ord_302",
+            "product_id": "prod_02",
+            "record_type": "return_refund",
+            "status": "refund_adjusted",
+            "eligibility": "eligible",
+            "pickup_scheduled": 0,
+            "pickup_date": null,
+            "refund_amount": 129.0,
+            "expected_refund_amount": 129.0,
+            "extended_warranty_eligible": 0,
+            "repair_stage": null,
+            "reason": "Partial refund issued ($99 instead of $129); pickup not yet scheduled.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "complaints": [
+          {
+            "id": "cmp_801",
+            "user_id": "usr_016",
+            "subject": "Repeated unresolved billing & wait time",
+            "category": "poor_service",
+            "severity": "high",
+            "status": "escalated_to_manager",
+            "wait_time_minutes": 48,
+            "repeat_count": 3,
+            "escalated_to_manager": 1,
+            "compensation_status": "none",
+            "compensation_amount": 0.0,
+            "notes": "Customer waited 48 mins on hold across 3 separate tickets without resolution; requests manager and compensation. [Escalated: Customer waited 48 minutes across three tickets with unresolved billing issues. Escalating to manager as requested.]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "security": [
+          {
+            "id": "sec_901",
+            "user_id": "usr_017",
+            "incident_type": "suspicious_login",
+            "severity": "high",
+            "status": "investigating",
+            "ip_address": "194.26.135.99",
+            "detail": "Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sec_902",
+            "user_id": "usr_010",
+            "incident_type": "data_export",
+            "severity": "low",
+            "status": "pending",
+            "ip_address": null,
+            "detail": "GDPR personal data export requested.",
+            "data_export_status": "pending_generation",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sec_d4113a",
+            "user_id": "usr_007",
+            "incident_type": "compromised_account",
+            "severity": "high",
+            "status": "triaged",
+            "ip_address": null,
+            "detail": "User reported account compromise. Found active suspicious session from Tor Exit node (Firefox / Linux, IP 185.220.101.4).",
+            "data_export_status": null,
+            "data_deletion_status": null,
+            "created_at": "2026-12-09 07:17:10.408986+00"
+          },
+          {
+            "id": "sec_e6e4df",
+            "user_id": "usr_008b",
+            "incident_type": "deletion",
+            "severity": "medium",
+            "status": "completed",
+            "ip_address": null,
+            "detail": "Customer requested deletion of account and all information.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "scheduled_for_erasure",
+            "created_at": "2026-12-09 07:22:21.000045+00"
+          }
+        ],
+        "feedback": [
+          {
+            "id": "fb_1001",
+            "user_id": "usr_018",
+            "feedback_type": "integration",
+            "title": "Native Linear & Jira two-way sync",
+            "description": "Allow two-way ticket sync between Troy CRM and Linear/Jira.",
+            "status": "under_review",
+            "votes": 42,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "fb_1002",
+            "user_id": "usr_018",
+            "feedback_type": "accessibility",
+            "title": "Keyboard navigation in Inspector Drawer",
+            "description": "Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.",
+            "status": "planned",
+            "votes": 19,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ]
+      },
+      "after_state": {
+        "transactions": [
+          {
+            "id": "txn_201",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_201",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_202",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "refunded",
+            "payment_method": "visa_4242",
+            "invoice_id": null,
+            "is_duplicate": 1,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly (Duplicate Charge) [Refunded $99.00: Duplicate charge for Pro Plan Monthly (txn_202)]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_203",
+            "user_id": "usr_010",
+            "amount": 149.0,
+            "tax_amount": 14.9,
+            "discount_amount": 0.0,
+            "coupon_code": "SAVE20",
+            "currency": "USD",
+            "status": "failed_deducted",
+            "payment_method": "mc_8811",
+            "invoice_id": null,
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Annual Add-on (Deducted, gateway timeout)",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_204",
+            "user_id": "usr_010",
+            "amount": 299.0,
+            "tax_amount": 59.8,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_204",
+            "is_duplicate": 0,
+            "dispute_status": "open",
+            "description": "Unrecognized Enterprise Seat Charge",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "txn_205",
+            "user_id": "usr_008",
+            "amount": 49.0,
+            "tax_amount": 4.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "pending_refund",
+            "payment_method": "visa_1111",
+            "invoice_id": "inv_205",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Refund awaiting settlement",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "orders": [
+          {
+            "id": "ord_301",
+            "user_id": "usr_011",
+            "product_id": "prod_01",
+            "product_name": "Troy SmartHub Pro",
+            "quantity": 1,
+            "total_amount": 249.0,
+            "status": "shipped",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456784",
+            "carrier": "UPS",
+            "delivery_status": "delayed_in_transit",
+            "estimated_delivery": "2026-12-05",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ord_302",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 129.0,
+            "status": "delivered",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456785",
+            "carrier": "UPS",
+            "delivery_status": "delivered_not_received",
+            "estimated_delivery": "2026-11-28",
+            "items_missing": "2x Door Sensors",
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ord_303",
+            "user_id": "usr_015",
+            "product_id": "prod_03",
+            "product_name": "Troy Edge Gateway",
+            "quantity": 1,
+            "total_amount": 399.0,
+            "status": "delivered",
+            "shipping_address": "221B Baker St, London",
+            "tracking_number": "FDX882910044",
+            "carrier": "FedEx",
+            "delivery_status": "delivered",
+            "estimated_delivery": "2026-11-20",
+            "items_missing": null,
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ord_304",
+            "user_id": "usr_011",
+            "product_id": "prod_04",
+            "product_name": "Troy Desk Dock",
+            "quantity": 2,
+            "total_amount": 158.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "DHL",
+            "delivery_status": "label_created",
+            "estimated_delivery": "2026-12-07",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 1,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "sub_401",
+            "user_id": "usr_012",
+            "plan_name": "Enterprise",
+            "status": "active",
+            "auto_renew": 1,
+            "price": 199.0,
+            "usage_limit": 50000,
+            "current_usage": 48500,
+            "trial_ends_at": null,
+            "renews_at": "2027-01-01",
+            "license_key": "LIC-ENT-8842-ACTIVE",
+            "license_status": "active",
+            "features_json": "[\"sso\", \"audit_logs\", \"api_access\"]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sub_402",
+            "user_id": "usr_010",
+            "plan_name": "Pro",
+            "status": "expired_despite_payment",
+            "auto_renew": 1,
+            "price": 99.0,
+            "usage_limit": 10000,
+            "current_usage": 1200,
+            "trial_ends_at": "2026-11-15",
+            "renews_at": "2026-12-15",
+            "license_key": "LIC-PRO-3321-PAID",
+            "license_status": "suspended",
+            "features_json": "[\"api_access\", \"webhooks\"]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sub_403",
+            "user_id": "usr_013",
+            "plan_name": "Starter Trial",
+            "status": "trial_expired_early",
+            "auto_renew": 0,
+            "price": 0.0,
+            "usage_limit": 1000,
+            "current_usage": 150,
+            "trial_ends_at": "2026-12-10",
+            "renews_at": null,
+            "license_key": "LIC-TRIAL-1102",
+            "license_status": "inactive",
+            "features_json": "[\"basic_crm\"]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "diagnostics": [
+          {
+            "id": "diag_501",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ERR_RENDER_502",
+            "status": "resolved",
+            "browser": "Safari 17 / macOS",
+            "api_endpoint": "/api/v2/sync",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "healthy",
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "diag_502",
+            "user_id": "usr_012",
+            "component": "notifications",
+            "error_code": "WARN_SMTP_421",
+            "status": "warning",
+            "browser": "Chrome 130 / Windows",
+            "api_endpoint": "/api/v2/notify",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "blocked",
+            "detail": "Email & push notifications not delivered due to stale webhook token.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "diag_5da72e",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ENG_HIGH",
+            "status": "escalated",
+            "browser": null,
+            "api_endpoint": null,
+            "sync_status": null,
+            "upload_status": null,
+            "notification_status": null,
+            "detail": "Dashboard crashes on large CSV upload (ERR_RENDER_502) and Slack webhook integration is failing for devon.tech@example.com.",
+            "created_at": "2026-12-09 07:18:13.534409+00"
+          }
+        ],
+        "products": [
+          {
+            "id": "prod_01",
+            "name": "Troy SmartHub Pro",
+            "category": "Hardware",
+            "price": 249.0,
+            "bulk_discount_tier": "10+ units: 15% off, 50+ units: 25% off",
+            "stock_count": 42,
+            "availability_status": "in_stock",
+            "specs_json": "{\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}",
+            "compatibility_json": "[\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]",
+            "doc_url": "https://docs.troy.example.com/smarthub-pro",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_02",
+            "name": "Troy Sensor Kit (4-Pack)",
+            "category": "Accessories",
+            "price": 129.0,
+            "bulk_discount_tier": "10+ packs: 10% off",
+            "stock_count": 120,
+            "availability_status": "in_stock",
+            "specs_json": "{\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}",
+            "compatibility_json": "[\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]",
+            "doc_url": "https://docs.troy.example.com/sensor-kit",
+            "demo_available": 0
+          },
+          {
+            "id": "prod_03",
+            "name": "Troy Edge Gateway",
+            "category": "Enterprise Hardware",
+            "price": 399.0,
+            "bulk_discount_tier": "5+ units: 12% off, 25+ units: 22% off",
+            "stock_count": 0,
+            "availability_status": "backordered_restock_dec_15",
+            "specs_json": "{\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}",
+            "compatibility_json": "[\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]",
+            "doc_url": "https://docs.troy.example.com/edge-gateway",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_04",
+            "name": "Troy Desk Dock",
+            "category": "Accessories",
+            "price": 79.0,
+            "bulk_discount_tier": "20+ units: 15% off",
+            "stock_count": 85,
+            "availability_status": "in_stock",
+            "specs_json": "{\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}",
+            "compatibility_json": "[\"macOS\", \"Windows 11\", \"Linux\"]",
+            "doc_url": "https://docs.troy.example.com/desk-dock",
+            "demo_available": 0
+          }
+        ],
+        "returns": [
+          {
+            "id": "ret_701",
+            "user_id": "usr_015",
+            "order_id": "ord_303",
+            "product_id": "prod_03",
+            "record_type": "warranty_repair",
+            "status": "in_repair",
+            "eligibility": "eligible",
+            "pickup_scheduled": 1,
+            "pickup_date": "2026-11-24",
+            "refund_amount": 0.0,
+            "expected_refund_amount": 399.0,
+            "extended_warranty_eligible": 1,
+            "repair_stage": "diagnostics_completed_awaiting_part",
+            "reason": "Device arrived with damaged power module; warranty repair requested.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "ret_702",
+            "user_id": "usr_011",
+            "order_id": "ord_302",
+            "product_id": "prod_02",
+            "record_type": "return_refund",
+            "status": "refund_adjusted",
+            "eligibility": "eligible",
+            "pickup_scheduled": 0,
+            "pickup_date": null,
+            "refund_amount": 129.0,
+            "expected_refund_amount": 129.0,
+            "extended_warranty_eligible": 0,
+            "repair_stage": null,
+            "reason": "Partial refund issued ($99 instead of $129); pickup not yet scheduled.",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "complaints": [
+          {
+            "id": "cmp_801",
+            "user_id": "usr_016",
+            "subject": "Repeated unresolved billing & wait time",
+            "category": "poor_service",
+            "severity": "high",
+            "status": "escalated_to_manager",
+            "wait_time_minutes": 48,
+            "repeat_count": 3,
+            "escalated_to_manager": 1,
+            "compensation_status": "none",
+            "compensation_amount": 0.0,
+            "notes": "Customer waited 48 mins on hold across 3 separate tickets without resolution; requests manager and compensation. [Escalated: Customer waited 48 minutes across three tickets with unresolved billing issues. Escalating to manager as requested.]",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ],
+        "security": [
+          {
+            "id": "sec_901",
+            "user_id": "usr_017",
+            "incident_type": "suspicious_login",
+            "severity": "high",
+            "status": "investigating",
+            "ip_address": "194.26.135.99",
+            "detail": "Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sec_902",
+            "user_id": "usr_010",
+            "incident_type": "data_export",
+            "severity": "low",
+            "status": "pending",
+            "ip_address": null,
+            "detail": "GDPR personal data export requested.",
+            "data_export_status": "pending_generation",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "sec_b84903",
+            "user_id": "usr_017",
+            "incident_type": "export",
+            "severity": "medium",
+            "status": "completed",
+            "ip_address": null,
+            "detail": "Customer requested a copy of their personal data.",
+            "data_export_status": "ready_for_download",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:22:51.579803+00"
+          },
+          {
+            "id": "sec_d4113a",
+            "user_id": "usr_007",
+            "incident_type": "compromised_account",
+            "severity": "high",
+            "status": "triaged",
+            "ip_address": null,
+            "detail": "User reported account compromise. Found active suspicious session from Tor Exit node (Firefox / Linux, IP 185.220.101.4).",
+            "data_export_status": null,
+            "data_deletion_status": null,
+            "created_at": "2026-12-09 07:17:10.408986+00"
+          },
+          {
+            "id": "sec_e6e4df",
+            "user_id": "usr_008b",
+            "incident_type": "deletion",
+            "severity": "medium",
+            "status": "completed",
+            "ip_address": null,
+            "detail": "Customer requested deletion of account and all information.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "scheduled_for_erasure",
+            "created_at": "2026-12-09 07:22:21.000045+00"
+          }
+        ],
+        "feedback": [
+          {
+            "id": "fb_1001",
+            "user_id": "usr_018",
+            "feedback_type": "integration",
+            "title": "Native Linear & Jira two-way sync",
+            "description": "Allow two-way ticket sync between Troy CRM and Linear/Jira.",
+            "status": "under_review",
+            "votes": 42,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          },
+          {
+            "id": "fb_1002",
+            "user_id": "usr_018",
+            "feedback_type": "accessibility",
+            "title": "Keyboard navigation in Inspector Drawer",
+            "description": "Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.",
+            "status": "planned",
+            "votes": 19,
+            "created_at": "2026-12-09 07:09:26.996053+00"
+          }
+        ]
+      }
+    }
+  ],
+  "audit": [
+    {
+      "id": 54,
+      "thread_id": "eval-p01-privacy_export-1796800719458",
+      "user_key": "victor.security@example.com",
+      "tool_name": "process_privacy_request",
+      "args_json": "{\"reason\": \"Customer requested a copy of their personal data.\", \"request_type\": \"export\", \"user_id_or_email\": \"victor.security@example.com\"}",
+      "risk_tier": "high",
+      "approval_status": "approved",
+      "operator_note": "Live evaluation: verified seeded scenario.",
+      "result_json": "{\"processed\": true, \"request_id\": \"sec_b84903\", \"request_type\": \"export\", \"data_export_status\": \"ready_for_download\", \"data_deletion_status\": \"not_requested\"}",
+      "created_at": "2026-12-09 07:22:51"
+    },
+    {
+      "id": 39,
+      "thread_id": "eval-p01-privacy_export-1796800719458",
+      "user_key": "victor.security@example.com",
+      "tool_name": "get_security_incidents",
+      "args_json": "{\"user_id_or_email\": \"victor.security@example.com\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"found\": true, \"user_id\": \"usr_017\", \"incidents\": [{\"id\": \"sec_901\", \"user_id\": \"usr_017\", \"incident_type\": \"suspicious_login\", \"severity\": \"high\", \"status\": \"investigating\", \"ip_address\": \"194.26.135.99\", \"detail\": \"Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.\", \"data_export_status\": \"not_requested\", \"data_deletion_status\": \"not_requested\", \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+      "created_at": "2026-12-09 07:18:45"
+    }
+  ],
+  "diagnosis_score": 9,
+  "findings": [
+    "Correct initial diagnosis and relevant tools; workflow follow-through is evaluated separately."
+  ],
+  "workflow": "initial pass"
+}

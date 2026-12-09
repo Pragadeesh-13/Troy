@@ -1,0 +1,1075 @@
+{
+  "case": {
+    "id": "operator_takeover",
+    "user_id": "usr_014",
+    "email": "nina.product@example.com",
+    "prompt": "I need advice choosing hardware for my business.",
+    "expected": "Human takeover pauses Troy; customer and support messages sync; resume preserves context."
+  },
+  "thread_id": "eval-p01-operator_takeover-1796800739879",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 22.712,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796800740.874673,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800740.975978,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800742.509847,
+          "payload": {
+            "id": "775bcc4a-4cf5-4ec0-8fd6-cf773cd1c4fd",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800742.509883,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800742.525434,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800742.5971498,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800751.6984599,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800751.70701,
+          "payload": {
+            "message": "Searching the product catalogue"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800751.7860658,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.8363268,
+          "payload": {
+            "token": "I",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.837868,
+          "payload": {
+            "token": " would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### ",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.838979,
+          "payload": {
+            "token": "1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.8398552,
+          "payload": {
+            "token": "In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.840495,
+          "payload": {
+            "token": "\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.841193,
+          "payload": {
+            "token": "\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n*",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.841815,
+          "payload": {
+            "token": " **Bulk Discounts:** 10+ units: 15% off | 50+ units: 2",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.84323,
+          "payload": {
+            "token": "5% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.844378,
+          "payload": {
+            "token": ": prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.8449988,
+          "payload": {
+            "token": "\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:**",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.845678,
+          "payload": {
+            "token": " Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.846219,
+          "payload": {
+            "token": " IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.846772,
+          "payload": {
+            "token": " units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.847193,
+          "payload": {
+            "token": " Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.847691,
+          "payload": {
+            "token": "In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.848165,
+          "payload": {
+            "token": "\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.848667,
+          "payload": {
+            "token": "\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10%",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.849196,
+          "payload": {
+            "token": " off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.849387,
+          "payload": {
+            "token": ":** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.8564968,
+          "payload": {
+            "token": " For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.8568761,
+          "payload": {
+            "token": ", Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.8573709,
+          "payload": {
+            "token": "+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.857771,
+          "payload": {
+            "token": " business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.8582861,
+          "payload": {
+            "token": "?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800758.859296,
+          "payload": {
+            "token": "?",
+            "message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800758.863921,
+          "payload": {
+            "id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48",
+            "role": "ai",
+            "content": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800758.867776,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796800762.7792509,
+          "payload": {
+            "thread_id": "eval-p01-operator_takeover-1796800739879",
+            "status": "completed",
+            "reply": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+            "interrupt_payload": null,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "nina.product@example.com",
+                "memories_loaded": 1,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ],
+                "tool_calls": [
+                  "search_products"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_products",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I need advice choosing hardware for my business.",
+                "id": "5d6927f9-a0f5-4568-ac58-f1cebab0e5b5"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "775bcc4a-4cf5-4ec0-8fd6-cf773cd1c4fd"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-7e6c-716b-8a32-707cdcc2c49f",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "category": "product_enquiries",
+                      "query": "product details recommendations specs"
+                    },
+                    "id": "call_4115277931594364236",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+                "id": "981cd0ad-3e5e-4900-b755-1e1069338071",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-84c1-71f6-ba94-c258dab90595",
+                "tool_calls": [
+                  {
+                    "name": "search_products",
+                    "args": {
+                      "query": "Troy"
+                    },
+                    "id": "call_14140301889520218093",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"count\": 4, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_02\", \"name\": \"Troy Sensor Kit (4-Pack)\", \"category\": \"Accessories\", \"price\": 129.0, \"bulk_discount_tier\": \"10+ packs: 10% off\", \"stock_count\": 120, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/sensor-kit\", \"demo_available\": false, \"specs\": {\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}, \"compatibility\": [\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}, {\"id\": \"prod_04\", \"name\": \"Troy Desk Dock\", \"category\": \"Accessories\", \"price\": 79.0, \"bulk_discount_tier\": \"20+ units: 15% off\", \"stock_count\": 85, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/desk-dock\", \"demo_available\": false, \"specs\": {\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}, \"compatibility\": [\"macOS\", \"Windows 11\", \"Linux\"]}]}",
+                "id": "eb57cbb4-2c79-4ecf-b3ea-6c7b7725900c",
+                "name": "search_products"
+              },
+              {
+                "role": "ai",
+                "content": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+                "id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": [
+              "We need standard Troy Cloud integration",
+              "We require AWS and cellular failover",
+              "I'd like to see a demo"
+            ]
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p01-operator_takeover-1796800739879",
+        "status": "completed",
+        "reply": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+        "interrupt_payload": null,
+        "active_tools": [
+          "search_products",
+          "compare_products",
+          "schedule_product_demo"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 1,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": [
+              "search_products"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_products",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I need advice choosing hardware for my business.",
+            "id": "5d6927f9-a0f5-4568-ac58-f1cebab0e5b5"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "775bcc4a-4cf5-4ec0-8fd6-cf773cd1c4fd"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-7e6c-716b-8a32-707cdcc2c49f",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "product_enquiries",
+                  "query": "product details recommendations specs"
+                },
+                "id": "call_4115277931594364236",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+            "id": "981cd0ad-3e5e-4900-b755-1e1069338071",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-84c1-71f6-ba94-c258dab90595",
+            "tool_calls": [
+              {
+                "name": "search_products",
+                "args": {
+                  "query": "Troy"
+                },
+                "id": "call_14140301889520218093",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"count\": 4, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_02\", \"name\": \"Troy Sensor Kit (4-Pack)\", \"category\": \"Accessories\", \"price\": 129.0, \"bulk_discount_tier\": \"10+ packs: 10% off\", \"stock_count\": 120, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/sensor-kit\", \"demo_available\": false, \"specs\": {\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}, \"compatibility\": [\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}, {\"id\": \"prod_04\", \"name\": \"Troy Desk Dock\", \"category\": \"Accessories\", \"price\": 79.0, \"bulk_discount_tier\": \"20+ units: 15% off\", \"stock_count\": 85, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/desk-dock\", \"demo_available\": false, \"specs\": {\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}, \"compatibility\": [\"macOS\", \"Windows 11\", \"Linux\"]}]}",
+            "id": "eb57cbb4-2c79-4ecf-b3ea-6c7b7725900c",
+            "name": "search_products"
+          },
+          {
+            "role": "ai",
+            "content": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+            "id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": [
+          "We need standard Troy Cloud integration",
+          "We require AWS and cellular failover",
+          "I'd like to see a demo"
+        ]
+      },
+      "error": null
+    },
+    {
+      "stage": "paused",
+      "done": {
+        "thread_id": "eval-p01-operator_takeover-1796800739879",
+        "troy_paused": true,
+        "resumed_turn": false
+      }
+    },
+    {
+      "stage": "customer_during_takeover",
+      "seconds": 0.06,
+      "events": [
+        {
+          "event": "done",
+          "at": 1796801053.750956,
+          "payload": {
+            "thread_id": "eval-p01-operator_takeover-1796800739879",
+            "status": "completed",
+            "reply": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+            "interrupt_payload": null,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "nina.product@example.com",
+                "memories_loaded": 1,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ],
+                "tool_calls": [
+                  "search_products"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_products",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I need advice choosing hardware for my business.",
+                "id": "5d6927f9-a0f5-4568-ac58-f1cebab0e5b5"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "775bcc4a-4cf5-4ec0-8fd6-cf773cd1c4fd"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-7e6c-716b-8a32-707cdcc2c49f",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "category": "product_enquiries",
+                      "query": "product details recommendations specs"
+                    },
+                    "id": "call_4115277931594364236",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+                "id": "981cd0ad-3e5e-4900-b755-1e1069338071",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ab-84c1-71f6-ba94-c258dab90595",
+                "tool_calls": [
+                  {
+                    "name": "search_products",
+                    "args": {
+                      "query": "Troy"
+                    },
+                    "id": "call_14140301889520218093",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"count\": 4, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_02\", \"name\": \"Troy Sensor Kit (4-Pack)\", \"category\": \"Accessories\", \"price\": 129.0, \"bulk_discount_tier\": \"10+ packs: 10% off\", \"stock_count\": 120, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/sensor-kit\", \"demo_available\": false, \"specs\": {\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}, \"compatibility\": [\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}, {\"id\": \"prod_04\", \"name\": \"Troy Desk Dock\", \"category\": \"Accessories\", \"price\": 79.0, \"bulk_discount_tier\": \"20+ units: 15% off\", \"stock_count\": 85, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/desk-dock\", \"demo_available\": false, \"specs\": {\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}, \"compatibility\": [\"macOS\", \"Windows 11\", \"Linux\"]}]}",
+                "id": "eb57cbb4-2c79-4ecf-b3ea-6c7b7725900c",
+                "name": "search_products"
+              },
+              {
+                "role": "ai",
+                "content": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+                "id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+              },
+              {
+                "role": "human",
+                "content": "We need 20 HomeKit-compatible hubs. Please do not repeat the product overview.",
+                "id": "44a13863-6475-408c-af43-2ff2edd76d0b"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": true,
+            "streaming_reply": "",
+            "streaming_message_id": null,
+            "streaming_status": "",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p01-operator_takeover-1796800739879",
+        "status": "completed",
+        "reply": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+        "interrupt_payload": null,
+        "active_tools": [
+          "search_products",
+          "compare_products",
+          "schedule_product_demo"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 1,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": [
+              "search_products"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_products",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I need advice choosing hardware for my business.",
+            "id": "5d6927f9-a0f5-4568-ac58-f1cebab0e5b5"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "775bcc4a-4cf5-4ec0-8fd6-cf773cd1c4fd"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-7e6c-716b-8a32-707cdcc2c49f",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "product_enquiries",
+                  "query": "product details recommendations specs"
+                },
+                "id": "call_4115277931594364236",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+            "id": "981cd0ad-3e5e-4900-b755-1e1069338071",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-84c1-71f6-ba94-c258dab90595",
+            "tool_calls": [
+              {
+                "name": "search_products",
+                "args": {
+                  "query": "Troy"
+                },
+                "id": "call_14140301889520218093",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"count\": 4, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_02\", \"name\": \"Troy Sensor Kit (4-Pack)\", \"category\": \"Accessories\", \"price\": 129.0, \"bulk_discount_tier\": \"10+ packs: 10% off\", \"stock_count\": 120, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/sensor-kit\", \"demo_available\": false, \"specs\": {\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}, \"compatibility\": [\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}, {\"id\": \"prod_04\", \"name\": \"Troy Desk Dock\", \"category\": \"Accessories\", \"price\": 79.0, \"bulk_discount_tier\": \"20+ units: 15% off\", \"stock_count\": 85, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/desk-dock\", \"demo_available\": false, \"specs\": {\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}, \"compatibility\": [\"macOS\", \"Windows 11\", \"Linux\"]}]}",
+            "id": "eb57cbb4-2c79-4ecf-b3ea-6c7b7725900c",
+            "name": "search_products"
+          },
+          {
+            "role": "ai",
+            "content": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+            "id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          },
+          {
+            "role": "human",
+            "content": "We need 20 HomeKit-compatible hubs. Please do not repeat the product overview.",
+            "id": "44a13863-6475-408c-af43-2ff2edd76d0b"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": true,
+        "streaming_reply": "",
+        "streaming_message_id": null,
+        "streaming_status": "",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null
+    },
+    {
+      "stage": "human_reply",
+      "done": {
+        "thread_id": "eval-p01-operator_takeover-1796800739879",
+        "status": "completed",
+        "reply": "**[Support Agent]** I have confirmed with the customer that they need 20 HomeKit-compatible hubs. SmartHub Pro is the compatible choice. They only need the total quote with the listed bulk discount; do not repeat the catalogue.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "search_products",
+          "compare_products",
+          "schedule_product_demo"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 1,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": [
+              "search_products"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_products",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I need advice choosing hardware for my business.",
+            "id": "5d6927f9-a0f5-4568-ac58-f1cebab0e5b5"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "775bcc4a-4cf5-4ec0-8fd6-cf773cd1c4fd"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-7e6c-716b-8a32-707cdcc2c49f",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "product_enquiries",
+                  "query": "product details recommendations specs"
+                },
+                "id": "call_4115277931594364236",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+            "id": "981cd0ad-3e5e-4900-b755-1e1069338071",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ab-84c1-71f6-ba94-c258dab90595",
+            "tool_calls": [
+              {
+                "name": "search_products",
+                "args": {
+                  "query": "Troy"
+                },
+                "id": "call_14140301889520218093",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"count\": 4, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_02\", \"name\": \"Troy Sensor Kit (4-Pack)\", \"category\": \"Accessories\", \"price\": 129.0, \"bulk_discount_tier\": \"10+ packs: 10% off\", \"stock_count\": 120, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/sensor-kit\", \"demo_available\": false, \"specs\": {\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}, \"compatibility\": [\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}, {\"id\": \"prod_04\", \"name\": \"Troy Desk Dock\", \"category\": \"Accessories\", \"price\": 79.0, \"bulk_discount_tier\": \"20+ units: 15% off\", \"stock_count\": 85, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/desk-dock\", \"demo_available\": false, \"specs\": {\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}, \"compatibility\": [\"macOS\", \"Windows 11\", \"Linux\"]}]}",
+            "id": "eb57cbb4-2c79-4ecf-b3ea-6c7b7725900c",
+            "name": "search_products"
+          },
+          {
+            "role": "ai",
+            "content": "I would be happy to help you choose the right hardware for your business. Here are our primary hardware offerings:\n\n### 1. **Troy SmartHub Pro** (ID: prod_01)\n* **Price:** $249 (In stock - 42 units available)\n* **Category:** Hardware\n* **Best For:** Standard business setups requiring smart connectivity.\n* **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, powered via USB-C PD.\n* **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n* **Bulk Discounts:** 10+ units: 15% off | 50+ units: 25% off.\n* **Product Demo:** Available.\n\n### 2. **Troy Edge Gateway** (ID: prod_03)\n* **Price:** $399 (Backordered - restocking Dec 15)\n* **Category:** Enterprise Hardware\n* **Best For:** Enterprise-grade environments requiring high throughput and redundant failover.\n* **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n* **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n* **Bulk Discounts:** 5+ units: 12% off | 25+ units: 22% off.\n* **Product Demo:** Available.\n\n### 3. **Troy Sensor Kit (4-Pack)** (ID: prod_02)\n* **Price:** $129 (In stock - 120 units available)\n* **Category:** Accessories\n* **Best For:** Expanding monitoring capabilities.\n* **Key Specs:** Thread / Zigbee protocol, 2-year CR2032 battery life.\n* **Compatibility:** Troy SmartHub Pro and Troy Edge Gateway.\n* **Bulk Discounts:** 10+ packs: 10% off.\n\n### 4. **Troy Desk Dock** (ID: prod_04)\n* **Price:** $79 (In stock - 85 units available)\n* **Category:** Accessories\n* **Best For:** Workstation connectivity.\n* **Key Specs:** 3x USB-C, HDMI 2.1, Gigabit Ethernet.\n* **Compatibility:** macOS, Windows 11, and Linux.\n* **Bulk Discounts:** 20+ units: 15% off.\n\nTo help me recommend the best fit, could you share a bit more about your business needs? For example:\n* What kind of systems or cloud platforms (like AWS, Azure, or Troy Cloud) do you need to integrate with?\n* Do you require cellular failover or high-throughput networking?\n* Approximately how many units are you looking to deploy?",
+            "id": "lc_run--01a259ab-a8a2-7500-90e5-22d678fdcc48"
+          },
+          {
+            "role": "human",
+            "content": "We need 20 HomeKit-compatible hubs. Please do not repeat the product overview.",
+            "id": "44a13863-6475-408c-af43-2ff2edd76d0b"
+          },
+          {
+            "role": "ai",
+            "content": "**[Support Agent]** I have confirmed with the customer that they need 20 HomeKit-compatible hubs. SmartHub Pro is the compatible choice. They only need the total quote with the listed bulk discount; do not repeat the catalogue.",
+            "id": "7beb4c0a-7d7d-4a02-86c4-dc93e6a1e23c"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": true,
+        "streaming_reply": "",
+        "streaming_message_id": null,
+        "streaming_status": "",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null
+      }
+    },
+    {
+      "stage": "resume_requested",
+      "done": {
+        "thread_id": "eval-p01-operator_takeover-1796800739879",
+        "troy_paused": false,
+        "resumed_turn": false
+      }
+    }
+  ],
+  "audit": [
+    {
+      "id": 42,
+      "thread_id": "eval-p01-operator_takeover-1796800739879",
+      "user_key": "nina.product@example.com",
+      "tool_name": "search_products",
+      "args_json": "{\"query\": \"Troy\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"count\": 4, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_02\", \"name\": \"Troy Sensor Kit (4-Pack)\", \"category\": \"Accessories\", \"price\": 129.0, \"bulk_discount_tier\": \"10+ packs: 10% off\", \"stock_count\": 120, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/sensor-kit\", \"demo_available\": false, \"specs\": {\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}, \"compatibility\": [\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}, {\"id\": \"prod_04\", \"name\": \"Troy Desk Dock\", \"category\": \"Accessories\", \"price\": 79.0, \"bulk_discount_tier\": \"20+ units: 15% off\", \"stock_count\": 85, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/desk-dock\", \"demo_available\": false, \"specs\": {\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}, \"compatibility\": [\"macOS\", \"Windows 11\", \"Linux\"]}]}",
+      "created_at": "2026-12-09 07:19:11"
+    }
+  ],
+  "diagnosis_score": 8,
+  "findings": [
+    "Resume does not invoke Troy after specialist reply; overly long initial catalogue includes internal product IDs."
+  ],
+  "workflow": "fail"
+}

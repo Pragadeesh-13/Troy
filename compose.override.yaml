@@ -2,7 +2,7 @@
 # Use `docker compose -f compose.yaml ...` for the production build.
 services:
   backend:
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--reload-dir", "simulator"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--timeout-graceful-shutdown", "5", "--reload-dir", "app", "--reload-dir", "simulator"]
     environment:
       WATCHFILES_FORCE_POLLING: "true"
     volumes:

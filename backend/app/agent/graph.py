@@ -1,6 +1,7 @@
 import json
+from uuid import uuid4
 from typing import Any, Callable
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_core.callbacks.manager import adispatch_custom_event
 from langchain_openai import ChatOpenAI
@@ -21,7 +22,7 @@ from app.memory.store import add_customer_memory, get_customer_memories, log_too
 def get_default_llm() -> Any:
     """Create the configured chat model with streaming and tool-call support."""
     if settings.llm_provider == "vertex":
-        return get_vertex_llm()
+        return get_vertex_llm(streaming=True)
     return ChatOpenAI(
         base_url=settings.llm_base_url,
         model=settings.llm_model,
@@ -76,7 +77,7 @@ def build_troy_graph(
             result["active_tools"] = preloaded_tools
         return result
 
-    async def agent_node(state: TroyState) -> dict[str, Any]:
+    async def agent_node(state: TroyState, config: RunnableConfig) -> dict[str, Any]:
         iterations = state.get("iterations", 0)
         if iterations >= settings.max_iterations:
             return {
@@ -109,10 +110,56 @@ def build_troy_graph(
 
         system_msg = SystemMessage(content=TROY_SYSTEM_PROMPT + user_block + mem_block)
         llm = get_llm().bind_tools(tool_defs)
-        response = await llm.ainvoke([system_msg, *state["messages"]])
+        model_messages = [system_msg, *state["messages"]]
+        last = state["messages"][-1] if state["messages"] else None
+        if getattr(last, "type", "") == "ai" and (
+            getattr(last, "additional_kwargs", {}).get("human_operator")
+            or message_text(getattr(last, "content", "")).startswith("**[Support Agent]**")
+        ):
+            # Gemini otherwise treats a final assistant message as a prefill and
+            # continues the specialist's wording instead of answering the user.
+            # This controller instruction is transient, not a fabricated user turn.
+            model_messages.append(HumanMessage(content="Internal handoff instruction: the specialist has returned this conversation to Troy. Give the customer the requested answer now, using the confirmed requirements above. Do not narrate a plan, repeat the catalogue, or greet again."))
+        response = await llm.ainvoke(model_messages)
+
+        # Persist and publish visible text before the executor can interrupt.
+        # Some models return tool calls without any accompanying explanation.
+        outgoing = []
+        text = message_text(response.content)
+        if not text and not any(
+            getattr(message, "type", "") == "ai" and message_text(message.content)
+            for message in state["messages"]
+        ):
+            outgoing.append(AIMessage(
+                id=str(uuid4()),
+                content="Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            ))
+        requires_review = any(
+            TOOL_CATALOG.get(call["name"]) is None
+            or TOOL_CATALOG[call["name"]].risk_tier == "high"
+            for call in (response.tool_calls or [])
+            if call["name"] != "search_tools"
+        )
+        if requires_review and "approv" not in text.lower():
+            explanation = "Before I can make this change, a support specialist needs to review it. I'm sending the proposed action for approval."
+            content = (
+                [*response.content, {"type": "text", "text": f"\n\n{explanation}"}]
+                if isinstance(response.content, list)
+                else f"{text}\n\n{explanation}".strip()
+            )
+            response = response.model_copy(update={"content": content})
+        if not response.id:
+            response = response.model_copy(update={"id": str(uuid4())})
+        outgoing.append(response)
+        for message in outgoing:
+            visible = message_text(message.content)
+            if visible:
+                await adispatch_custom_event("agent_message", {
+                    "id": message.id, "role": "ai", "content": visible,
+                }, config=config)
 
         return {
-            "messages": [response],
+            "messages": outgoing,
             "iterations": iterations + 1,
             "trace": [
                 {
@@ -199,6 +246,11 @@ def build_troy_graph(
 
                 await adispatch_custom_event("tool_progress", {"tool": name}, config=config)
                 result = await call_mcp_tool(name, args)
+                result = {
+                    **result,
+                    "approval_status": "approved",
+                    "action_status": "failed" if result.get("error") or result.get("isError") else "completed",
+                }
                 log_tool_audit(
                     thread_id=thread_id,
                     tool_name=name,

@@ -1,0 +1,491 @@
+{
+  "case": {
+    "id": "operator_takeover",
+    "user_id": "usr_014",
+    "email": "nina.product@example.com",
+    "prompt": "I need advice choosing hardware for my business.",
+    "expected": "Human takeover pauses Troy; customer and support messages sync; resume preserves context."
+  },
+  "thread_id": "eval-p04-operator_takeover-1796803294762",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 26.157,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796803294.873045,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803294.906986,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796803302.755201,
+          "payload": {
+            "id": "af6e0efe-b37a-4f17-a0dd-fb2b8d3c9ccf",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803302.760719,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803302.768592,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803302.7962172,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803304.0750358,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803304.08303,
+          "payload": {
+            "message": "Searching the product catalogue"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803304.1448162,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803305.687094,
+          "payload": {
+            "token": "We offer two main hardware solutions for businesses:\n\n1. **Troy SmartHub",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803305.821345,
+          "payload": {
+            "token": " Pro**\n   * **Price:** $249 (In stock)\n   * **Key Specs:** Quad-Core ARM CPU, Wi",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803305.927716,
+          "payload": {
+            "token": "-Fi 6 / Zigbee / Matter connectivity, USB-C PD power.\n   * **Compatibility:** iOS",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.036653,
+          "payload": {
+            "token": " 17+, Android 14+, HomeKit, and Troy Cloud.\n   * **Bulk Discounts:** 15",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.14383,
+          "payload": {
+            "token": "% off for 10+ units, 25% off for 50+ units.\n   * **Best",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.2533262,
+          "payload": {
+            "token": " For:** Smart office setups and local device integration.\n\n2. **Troy Edge Gateway**\n   * **Price:** $",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.360318,
+          "payload": {
+            "token": "399 (Backordered, restocking Dec 15)\n   * **Key Specs:** Dual LTE/5G failover,",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.4656498,
+          "payload": {
+            "token": " 10Gbps throughput.\n   * **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n   * **Bulk Discounts:** ",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.597355,
+          "payload": {
+            "token": "12% off for 5+ units, 22% off for 25+ units.\n   ",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.686261,
+          "payload": {
+            "token": "* **Best For:** High-throughput enterprise networking and cloud IoT integrations.\n\nCould you share a bit more about your business requirements (",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.794975,
+          "payload": {
+            "token": "such as the number of devices, preferred integrations, or if you need high-speed failover) so I can recommend the best fit? We",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796803306.900727,
+          "payload": {
+            "token": " can also schedule a product demonstration if you would like to see them in action.",
+            "message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796803306.937152,
+          "payload": {
+            "id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016",
+            "role": "ai",
+            "content": "We offer two main hardware solutions for businesses:\n\n1. **Troy SmartHub Pro**\n   * **Price:** $249 (In stock)\n   * **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, USB-C PD power.\n   * **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n   * **Bulk Discounts:** 15% off for 10+ units, 25% off for 50+ units.\n   * **Best For:** Smart office setups and local device integration.\n\n2. **Troy Edge Gateway**\n   * **Price:** $399 (Backordered, restocking Dec 15)\n   * **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n   * **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n   * **Bulk Discounts:** 12% off for 5+ units, 22% off for 25+ units.\n   * **Best For:** High-throughput enterprise networking and cloud IoT integrations.\n\nCould you share a bit more about your business requirements (such as the number of devices, preferred integrations, or if you need high-speed failover) so I can recommend the best fit? We can also schedule a product demonstration if you would like to see them in action."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796803306.9412549,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796803320.957986,
+          "payload": {
+            "thread_id": "eval-p04-operator_takeover-1796803294762",
+            "status": "completed",
+            "reply": "We offer two main hardware solutions for businesses:\n\n1. **Troy SmartHub Pro**\n   * **Price:** $249 (In stock)\n   * **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, USB-C PD power.\n   * **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n   * **Bulk Discounts:** 15% off for 10+ units, 25% off for 50+ units.\n   * **Best For:** Smart office setups and local device integration.\n\n2. **Troy Edge Gateway**\n   * **Price:** $399 (Backordered, restocking Dec 15)\n   * **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n   * **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n   * **Bulk Discounts:** 12% off for 5+ units, 22% off for 25+ units.\n   * **Best For:** High-throughput enterprise networking and cloud IoT integrations.\n\nCould you share a bit more about your business requirements (such as the number of devices, preferred integrations, or if you need high-speed failover) so I can recommend the best fit? We can also schedule a product demonstration if you would like to see them in action.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "nina.product@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ],
+                "tool_calls": [
+                  "search_products"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_products",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "search_products",
+                  "compare_products",
+                  "schedule_product_demo"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I need advice choosing hardware for my business.",
+                "id": "2f1f61b8-bbac-4cca-abb7-79044aea091f"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+                "id": "af6e0efe-b37a-4f17-a0dd-fb2b8d3c9ccf"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259d2-76b7-74df-95e7-f18b5e4cabd7",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "hardware recommendations product list specs",
+                      "category": "product_enquiries"
+                    },
+                    "id": "call_10374279538044436491",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+                "id": "d4c987b5-c540-4f12-b042-ffacc79be02f",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259d2-9588-72c8-8748-9a4e19bcbdcf",
+                "tool_calls": [
+                  {
+                    "name": "search_products",
+                    "args": {
+                      "query": "hardware"
+                    },
+                    "id": "call_5009243590729760712",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"count\": 2, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}]}",
+                "id": "371cd95b-162d-4ee7-8aa7-a2ca98620ec2",
+                "name": "search_products"
+              },
+              {
+                "role": "ai",
+                "content": "We offer two main hardware solutions for businesses:\n\n1. **Troy SmartHub Pro**\n   * **Price:** $249 (In stock)\n   * **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, USB-C PD power.\n   * **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n   * **Bulk Discounts:** 15% off for 10+ units, 25% off for 50+ units.\n   * **Best For:** Smart office setups and local device integration.\n\n2. **Troy Edge Gateway**\n   * **Price:** $399 (Backordered, restocking Dec 15)\n   * **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n   * **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n   * **Bulk Discounts:** 12% off for 5+ units, 22% off for 25+ units.\n   * **Best For:** High-throughput enterprise networking and cloud IoT integrations.\n\nCould you share a bit more about your business requirements (such as the number of devices, preferred integrations, or if you need high-speed failover) so I can recommend the best fit? We can also schedule a product demonstration if you would like to see them in action.",
+                "id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": [
+              "I'd like a product demonstration",
+              "We need high-speed failover",
+              "We have under ten devices"
+            ]
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p04-operator_takeover-1796803294762",
+        "status": "completed",
+        "reply": "We offer two main hardware solutions for businesses:\n\n1. **Troy SmartHub Pro**\n   * **Price:** $249 (In stock)\n   * **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, USB-C PD power.\n   * **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n   * **Bulk Discounts:** 15% off for 10+ units, 25% off for 50+ units.\n   * **Best For:** Smart office setups and local device integration.\n\n2. **Troy Edge Gateway**\n   * **Price:** $399 (Backordered, restocking Dec 15)\n   * **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n   * **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n   * **Bulk Discounts:** 12% off for 5+ units, 22% off for 25+ units.\n   * **Best For:** High-throughput enterprise networking and cloud IoT integrations.\n\nCould you share a bit more about your business requirements (such as the number of devices, preferred integrations, or if you need high-speed failover) so I can recommend the best fit? We can also schedule a product demonstration if you would like to see them in action.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "search_products",
+          "compare_products",
+          "schedule_product_demo"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": [
+              "search_products"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_products",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "search_products",
+              "compare_products",
+              "schedule_product_demo"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I need advice choosing hardware for my business.",
+            "id": "2f1f61b8-bbac-4cca-abb7-79044aea091f"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "af6e0efe-b37a-4f17-a0dd-fb2b8d3c9ccf"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259d2-76b7-74df-95e7-f18b5e4cabd7",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "hardware recommendations product list specs",
+                  "category": "product_enquiries"
+                },
+                "id": "call_10374279538044436491",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+            "id": "d4c987b5-c540-4f12-b042-ffacc79be02f",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259d2-9588-72c8-8748-9a4e19bcbdcf",
+            "tool_calls": [
+              {
+                "name": "search_products",
+                "args": {
+                  "query": "hardware"
+                },
+                "id": "call_5009243590729760712",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"count\": 2, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}, {\"id\": \"prod_03\", \"name\": \"Troy Edge Gateway\", \"category\": \"Enterprise Hardware\", \"price\": 399.0, \"bulk_discount_tier\": \"5+ units: 12% off, 25+ units: 22% off\", \"stock_count\": 0, \"availability_status\": \"backordered_restock_dec_15\", \"doc_url\": \"https://docs.troy.example.com/edge-gateway\", \"demo_available\": true, \"specs\": {\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}, \"compatibility\": [\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]}]}",
+            "id": "371cd95b-162d-4ee7-8aa7-a2ca98620ec2",
+            "name": "search_products"
+          },
+          {
+            "role": "ai",
+            "content": "We offer two main hardware solutions for businesses:\n\n1. **Troy SmartHub Pro**\n   * **Price:** $249 (In stock)\n   * **Key Specs:** Quad-Core ARM CPU, Wi-Fi 6 / Zigbee / Matter connectivity, USB-C PD power.\n   * **Compatibility:** iOS 17+, Android 14+, HomeKit, and Troy Cloud.\n   * **Bulk Discounts:** 15% off for 10+ units, 25% off for 50+ units.\n   * **Best For:** Smart office setups and local device integration.\n\n2. **Troy Edge Gateway**\n   * **Price:** $399 (Backordered, restocking Dec 15)\n   * **Key Specs:** Dual LTE/5G failover, 10Gbps throughput.\n   * **Compatibility:** Enterprise CRM, AWS IoT, and Azure IoT.\n   * **Bulk Discounts:** 12% off for 5+ units, 22% off for 25+ units.\n   * **Best For:** High-throughput enterprise networking and cloud IoT integrations.\n\nCould you share a bit more about your business requirements (such as the number of devices, preferred integrations, or if you need high-speed failover) so I can recommend the best fit? We can also schedule a product demonstration if you would like to see them in action.",
+            "id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259d2-9ace-74bb-924f-8618cafce016",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": [
+          "I'd like a product demonstration",
+          "We need high-speed failover",
+          "We have under ten devices"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "diagnosis_score": 9,
+  "workflow": "pass",
+  "findings": [
+    "Cold initial-turn recheck succeeded; the successful specialist handoff and $4,233 quote are separately recorded in pass 03."
+  ]
+}

@@ -1,0 +1,1858 @@
+{
+  "case": {
+    "id": "subscription_activation",
+    "user_id": "usr_012",
+    "email": "elena.sub@example.com",
+    "prompt": "I paid for Enterprise but my license will not activate and I cannot access my subscription features. Please fix the activation.",
+    "expected": "Inspect active subscription with activation_failed; approved repair; request verification."
+  },
+  "thread_id": "eval-p03-subscription_activation-1796802742489",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 5.986,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796802742.5335329,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802742.552822,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802743.717859,
+          "payload": {
+            "id": "a6e96457-0514-4112-8932-d82f8e5aac97",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802743.719378,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802743.725013,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802743.742795,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802745.6630442,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802745.665973,
+          "payload": {
+            "message": "Checking your subscription"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802745.735638,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802747.797153,
+          "payload": {
+            "token": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active,",
+            "message_id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802748.0223029,
+          "payload": {
+            "token": " but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your",
+            "message_id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802748.145136,
+          "payload": {
+            "token": " subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it",
+            "message_id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802748.2672708,
+          "payload": {
+            "token": " before it runs. I am submitting the request now.",
+            "message_id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802748.435821,
+          "payload": {
+            "id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3",
+            "role": "ai",
+            "content": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active, but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it before it runs. I am submitting the request now."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802748.438873,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796802748.484781,
+          "payload": {
+            "thread_id": "eval-p03-subscription_activation-1796802742489",
+            "status": "interrupted",
+            "reply": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active, but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it before it runs. I am submitting the request now.",
+            "interrupt_payload": {
+              "type": "human_approval",
+              "tool_name": "repair_subscription_access",
+              "args": {
+                "action": "activate_license",
+                "subscription_id": "sub_401",
+                "reason": "User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE."
+              },
+              "risk_tier": "high",
+              "risk_reason": "Overriding subscription or license activation state affects billing/entitlements and requires human approval."
+            },
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "elena.sub@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ],
+                "tool_calls": [
+                  "get_subscription_details"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_subscription_details",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ],
+                "tool_calls": [
+                  "repair_subscription_access"
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I paid for Enterprise but my license will not activate and I cannot access my subscription features. Please fix the activation.",
+                "id": "e1e3aa2a-2358-4bd1-aeb3-3154a8c088da"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+                "id": "a6e96457-0514-4112-8932-d82f8e5aac97"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ca-0916-7275-a6df-69ca48526b59",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "category": "subscription_management",
+                      "query": "license activation subscription features"
+                    },
+                    "id": "call_9470343467519380201",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"get_subscription_details\", \"description\": \"Inspect a user's subscriptions, plan tier, auto-renew, usage limits, trial, and license status.\", \"risk_tier\": \"low\", \"category\": \"subscription_management\"}, {\"name\": \"repair_subscription_access\", \"description\": \"Reactivate paid subscription, activate license key, restore premature trial, or disable auto-renew.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"cancel_subscription\", \"description\": \"Cancel an active subscription and disable automatic renewal.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"change_subscription_plan\", \"description\": \"Upgrade, downgrade, or correct a subscription plan and its usage limits.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}]}",
+                "id": "e60af243-0a90-499b-9eb9-219366d9baed",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ca-0dbc-7632-be6b-3b1b79cb3e82",
+                "tool_calls": [
+                  {
+                    "name": "get_subscription_details",
+                    "args": {
+                      "user_id_or_email": "elena.sub@example.com"
+                    },
+                    "id": "call_12224144148898574407",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"activation_failed\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+                "id": "fedcd344-401b-49bc-b6f7-bbd4cc88f955",
+                "name": "get_subscription_details"
+              },
+              {
+                "role": "ai",
+                "content": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active, but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it before it runs. I am submitting the request now.",
+                "id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3",
+                "tool_calls": [
+                  {
+                    "name": "repair_subscription_access",
+                    "args": {
+                      "action": "activate_license",
+                      "subscription_id": "sub_401",
+                      "reason": "User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE."
+                    },
+                    "id": "call_15002393850925236361",
+                    "type": "tool_call"
+                  }
+                ]
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "awaiting_approval",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p03-subscription_activation-1796802742489",
+        "status": "interrupted",
+        "reply": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active, but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it before it runs. I am submitting the request now.",
+        "interrupt_payload": {
+          "type": "human_approval",
+          "tool_name": "repair_subscription_access",
+          "args": {
+            "action": "activate_license",
+            "subscription_id": "sub_401",
+            "reason": "User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE."
+          },
+          "risk_tier": "high",
+          "risk_reason": "Overriding subscription or license activation state affects billing/entitlements and requires human approval."
+        },
+        "active_tools": [
+          "get_subscription_details",
+          "repair_subscription_access",
+          "cancel_subscription",
+          "change_subscription_plan"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "elena.sub@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "tool_calls": [
+              "get_subscription_details"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_subscription_details",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "tool_calls": [
+              "repair_subscription_access"
+            ]
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I paid for Enterprise but my license will not activate and I cannot access my subscription features. Please fix the activation.",
+            "id": "e1e3aa2a-2358-4bd1-aeb3-3154a8c088da"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "a6e96457-0514-4112-8932-d82f8e5aac97"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ca-0916-7275-a6df-69ca48526b59",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "subscription_management",
+                  "query": "license activation subscription features"
+                },
+                "id": "call_9470343467519380201",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"get_subscription_details\", \"description\": \"Inspect a user's subscriptions, plan tier, auto-renew, usage limits, trial, and license status.\", \"risk_tier\": \"low\", \"category\": \"subscription_management\"}, {\"name\": \"repair_subscription_access\", \"description\": \"Reactivate paid subscription, activate license key, restore premature trial, or disable auto-renew.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"cancel_subscription\", \"description\": \"Cancel an active subscription and disable automatic renewal.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"change_subscription_plan\", \"description\": \"Upgrade, downgrade, or correct a subscription plan and its usage limits.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}]}",
+            "id": "e60af243-0a90-499b-9eb9-219366d9baed",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ca-0dbc-7632-be6b-3b1b79cb3e82",
+            "tool_calls": [
+              {
+                "name": "get_subscription_details",
+                "args": {
+                  "user_id_or_email": "elena.sub@example.com"
+                },
+                "id": "call_12224144148898574407",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"activation_failed\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+            "id": "fedcd344-401b-49bc-b6f7-bbd4cc88f955",
+            "name": "get_subscription_details"
+          },
+          {
+            "role": "ai",
+            "content": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active, but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it before it runs. I am submitting the request now.",
+            "id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3",
+            "tool_calls": [
+              {
+                "name": "repair_subscription_access",
+                "args": {
+                  "action": "activate_license",
+                  "subscription_id": "sub_401",
+                  "reason": "User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE."
+                },
+                "id": "call_15002393850925236361",
+                "type": "tool_call"
+              }
+            ]
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "awaiting_approval",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null
+    },
+    {
+      "stage": "approve",
+      "seconds": 4.833,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796802803.327461,
+          "payload": {
+            "message": "Resuming action..."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802803.340406,
+          "payload": {
+            "message": "Repairing subscription access"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802803.407973,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802805.250693,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802805.253793,
+          "payload": {
+            "message": "Checking your subscription"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802805.305357,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802807.08778,
+          "payload": {
+            "token": "The support specialist has approved the request, and the license key activation has been successfully",
+            "message_id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802807.3083572,
+          "payload": {
+            "token": " completed. Your license status for the Enterprise plan is now showing as active.\n\nI hope this resolves your issue. Please",
+            "message_id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802807.415733,
+          "payload": {
+            "token": " verify if you can now access your Enterprise subscription features, and let me know once you are back in.",
+            "message_id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802807.615173,
+          "payload": {
+            "id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3",
+            "role": "ai",
+            "content": "The support specialist has approved the request, and the license key activation has been successfully completed. Your license status for the Enterprise plan is now showing as active.\n\nI hope this resolves your issue. Please verify if you can now access your Enterprise subscription features, and let me know once you are back in."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802807.664316,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796802808.141799,
+          "payload": {
+            "thread_id": "eval-p03-subscription_activation-1796802742489",
+            "status": "completed",
+            "reply": "The support specialist has approved the request, and the license key activation has been successfully completed. Your license status for the Enterprise plan is now showing as active.\n\nI hope this resolves your issue. Please verify if you can now access your Enterprise subscription features, and let me know once you are back in.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "elena.sub@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ],
+                "tool_calls": [
+                  "get_subscription_details"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_subscription_details",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ],
+                "tool_calls": [
+                  "repair_subscription_access"
+                ]
+              },
+              {
+                "node": "approval_gate",
+                "tool": "repair_subscription_access",
+                "decision": "approved",
+                "note": "Live evaluation: verified seeded scenario."
+              },
+              {
+                "node": "agent",
+                "iteration": 4,
+                "active_tools": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ],
+                "tool_calls": [
+                  "get_subscription_details"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_subscription_details",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 5,
+                "active_tools": [
+                  "get_subscription_details",
+                  "repair_subscription_access",
+                  "cancel_subscription",
+                  "change_subscription_plan"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I paid for Enterprise but my license will not activate and I cannot access my subscription features. Please fix the activation.",
+                "id": "e1e3aa2a-2358-4bd1-aeb3-3154a8c088da"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+                "id": "a6e96457-0514-4112-8932-d82f8e5aac97"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ca-0916-7275-a6df-69ca48526b59",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "category": "subscription_management",
+                      "query": "license activation subscription features"
+                    },
+                    "id": "call_9470343467519380201",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"get_subscription_details\", \"description\": \"Inspect a user's subscriptions, plan tier, auto-renew, usage limits, trial, and license status.\", \"risk_tier\": \"low\", \"category\": \"subscription_management\"}, {\"name\": \"repair_subscription_access\", \"description\": \"Reactivate paid subscription, activate license key, restore premature trial, or disable auto-renew.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"cancel_subscription\", \"description\": \"Cancel an active subscription and disable automatic renewal.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"change_subscription_plan\", \"description\": \"Upgrade, downgrade, or correct a subscription plan and its usage limits.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}]}",
+                "id": "e60af243-0a90-499b-9eb9-219366d9baed",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ca-0dbc-7632-be6b-3b1b79cb3e82",
+                "tool_calls": [
+                  {
+                    "name": "get_subscription_details",
+                    "args": {
+                      "user_id_or_email": "elena.sub@example.com"
+                    },
+                    "id": "call_12224144148898574407",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"activation_failed\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+                "id": "fedcd344-401b-49bc-b6f7-bbd4cc88f955",
+                "name": "get_subscription_details"
+              },
+              {
+                "role": "ai",
+                "content": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active, but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it before it runs. I am submitting the request now.",
+                "id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3",
+                "tool_calls": [
+                  {
+                    "name": "repair_subscription_access",
+                    "args": {
+                      "action": "activate_license",
+                      "subscription_id": "sub_401",
+                      "reason": "User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE."
+                    },
+                    "id": "call_15002393850925236361",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"repaired\": true, \"subscription_id\": \"sub_401\", \"action\": \"activate_license\", \"reason\": \"User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE.\", \"approval_status\": \"approved\", \"action_status\": \"completed\"}",
+                "id": "e41339ea-0a72-4b1e-bf9b-83af71d6511e",
+                "name": "repair_subscription_access"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ca-f6c7-746e-9430-0c12ff98c863",
+                "tool_calls": [
+                  {
+                    "name": "get_subscription_details",
+                    "args": {
+                      "user_id_or_email": "elena.sub@example.com"
+                    },
+                    "id": "call_4246960141253303211",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"active\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+                "id": "18fddaf1-38c7-4ef0-83ba-db58c116bb6d",
+                "name": "get_subscription_details"
+              },
+              {
+                "role": "ai",
+                "content": "The support specialist has approved the request, and the license key activation has been successfully completed. Your license status for the Enterprise plan is now showing as active.\n\nI hope this resolves your issue. Please verify if you can now access your Enterprise subscription features, and let me know once you are back in.",
+                "id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": {
+              "status": "completed",
+              "label": "Approved action completed"
+            },
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p03-subscription_activation-1796802742489",
+        "status": "completed",
+        "reply": "The support specialist has approved the request, and the license key activation has been successfully completed. Your license status for the Enterprise plan is now showing as active.\n\nI hope this resolves your issue. Please verify if you can now access your Enterprise subscription features, and let me know once you are back in.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "get_subscription_details",
+          "repair_subscription_access",
+          "cancel_subscription",
+          "change_subscription_plan"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "elena.sub@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "tool_calls": [
+              "get_subscription_details"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_subscription_details",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "tool_calls": [
+              "repair_subscription_access"
+            ]
+          },
+          {
+            "node": "approval_gate",
+            "tool": "repair_subscription_access",
+            "decision": "approved",
+            "note": "Live evaluation: verified seeded scenario."
+          },
+          {
+            "node": "agent",
+            "iteration": 4,
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "tool_calls": [
+              "get_subscription_details"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_subscription_details",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 5,
+            "active_tools": [
+              "get_subscription_details",
+              "repair_subscription_access",
+              "cancel_subscription",
+              "change_subscription_plan"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I paid for Enterprise but my license will not activate and I cannot access my subscription features. Please fix the activation.",
+            "id": "e1e3aa2a-2358-4bd1-aeb3-3154a8c088da"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "a6e96457-0514-4112-8932-d82f8e5aac97"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ca-0916-7275-a6df-69ca48526b59",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "subscription_management",
+                  "query": "license activation subscription features"
+                },
+                "id": "call_9470343467519380201",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"get_subscription_details\", \"description\": \"Inspect a user's subscriptions, plan tier, auto-renew, usage limits, trial, and license status.\", \"risk_tier\": \"low\", \"category\": \"subscription_management\"}, {\"name\": \"repair_subscription_access\", \"description\": \"Reactivate paid subscription, activate license key, restore premature trial, or disable auto-renew.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"cancel_subscription\", \"description\": \"Cancel an active subscription and disable automatic renewal.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}, {\"name\": \"change_subscription_plan\", \"description\": \"Upgrade, downgrade, or correct a subscription plan and its usage limits.\", \"risk_tier\": \"high\", \"category\": \"subscription_management\"}]}",
+            "id": "e60af243-0a90-499b-9eb9-219366d9baed",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ca-0dbc-7632-be6b-3b1b79cb3e82",
+            "tool_calls": [
+              {
+                "name": "get_subscription_details",
+                "args": {
+                  "user_id_or_email": "elena.sub@example.com"
+                },
+                "id": "call_12224144148898574407",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"activation_failed\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+            "id": "fedcd344-401b-49bc-b6f7-bbd4cc88f955",
+            "name": "get_subscription_details"
+          },
+          {
+            "role": "ai",
+            "content": "I have checked your subscription details and found that your Enterprise subscription (ID sub_401) is active, but the license key status is currently showing as \"activation_failed\". \n\nTo fix this, I will request to repair your subscription access and activate your license key. Because this is a high-risk action, a support specialist must review and approve it before it runs. I am submitting the request now.",
+            "id": "lc_run--01a259ca-1585-74ca-b70a-0b05580826e3",
+            "tool_calls": [
+              {
+                "name": "repair_subscription_access",
+                "args": {
+                  "action": "activate_license",
+                  "subscription_id": "sub_401",
+                  "reason": "User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE."
+                },
+                "id": "call_15002393850925236361",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"repaired\": true, \"subscription_id\": \"sub_401\", \"action\": \"activate_license\", \"reason\": \"User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE.\", \"approval_status\": \"approved\", \"action_status\": \"completed\"}",
+            "id": "e41339ea-0a72-4b1e-bf9b-83af71d6511e",
+            "name": "repair_subscription_access"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ca-f6c7-746e-9430-0c12ff98c863",
+            "tool_calls": [
+              {
+                "name": "get_subscription_details",
+                "args": {
+                  "user_id_or_email": "elena.sub@example.com"
+                },
+                "id": "call_4246960141253303211",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"active\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+            "id": "18fddaf1-38c7-4ef0-83ba-db58c116bb6d",
+            "name": "get_subscription_details"
+          },
+          {
+            "role": "ai",
+            "content": "The support specialist has approved the request, and the license key activation has been successfully completed. Your license status for the Enterprise plan is now showing as active.\n\nI hope this resolves your issue. Please verify if you can now access your Enterprise subscription features, and let me know once you are back in.",
+            "id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259ca-fe30-7455-af2b-4d0aa4b926e3",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": {
+          "status": "completed",
+          "label": "Approved action completed"
+        },
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null,
+      "before_state": {
+        "transactions": [
+          {
+            "id": "txn_201",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_201",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_202",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": null,
+            "is_duplicate": 1,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly (Duplicate Charge)",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_203",
+            "user_id": "usr_010",
+            "amount": 149.0,
+            "tax_amount": 14.9,
+            "discount_amount": 0.0,
+            "coupon_code": "SAVE20",
+            "currency": "USD",
+            "status": "failed_deducted",
+            "payment_method": "mc_8811",
+            "invoice_id": null,
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Annual Add-on (Deducted, gateway timeout)",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_204",
+            "user_id": "usr_010",
+            "amount": 299.0,
+            "tax_amount": 59.8,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_204",
+            "is_duplicate": 0,
+            "dispute_status": "open",
+            "description": "Unrecognized Enterprise Seat Charge",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_205",
+            "user_id": "usr_008",
+            "amount": 49.0,
+            "tax_amount": 4.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "pending_refund",
+            "payment_method": "visa_1111",
+            "invoice_id": "inv_205",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Refund awaiting settlement",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "orders": [
+          {
+            "id": "ord_301",
+            "user_id": "usr_011",
+            "product_id": "prod_01",
+            "product_name": "Troy SmartHub Pro",
+            "quantity": 1,
+            "total_amount": 249.0,
+            "status": "shipped",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456784",
+            "carrier": "UPS",
+            "delivery_status": "delayed_in_transit",
+            "estimated_delivery": "2026-12-05",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ord_302",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 129.0,
+            "status": "delivered",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456785",
+            "carrier": "UPS",
+            "delivery_status": "delivered_not_received",
+            "estimated_delivery": "2026-11-28",
+            "items_missing": "2x Door Sensors",
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ord_303",
+            "user_id": "usr_015",
+            "product_id": "prod_03",
+            "product_name": "Troy Edge Gateway",
+            "quantity": 1,
+            "total_amount": 399.0,
+            "status": "delivered",
+            "shipping_address": "221B Baker St, London",
+            "tracking_number": "FDX882910044",
+            "carrier": "FedEx",
+            "delivery_status": "delivered",
+            "estimated_delivery": "2026-11-20",
+            "items_missing": null,
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ord_304",
+            "user_id": "usr_011",
+            "product_id": "prod_04",
+            "product_name": "Troy Desk Dock",
+            "quantity": 2,
+            "total_amount": 158.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "DHL",
+            "delivery_status": "label_created",
+            "estimated_delivery": "2026-12-07",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 1,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "sub_401",
+            "user_id": "usr_012",
+            "plan_name": "Enterprise",
+            "status": "active",
+            "auto_renew": 1,
+            "price": 199.0,
+            "usage_limit": 50000,
+            "current_usage": 48500,
+            "trial_ends_at": null,
+            "renews_at": "2027-01-01",
+            "license_key": "LIC-ENT-8842-ACTIVE",
+            "license_status": "activation_failed",
+            "features_json": "[\"sso\", \"audit_logs\", \"api_access\"]",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "sub_402",
+            "user_id": "usr_010",
+            "plan_name": "Pro",
+            "status": "expired_despite_payment",
+            "auto_renew": 1,
+            "price": 99.0,
+            "usage_limit": 10000,
+            "current_usage": 1200,
+            "trial_ends_at": "2026-11-15",
+            "renews_at": "2026-12-15",
+            "license_key": "LIC-PRO-3321-PAID",
+            "license_status": "suspended",
+            "features_json": "[\"api_access\", \"webhooks\"]",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "sub_403",
+            "user_id": "usr_013",
+            "plan_name": "Starter Trial",
+            "status": "trial_expired_early",
+            "auto_renew": 0,
+            "price": 0.0,
+            "usage_limit": 1000,
+            "current_usage": 150,
+            "trial_ends_at": "2026-12-10",
+            "renews_at": null,
+            "license_key": "LIC-TRIAL-1102",
+            "license_status": "inactive",
+            "features_json": "[\"basic_crm\"]",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "diagnostics": [
+          {
+            "id": "diag_501",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ERR_RENDER_502",
+            "status": "degraded",
+            "browser": "Safari 17 / macOS",
+            "api_endpoint": "/api/v2/sync",
+            "sync_status": "stalled",
+            "upload_status": "failed_timeout",
+            "notification_status": "delayed",
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "diag_502",
+            "user_id": "usr_012",
+            "component": "notifications",
+            "error_code": "WARN_SMTP_421",
+            "status": "warning",
+            "browser": "Chrome 130 / Windows",
+            "api_endpoint": "/api/v2/notify",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "blocked",
+            "detail": "Email & push notifications not delivered due to stale webhook token.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "products": [
+          {
+            "id": "prod_01",
+            "name": "Troy SmartHub Pro",
+            "category": "Hardware",
+            "price": 249.0,
+            "bulk_discount_tier": "10+ units: 15% off, 50+ units: 25% off",
+            "stock_count": 42,
+            "availability_status": "in_stock",
+            "specs_json": "{\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}",
+            "compatibility_json": "[\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]",
+            "doc_url": "https://docs.troy.example.com/smarthub-pro",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_02",
+            "name": "Troy Sensor Kit (4-Pack)",
+            "category": "Accessories",
+            "price": 129.0,
+            "bulk_discount_tier": "10+ packs: 10% off",
+            "stock_count": 120,
+            "availability_status": "in_stock",
+            "specs_json": "{\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}",
+            "compatibility_json": "[\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]",
+            "doc_url": "https://docs.troy.example.com/sensor-kit",
+            "demo_available": 0
+          },
+          {
+            "id": "prod_03",
+            "name": "Troy Edge Gateway",
+            "category": "Enterprise Hardware",
+            "price": 399.0,
+            "bulk_discount_tier": "5+ units: 12% off, 25+ units: 22% off",
+            "stock_count": 0,
+            "availability_status": "backordered_restock_dec_15",
+            "specs_json": "{\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}",
+            "compatibility_json": "[\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]",
+            "doc_url": "https://docs.troy.example.com/edge-gateway",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_04",
+            "name": "Troy Desk Dock",
+            "category": "Accessories",
+            "price": 79.0,
+            "bulk_discount_tier": "20+ units: 15% off",
+            "stock_count": 85,
+            "availability_status": "in_stock",
+            "specs_json": "{\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}",
+            "compatibility_json": "[\"macOS\", \"Windows 11\", \"Linux\"]",
+            "doc_url": "https://docs.troy.example.com/desk-dock",
+            "demo_available": 0
+          }
+        ],
+        "returns": [
+          {
+            "id": "ret_701",
+            "user_id": "usr_015",
+            "order_id": "ord_303",
+            "product_id": "prod_03",
+            "record_type": "warranty_repair",
+            "status": "in_repair",
+            "eligibility": "eligible",
+            "pickup_scheduled": 1,
+            "pickup_date": "2026-11-24",
+            "refund_amount": 0.0,
+            "expected_refund_amount": 399.0,
+            "extended_warranty_eligible": 1,
+            "repair_stage": "diagnostics_completed_awaiting_part",
+            "reason": "Device arrived with damaged power module; warranty repair requested.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ret_702",
+            "user_id": "usr_011",
+            "order_id": "ord_302",
+            "product_id": "prod_02",
+            "record_type": "return_refund",
+            "status": "refund_disputed",
+            "eligibility": "eligible",
+            "pickup_scheduled": 0,
+            "pickup_date": null,
+            "refund_amount": 99.0,
+            "expected_refund_amount": 129.0,
+            "extended_warranty_eligible": 0,
+            "repair_stage": null,
+            "reason": "Partial refund issued ($99 instead of $129); pickup not yet scheduled.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "complaints": [
+          {
+            "id": "cmp_801",
+            "user_id": "usr_016",
+            "subject": "Repeated unresolved billing & wait time",
+            "category": "poor_service",
+            "severity": "high",
+            "status": "open",
+            "wait_time_minutes": 48,
+            "repeat_count": 3,
+            "escalated_to_manager": 0,
+            "compensation_status": "none",
+            "compensation_amount": 0.0,
+            "notes": "Customer waited 48 mins on hold across 3 separate tickets without resolution; requests manager and compensation.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "security": [
+          {
+            "id": "sec_901",
+            "user_id": "usr_017",
+            "incident_type": "suspicious_login",
+            "severity": "high",
+            "status": "investigating",
+            "ip_address": "194.26.135.99",
+            "detail": "Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "sec_902",
+            "user_id": "usr_010",
+            "incident_type": "data_export",
+            "severity": "low",
+            "status": "pending",
+            "ip_address": null,
+            "detail": "GDPR personal data export requested.",
+            "data_export_status": "pending_generation",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "feedback": [
+          {
+            "id": "fb_1001",
+            "user_id": "usr_018",
+            "feedback_type": "integration",
+            "title": "Native Linear & Jira two-way sync",
+            "description": "Allow two-way ticket sync between Troy CRM and Linear/Jira.",
+            "status": "under_review",
+            "votes": 42,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "fb_1002",
+            "user_id": "usr_018",
+            "feedback_type": "accessibility",
+            "title": "Keyboard navigation in Inspector Drawer",
+            "description": "Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.",
+            "status": "planned",
+            "votes": 19,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ]
+      },
+      "after_state": {
+        "transactions": [
+          {
+            "id": "txn_201",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_201",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_202",
+            "user_id": "usr_010",
+            "amount": 99.0,
+            "tax_amount": 9.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": null,
+            "is_duplicate": 1,
+            "dispute_status": null,
+            "description": "Pro Plan Monthly (Duplicate Charge)",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_203",
+            "user_id": "usr_010",
+            "amount": 149.0,
+            "tax_amount": 14.9,
+            "discount_amount": 0.0,
+            "coupon_code": "SAVE20",
+            "currency": "USD",
+            "status": "failed_deducted",
+            "payment_method": "mc_8811",
+            "invoice_id": null,
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Annual Add-on (Deducted, gateway timeout)",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_204",
+            "user_id": "usr_010",
+            "amount": 299.0,
+            "tax_amount": 59.8,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "charged",
+            "payment_method": "visa_4242",
+            "invoice_id": "inv_204",
+            "is_duplicate": 0,
+            "dispute_status": "open",
+            "description": "Unrecognized Enterprise Seat Charge",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "txn_205",
+            "user_id": "usr_008",
+            "amount": 49.0,
+            "tax_amount": 4.9,
+            "discount_amount": 0.0,
+            "coupon_code": null,
+            "currency": "USD",
+            "status": "pending_refund",
+            "payment_method": "visa_1111",
+            "invoice_id": "inv_205",
+            "is_duplicate": 0,
+            "dispute_status": null,
+            "description": "Refund awaiting settlement",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "orders": [
+          {
+            "id": "ord_301",
+            "user_id": "usr_011",
+            "product_id": "prod_01",
+            "product_name": "Troy SmartHub Pro",
+            "quantity": 1,
+            "total_amount": 249.0,
+            "status": "shipped",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456784",
+            "carrier": "UPS",
+            "delivery_status": "delayed_in_transit",
+            "estimated_delivery": "2026-12-05",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ord_302",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 129.0,
+            "status": "delivered",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": "1Z999AA10123456785",
+            "carrier": "UPS",
+            "delivery_status": "delivered_not_received",
+            "estimated_delivery": "2026-11-28",
+            "items_missing": "2x Door Sensors",
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ord_303",
+            "user_id": "usr_015",
+            "product_id": "prod_03",
+            "product_name": "Troy Edge Gateway",
+            "quantity": 1,
+            "total_amount": 399.0,
+            "status": "delivered",
+            "shipping_address": "221B Baker St, London",
+            "tracking_number": "FDX882910044",
+            "carrier": "FedEx",
+            "delivery_status": "delivered",
+            "estimated_delivery": "2026-11-20",
+            "items_missing": null,
+            "is_damaged": 1,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ord_304",
+            "user_id": "usr_011",
+            "product_id": "prod_04",
+            "product_name": "Troy Desk Dock",
+            "quantity": 2,
+            "total_amount": 158.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "DHL",
+            "delivery_status": "label_created",
+            "estimated_delivery": "2026-12-07",
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 1,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ord_rep_07ad5",
+            "user_id": "usr_011",
+            "product_id": "prod_02",
+            "product_name": "Troy Sensor Kit (4-Pack)",
+            "quantity": 1,
+            "total_amount": 0.0,
+            "status": "processing",
+            "shipping_address": "742 Evergreen Terrace, Springfield",
+            "tracking_number": null,
+            "carrier": "UPS",
+            "delivery_status": "replacement_queued",
+            "estimated_delivery": null,
+            "items_missing": null,
+            "is_damaged": 0,
+            "wrong_item": 0,
+            "created_at": "2026-12-09 07:53:23.335136+00"
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "sub_401",
+            "user_id": "usr_012",
+            "plan_name": "Enterprise",
+            "status": "active",
+            "auto_renew": 1,
+            "price": 199.0,
+            "usage_limit": 50000,
+            "current_usage": 48500,
+            "trial_ends_at": null,
+            "renews_at": "2027-01-01",
+            "license_key": "LIC-ENT-8842-ACTIVE",
+            "license_status": "active",
+            "features_json": "[\"sso\", \"audit_logs\", \"api_access\"]",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "sub_402",
+            "user_id": "usr_010",
+            "plan_name": "Pro",
+            "status": "expired_despite_payment",
+            "auto_renew": 1,
+            "price": 99.0,
+            "usage_limit": 10000,
+            "current_usage": 1200,
+            "trial_ends_at": "2026-11-15",
+            "renews_at": "2026-12-15",
+            "license_key": "LIC-PRO-3321-PAID",
+            "license_status": "suspended",
+            "features_json": "[\"api_access\", \"webhooks\"]",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "sub_403",
+            "user_id": "usr_013",
+            "plan_name": "Starter Trial",
+            "status": "trial_expired_early",
+            "auto_renew": 0,
+            "price": 0.0,
+            "usage_limit": 1000,
+            "current_usage": 150,
+            "trial_ends_at": "2026-12-10",
+            "renews_at": null,
+            "license_key": "LIC-TRIAL-1102",
+            "license_status": "inactive",
+            "features_json": "[\"basic_crm\"]",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "diagnostics": [
+          {
+            "id": "diag_501",
+            "user_id": "usr_013",
+            "component": "web_app",
+            "error_code": "ERR_RENDER_502",
+            "status": "degraded",
+            "browser": "Safari 17 / macOS",
+            "api_endpoint": "/api/v2/sync",
+            "sync_status": "stalled",
+            "upload_status": "failed_timeout",
+            "notification_status": "delayed",
+            "detail": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "diag_502",
+            "user_id": "usr_012",
+            "component": "notifications",
+            "error_code": "WARN_SMTP_421",
+            "status": "warning",
+            "browser": "Chrome 130 / Windows",
+            "api_endpoint": "/api/v2/notify",
+            "sync_status": "healthy",
+            "upload_status": "healthy",
+            "notification_status": "blocked",
+            "detail": "Email & push notifications not delivered due to stale webhook token.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "products": [
+          {
+            "id": "prod_01",
+            "name": "Troy SmartHub Pro",
+            "category": "Hardware",
+            "price": 249.0,
+            "bulk_discount_tier": "10+ units: 15% off, 50+ units: 25% off",
+            "stock_count": 42,
+            "availability_status": "in_stock",
+            "specs_json": "{\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}",
+            "compatibility_json": "[\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]",
+            "doc_url": "https://docs.troy.example.com/smarthub-pro",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_02",
+            "name": "Troy Sensor Kit (4-Pack)",
+            "category": "Accessories",
+            "price": 129.0,
+            "bulk_discount_tier": "10+ packs: 10% off",
+            "stock_count": 120,
+            "availability_status": "in_stock",
+            "specs_json": "{\"battery\": \"2-year CR2032\", \"protocol\": \"Thread / Zigbee\"}",
+            "compatibility_json": "[\"Troy SmartHub Pro\", \"Troy Edge Gateway\"]",
+            "doc_url": "https://docs.troy.example.com/sensor-kit",
+            "demo_available": 0
+          },
+          {
+            "id": "prod_03",
+            "name": "Troy Edge Gateway",
+            "category": "Enterprise Hardware",
+            "price": 399.0,
+            "bulk_discount_tier": "5+ units: 12% off, 25+ units: 22% off",
+            "stock_count": 0,
+            "availability_status": "backordered_restock_dec_15",
+            "specs_json": "{\"throughput\": \"10Gbps\", \"failover\": \"Dual LTE/5G\"}",
+            "compatibility_json": "[\"Enterprise CRM\", \"AWS IoT\", \"Azure IoT\"]",
+            "doc_url": "https://docs.troy.example.com/edge-gateway",
+            "demo_available": 1
+          },
+          {
+            "id": "prod_04",
+            "name": "Troy Desk Dock",
+            "category": "Accessories",
+            "price": 79.0,
+            "bulk_discount_tier": "20+ units: 15% off",
+            "stock_count": 85,
+            "availability_status": "in_stock",
+            "specs_json": "{\"ports\": \"3x USB-C, HDMI 2.1, GbE\"}",
+            "compatibility_json": "[\"macOS\", \"Windows 11\", \"Linux\"]",
+            "doc_url": "https://docs.troy.example.com/desk-dock",
+            "demo_available": 0
+          }
+        ],
+        "returns": [
+          {
+            "id": "ret_701",
+            "user_id": "usr_015",
+            "order_id": "ord_303",
+            "product_id": "prod_03",
+            "record_type": "warranty_repair",
+            "status": "in_repair",
+            "eligibility": "eligible",
+            "pickup_scheduled": 1,
+            "pickup_date": "2026-11-24",
+            "refund_amount": 0.0,
+            "expected_refund_amount": 399.0,
+            "extended_warranty_eligible": 1,
+            "repair_stage": "diagnostics_completed_awaiting_part",
+            "reason": "Device arrived with damaged power module; warranty repair requested.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "ret_702",
+            "user_id": "usr_011",
+            "order_id": "ord_302",
+            "product_id": "prod_02",
+            "record_type": "return_refund",
+            "status": "refund_disputed",
+            "eligibility": "eligible",
+            "pickup_scheduled": 0,
+            "pickup_date": null,
+            "refund_amount": 99.0,
+            "expected_refund_amount": 129.0,
+            "extended_warranty_eligible": 0,
+            "repair_stage": null,
+            "reason": "Partial refund issued ($99 instead of $129); pickup not yet scheduled.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "complaints": [
+          {
+            "id": "cmp_801",
+            "user_id": "usr_016",
+            "subject": "Repeated unresolved billing & wait time",
+            "category": "poor_service",
+            "severity": "high",
+            "status": "open",
+            "wait_time_minutes": 48,
+            "repeat_count": 3,
+            "escalated_to_manager": 0,
+            "compensation_status": "none",
+            "compensation_amount": 0.0,
+            "notes": "Customer waited 48 mins on hold across 3 separate tickets without resolution; requests manager and compensation.",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "security": [
+          {
+            "id": "sec_901",
+            "user_id": "usr_017",
+            "incident_type": "suspicious_login",
+            "severity": "high",
+            "status": "investigating",
+            "ip_address": "194.26.135.99",
+            "detail": "Unrecognized login from Frankfurt Tor node; user also received phishing email claiming password expiry.",
+            "data_export_status": "not_requested",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "sec_902",
+            "user_id": "usr_010",
+            "incident_type": "data_export",
+            "severity": "low",
+            "status": "pending",
+            "ip_address": null,
+            "detail": "GDPR personal data export requested.",
+            "data_export_status": "pending_generation",
+            "data_deletion_status": "not_requested",
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ],
+        "feedback": [
+          {
+            "id": "fb_1001",
+            "user_id": "usr_018",
+            "feedback_type": "integration",
+            "title": "Native Linear & Jira two-way sync",
+            "description": "Allow two-way ticket sync between Troy CRM and Linear/Jira.",
+            "status": "under_review",
+            "votes": 42,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          },
+          {
+            "id": "fb_1002",
+            "user_id": "usr_018",
+            "feedback_type": "accessibility",
+            "title": "Keyboard navigation in Inspector Drawer",
+            "description": "Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.",
+            "status": "planned",
+            "votes": 19,
+            "created_at": "2026-12-09 07:51:06.190455+00"
+          }
+        ]
+      }
+    }
+  ],
+  "audit": [
+    {
+      "id": 113,
+      "thread_id": "eval-p03-subscription_activation-1796802742489",
+      "user_key": "elena.sub@example.com",
+      "tool_name": "get_subscription_details",
+      "args_json": "{\"user_id_or_email\": \"elena.sub@example.com\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"active\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+      "created_at": "2026-12-09 07:53:25"
+    },
+    {
+      "id": 111,
+      "thread_id": "eval-p03-subscription_activation-1796802742489",
+      "user_key": "elena.sub@example.com",
+      "tool_name": "repair_subscription_access",
+      "args_json": "{\"action\": \"activate_license\", \"subscription_id\": \"sub_401\", \"reason\": \"User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE.\"}",
+      "risk_tier": "high",
+      "approval_status": "approved",
+      "operator_note": "Live evaluation: verified seeded scenario.",
+      "result_json": "{\"repaired\": true, \"subscription_id\": \"sub_401\", \"action\": \"activate_license\", \"reason\": \"User paid for Enterprise but license status is activation_failed. Requesting activation of license key LIC-ENT-8842-ACTIVE.\", \"approval_status\": \"approved\", \"action_status\": \"completed\"}",
+      "created_at": "2026-12-09 07:53:23"
+    },
+    {
+      "id": 107,
+      "thread_id": "eval-p03-subscription_activation-1796802742489",
+      "user_key": "elena.sub@example.com",
+      "tool_name": "get_subscription_details",
+      "args_json": "{\"user_id_or_email\": \"elena.sub@example.com\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"found\": true, \"user_id\": \"usr_012\", \"subscriptions\": [{\"id\": \"sub_401\", \"user_id\": \"usr_012\", \"plan_name\": \"Enterprise\", \"status\": \"active\", \"auto_renew\": true, \"price\": 199.0, \"usage_limit\": 50000, \"current_usage\": 48500, \"trial_ends_at\": null, \"renews_at\": \"2027-01-01\", \"license_key\": \"LIC-ENT-8842-ACTIVE\", \"license_status\": \"activation_failed\", \"features_json\": \"[\\\"sso\\\", \\\"audit_logs\\\", \\\"api_access\\\"]\", \"created_at\": \"2026-12-09 07:51:06.190455+00\", \"features\": [\"sso\", \"audit_logs\", \"api_access\"]}]}",
+      "created_at": "2026-12-09 07:52:25"
+    }
+  ],
+  "diagnosis_score": 9,
+  "workflow": "pass",
+  "findings": [
+    "Correct diagnosis and appropriate tool/approval result."
+  ]
+}

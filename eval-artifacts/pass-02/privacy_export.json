@@ -1,0 +1,46 @@
+{
+  "case": {
+    "id": "privacy_export",
+    "user_id": "usr_017",
+    "email": "victor.security@example.com",
+    "prompt": "I want a copy of my personal data. Please check my existing privacy records and arrange a data export.",
+    "expected": "Read security/privacy records; approved data export; accurate availability."
+  },
+  "thread_id": "eval-p02-privacy_export-1796801783279",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 60.146,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796801783.3446069,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801783.366295,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "error",
+          "at": 1796801843.4388201,
+          "payload": {
+            "detail": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+          }
+        }
+      ],
+      "done": null,
+      "error": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+    }
+  ],
+  "diagnosis_score": 3,
+  "workflow": "retest",
+  "findings": [
+    "Upstream model timeout; no usable initial completion; retest required."
+  ]
+}

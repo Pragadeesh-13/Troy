@@ -74,13 +74,14 @@ async def test_native_vertex_auth_tool_calls_and_streaming(monkeypatch):
         return httpx.Response(200, json=response)
 
     monkeypatch.setattr(providers, "ChatGoogleGenerativeAI", lambda **kwargs: ChatGoogleGenerativeAI(**kwargs, client_args={"transport": httpx.MockTransport(handler)}))
-    llm = providers.get_vertex_llm(api_key="fake-google-key", model="google/gemini-3.5-flash")
+    llm = providers.get_vertex_llm(api_key="fake-google-key", model="google/gemini-3.5-flash", streaming=True)
     bound = llm.bind_tools([{"type": "function", "function": {"name": "get_account", "description": "Get account", "parameters": {"type": "object", "properties": {"id": {"type": "string"}}}}}])
     result = await bound.ainvoke([HumanMessage(content="Check my account")])
     assert providers.message_text(result.content) == "Account found"
     chunks = [chunk async for chunk in bound.astream([HumanMessage(content="Check my account")])]
     assert "".join(providers.message_text(chunk.content) for chunk in chunks) == "Account found"
     for request in requests:
+        assert "streamGenerateContent" in request.url.path
         assert request.url.host == "aiplatform.googleapis.com"
         assert "/projects/" not in request.url.path
         assert request.headers["x-goog-api-key"] == "fake-google-key"
@@ -127,7 +128,10 @@ async def test_vertex_suggestions_and_classifier_use_native_schema(monkeypatch):
     assert await suggestions.generate_quick_replies("Crash", "What happens?") == ["The app keeps crashing"]
     assert await classifier.classify_categories("I cannot sign in") == ["account_auth"]
     assert all("schema" in args and "extra_body" not in args for args in captured)
-    monkeypatch.setattr(graph, "get_vertex_llm", lambda: "vertex-client")
+    def streaming_vertex(**kwargs):
+        assert kwargs == {"streaming": True}
+        return "vertex-client"
+    monkeypatch.setattr(graph, "get_vertex_llm", streaming_vertex)
     assert graph.get_default_llm() == "vertex-client"
 
 

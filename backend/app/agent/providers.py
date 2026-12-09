@@ -31,7 +31,7 @@ def vertex_model_name(model: str) -> str:
 
 def get_vertex_llm(*, api_key: str | None = None, model: str | None = None,
                    temperature: float | None = None, max_tokens: int | None = None,
-                   schema: dict[str, Any] | None = None) -> ChatGoogleGenerativeAI:
+                   schema: dict[str, Any] | None = None, streaming: bool = False) -> ChatGoogleGenerativeAI:
     key = settings.llm_api_key if api_key is None else api_key
     if not key or key in ("not-needed", "ollama"):
         raise ValueError("Enter a Google Cloud API key for Vertex AI.")
@@ -50,7 +50,7 @@ def get_vertex_llm(*, api_key: str | None = None, model: str | None = None,
     client = ChatGoogleGenerativeAI(
         model=name, api_key=key, vertexai=True, api_version="v1",
         temperature=settings.llm_temperature if temperature is None else temperature,
-        include_thoughts=False, timeout=30, max_retries=1, **options,
+        include_thoughts=False, streaming=streaming, timeout=60 if streaming else 30, max_retries=1, **options,
     )
     # The integration reads Google environment variables during construction.
     # Refuse conflicting ambient credentials instead of silently using another key.

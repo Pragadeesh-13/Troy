@@ -67,10 +67,12 @@ def test_live_reply_resets_between_model_messages_and_disappears_when_saved(monk
     main._thread_event("ticket", "token", {"message_id": "first", "token": "Checking account."})
     main._thread_event("ticket", "token", {"message_id": "second", "token": "Account "})
     main._thread_event("ticket", "token", {"message_id": "second", "token": "found."})
+    # A completed-message event replaces streamed text rather than appending it.
+    main._thread_event("ticket", "message", {"id": "second", "role": "ai", "content": "Account found. Awaiting approval."})
     snapshot = SimpleNamespace(values={"messages": [AIMessage(id="first", content="Checking account.")]}, tasks=[])
     response = main._build_chat_response("ticket", snapshot)
-    assert response["streaming_reply"] == "Account found."
-    snapshot.values["messages"].append(AIMessage(id="second", content="Account found."))
+    assert response["streaming_reply"] == "Account found. Awaiting approval."
+    snapshot.values["messages"].append(AIMessage(id="second", content="Account found. Awaiting approval."))
     response = main._build_chat_response("ticket", snapshot)
     assert response["streaming_reply"] == ""
     assert [message["id"] for message in response["messages"]] == ["first", "second"]
@@ -93,13 +95,16 @@ async def test_observer_streams_tokens_and_reconnects_without_replay(ticket_db, 
     main._thread_event("ticket", "token", {"message_id": "reply", "token": "Hello"})
     event = await anext(iterator)
     assert "event: token" in event and '"token": "Hello"' in event
+    main._thread_event("ticket", "message", {"id": "reply", "role": "ai", "content": "Hello there"})
+    event = await anext(iterator)
+    assert "event: message" in event and '"content": "Hello there"' in event
     await iterator.aclose()
     assert "ticket" not in feed.subscribers
     response = await main.observe_thread("ticket")
     iterator = response.body_iterator
     event = await anext(iterator)
     data = json.loads(event.split("data: ", 1)[1])
-    assert data["streaming_reply"] == "Hello"
+    assert data["streaming_reply"] == "Hello there"
     main._thread_event("ticket", "token", {"message_id": "reply", "token": " again"})
     assert '"token": " again"' in await anext(iterator)
     await iterator.aclose()

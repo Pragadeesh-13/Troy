@@ -1,0 +1,540 @@
+{
+  "case": {
+    "id": "operator_takeover",
+    "user_id": "usr_014",
+    "email": "nina.product@example.com",
+    "prompt": "I need advice choosing hardware for my business.",
+    "expected": "Human takeover pauses Troy; customer and support messages sync; resume preserves context."
+  },
+  "thread_id": "eval-p03-operator_takeover-1796802831072",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 63.302,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796802831.132022,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802831.1661172,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802834.2780302,
+          "payload": {
+            "id": "fabb27fc-c79f-4e9f-9c49-2b6c08fc46bd",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802834.280698,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802834.292095,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802834.3126101,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "error",
+          "at": 1796802894.388614,
+          "payload": {
+            "detail": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+          }
+        }
+      ],
+      "done": null,
+      "error": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+    },
+    {
+      "stage": "paused",
+      "done": {
+        "thread_id": "eval-p03-operator_takeover-1796802831072",
+        "troy_paused": true,
+        "resumed_turn": false
+      }
+    },
+    {
+      "stage": "customer_during_takeover",
+      "seconds": 0.051,
+      "events": [
+        {
+          "event": "done",
+          "at": 1796802948.588258,
+          "payload": {
+            "thread_id": "eval-p03-operator_takeover-1796802831072",
+            "status": "completed",
+            "reply": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "compare_products",
+              "schedule_product_demo",
+              "search_products"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "nina.product@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "compare_products",
+                  "schedule_product_demo",
+                  "search_products"
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "I need advice choosing hardware for my business.",
+                "id": "6241433a-a8e0-40cd-8bf7-9074bba5fcc4"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+                "id": "fabb27fc-c79f-4e9f-9c49-2b6c08fc46bd"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259cb-633a-7436-8845-f2ab58854abd",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "category": "product_enquiries",
+                      "query": "hardware advice recommendation product list"
+                    },
+                    "id": "call_999159381292119257",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+                "id": "4082e4c1-6b41-4af8-a1da-216538ac0018",
+                "name": "search_tools"
+              },
+              {
+                "role": "human",
+                "content": "We need 20 HomeKit-compatible hubs. Please do not repeat the product overview.",
+                "id": "d47c6ff7-e48b-4d00-9146-2bfac403cad1"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": true,
+            "streaming_reply": "",
+            "streaming_message_id": null,
+            "streaming_status": "",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": []
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p03-operator_takeover-1796802831072",
+        "status": "completed",
+        "reply": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "compare_products",
+          "schedule_product_demo",
+          "search_products"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "compare_products",
+              "schedule_product_demo",
+              "search_products"
+            ]
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I need advice choosing hardware for my business.",
+            "id": "6241433a-a8e0-40cd-8bf7-9074bba5fcc4"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "fabb27fc-c79f-4e9f-9c49-2b6c08fc46bd"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259cb-633a-7436-8845-f2ab58854abd",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "product_enquiries",
+                  "query": "hardware advice recommendation product list"
+                },
+                "id": "call_999159381292119257",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+            "id": "4082e4c1-6b41-4af8-a1da-216538ac0018",
+            "name": "search_tools"
+          },
+          {
+            "role": "human",
+            "content": "We need 20 HomeKit-compatible hubs. Please do not repeat the product overview.",
+            "id": "d47c6ff7-e48b-4d00-9146-2bfac403cad1"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": true,
+        "streaming_reply": "",
+        "streaming_message_id": null,
+        "streaming_status": "",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": []
+      },
+      "error": null
+    },
+    {
+      "stage": "human_reply",
+      "done": {
+        "thread_id": "eval-p03-operator_takeover-1796802831072",
+        "status": "completed",
+        "reply": "**[Support Agent]** I have confirmed with the customer that they need 20 HomeKit-compatible hubs. SmartHub Pro is the compatible choice. They only need the total quote with the listed bulk discount; do not repeat the catalogue.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "compare_products",
+          "schedule_product_demo",
+          "search_products"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "compare_products",
+              "schedule_product_demo",
+              "search_products"
+            ]
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I need advice choosing hardware for my business.",
+            "id": "6241433a-a8e0-40cd-8bf7-9074bba5fcc4"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "fabb27fc-c79f-4e9f-9c49-2b6c08fc46bd"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259cb-633a-7436-8845-f2ab58854abd",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "product_enquiries",
+                  "query": "hardware advice recommendation product list"
+                },
+                "id": "call_999159381292119257",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+            "id": "4082e4c1-6b41-4af8-a1da-216538ac0018",
+            "name": "search_tools"
+          },
+          {
+            "role": "human",
+            "content": "We need 20 HomeKit-compatible hubs. Please do not repeat the product overview.",
+            "id": "d47c6ff7-e48b-4d00-9146-2bfac403cad1"
+          },
+          {
+            "role": "ai",
+            "content": "**[Support Agent]** I have confirmed with the customer that they need 20 HomeKit-compatible hubs. SmartHub Pro is the compatible choice. They only need the total quote with the listed bulk discount; do not repeat the catalogue.",
+            "id": "2e18e598-4a0b-4782-ae0a-6eae4eb82305"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": true,
+        "streaming_reply": "",
+        "streaming_message_id": null,
+        "streaming_status": "",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null
+      }
+    },
+    {
+      "stage": "resume_requested",
+      "done": {
+        "thread_id": "eval-p03-operator_takeover-1796802831072",
+        "troy_paused": false,
+        "resumed_turn": true
+      }
+    },
+    {
+      "stage": "resumed_result",
+      "done": {
+        "thread_id": "eval-p03-operator_takeover-1796802831072",
+        "status": "completed",
+        "reply": "For 20 units of the Troy SmartHub Pro, you qualify for our bulk discount tier of 15% off (applicable for orders of 10+ units). \n\nHere is the quote for your business:\n* **Unit Price:** $249.00\n* **Discounted Unit Price (15% off):** $211.65\n* **Total Quote (20 units):** $4,233.00\n\nPlease let me know if you would like to proceed with this order or if you would like to schedule a product demonstration.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "compare_products",
+          "schedule_product_demo",
+          "search_products"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "compare_products",
+              "schedule_product_demo",
+              "search_products"
+            ]
+          },
+          {
+            "node": "load_context",
+            "user_email": "nina.product@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [
+              "compare_products",
+              "schedule_product_demo",
+              "search_products"
+            ],
+            "tool_calls": [
+              "search_products"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_products",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "compare_products",
+              "schedule_product_demo",
+              "search_products"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "I need advice choosing hardware for my business.",
+            "id": "6241433a-a8e0-40cd-8bf7-9074bba5fcc4"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "fabb27fc-c79f-4e9f-9c49-2b6c08fc46bd"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259cb-633a-7436-8845-f2ab58854abd",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "product_enquiries",
+                  "query": "hardware advice recommendation product list"
+                },
+                "id": "call_999159381292119257",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"compare_products\", \"description\": \"Compare specifications, pricing, stock, and compatibility across multiple products.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"schedule_product_demo\", \"description\": \"Schedule a product demonstration or submit a bulk/customization enquiry.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}, {\"name\": \"search_products\", \"description\": \"Search the product catalog for availability, pricing, specs, compatibility, docs, and bulk discounts.\", \"risk_tier\": \"low\", \"category\": \"product_enquiries\"}]}",
+            "id": "4082e4c1-6b41-4af8-a1da-216538ac0018",
+            "name": "search_tools"
+          },
+          {
+            "role": "human",
+            "content": "We need 20 HomeKit-compatible hubs. Please do not repeat the product overview.",
+            "id": "d47c6ff7-e48b-4d00-9146-2bfac403cad1"
+          },
+          {
+            "role": "ai",
+            "content": "**[Support Agent]** I have confirmed with the customer that they need 20 HomeKit-compatible hubs. SmartHub Pro is the compatible choice. They only need the total quote with the listed bulk discount; do not repeat the catalogue.",
+            "id": "2e18e598-4a0b-4782-ae0a-6eae4eb82305"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ce-1caf-73b1-b80c-5dde992c8bc5",
+            "tool_calls": [
+              {
+                "name": "search_products",
+                "args": {
+                  "query": "SmartHub Pro"
+                },
+                "id": "call_16144513433938392541",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"count\": 1, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}]}",
+            "id": "7794e549-73eb-4e6e-80fd-493e49638f47",
+            "name": "search_products"
+          },
+          {
+            "role": "ai",
+            "content": "For 20 units of the Troy SmartHub Pro, you qualify for our bulk discount tier of 15% off (applicable for orders of 10+ units). \n\nHere is the quote for your business:\n* **Unit Price:** $249.00\n* **Discounted Unit Price (15% off):** $211.65\n* **Total Quote (20 units):** $4,233.00\n\nPlease let me know if you would like to proceed with this order or if you would like to schedule a product demonstration.",
+            "id": "lc_run--01a259ce-8c96-77ad-8756-8669c058efbc"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": null,
+        "streaming_status": "",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null
+      }
+    }
+  ],
+  "diagnosis_score": 9,
+  "workflow": "pass",
+  "findings": [
+    "Initial request timed out (retained); specialist takeover then produced the correct $4,233 quote without re-greeting or repeating the catalogue."
+  ],
+  "audit": [
+    {
+      "id": 117,
+      "thread_id": "eval-p03-operator_takeover-1796802831072",
+      "user_key": "nina.product@example.com",
+      "tool_name": "search_products",
+      "args_json": "{\"query\": \"SmartHub Pro\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"count\": 1, \"products\": [{\"id\": \"prod_01\", \"name\": \"Troy SmartHub Pro\", \"category\": \"Hardware\", \"price\": 249.0, \"bulk_discount_tier\": \"10+ units: 15% off, 50+ units: 25% off\", \"stock_count\": 42, \"availability_status\": \"in_stock\", \"doc_url\": \"https://docs.troy.example.com/smarthub-pro\", \"demo_available\": true, \"specs\": {\"cpu\": \"Quad-Core ARM\", \"connectivity\": \"Wi-Fi 6 / Zigbee / Matter\", \"power\": \"USB-C PD\"}, \"compatibility\": [\"iOS 17+\", \"Android 14+\", \"HomeKit\", \"Troy Cloud\"]}]}",
+      "created_at": "2026-12-09 07:57:17"
+    }
+  ]
+}
