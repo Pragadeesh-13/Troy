@@ -2,7 +2,34 @@
 
 Troy is an AI support agent and operator desk for CRM workflows. It streams customer replies, investigates with **50 MCP tools across 10 support domains**, and pauses actions marked high risk for a support specialist's decision. The included CRM simulator lets you try diagnosis, approvals, handoffs, and follow-ups with seeded accounts.
 
-[Quickstart](#quickstart) · [Try the workflows](#try-the-workflows) · [Configure a model](#configure-a-model) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Development](#development)
+[Visual demo](#visual-demo) · [Quickstart](#quickstart) · [Try the workflows](#try-the-workflows) · [Configure a model](#configure-a-model) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Development](#development)
+
+## Visual demo
+
+[![Troy account unlock demo, from specialist review through customer confirmation](docs/media/troy-full-execution.gif)](docs/media/troy-full-execution.mp4)
+
+In this walkthrough, Troy diagnoses a locked account, a support specialist approves the unlock, and the customer confirms they can sign in again. The video opens on the customer’s pending-review screen and cuts between the two portals. Waiting time is trimmed. [Watch the MP4 walkthrough](docs/media/troy-full-execution.mp4).
+
+### From customer request to specialist approval
+
+These screenshots follow the same ticket shown in the recording. Troy identifies five failed sign-in attempts and explains the proposed unlock before requesting approval.
+
+| Customer workbench | Support Desk |
+| --- | --- |
+| The customer sees a pending-review notice and waits for the specialist’s decision. | The specialist reviews the action and its arguments, then approves or rejects it. |
+| [![Customer waiting for specialist review of an account unlock](docs/media/current-customer-pending.png)](docs/media/current-customer-pending.png) | [![Support Desk showing the unlock request and Approve and Reject buttons](docs/media/current-support-approval.png)](docs/media/current-support-approval.png) |
+
+<details>
+<summary>After approval and customer confirmation</summary>
+
+| Account unlocked | Conversation resolved |
+| --- | --- |
+| Troy reports the unlock and asks the customer to verify access. | Troy closes the ticket after the customer confirms they can sign in. |
+| [![Troy reports the approved account unlock and asks the customer to sign in](docs/media/current-customer-unlocked.png)](docs/media/current-customer-unlocked.png) | [![Customer confirms sign-in and Troy shows the conversation ended](docs/media/current-customer-resolved.png)](docs/media/current-customer-resolved.png) |
+
+</details>
+
+[More recorded scenarios and screenshot galleries](evals.md#start-here)
 
 ## Quickstart
 
@@ -52,14 +79,7 @@ See the [scenario manifest](eval-artifacts/manifest.json) for seeded customer em
 3. In the Support Desk, open **Approvals** and select the ticket. Review the proposed action and its arguments, then approve or reject it. Troy resumes from the checkpoint and reports the result.
 4. If the specialist approves the unlock, follow Troy’s next steps and confirm that you can sign in. Approval gives Troy permission to attempt the change. The ticket can stay open while the customer verifies the result.
 
-[Customer waiting for review](eval-artifacts/pass-01/login_locked-customer-pending.png) · [Specialist approval controls](eval-artifacts/pass-01/login_locked-support-pending.png) · [Customer confirmation and closure](eval-artifacts/pass-02/login_locked-customer-final.png)
-
-<details>
-<summary>See a customer reply after specialist approval</summary>
-
-![Troy reports an approved replacement as queued and asks the customer to confirm receipt](eval-artifacts/pass-04/missing_order-customer-approved.png)
-
-</details>
+[Customer waiting for review](docs/media/current-customer-pending.png) · [Specialist approval controls](docs/media/current-support-approval.png) · [Customer confirmation and closure](docs/media/current-customer-resolved.png)
 
 **Password reset and follow-up**
 
