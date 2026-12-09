@@ -126,7 +126,7 @@ For Ollama on the Docker host, use `http://host.docker.internal:11434/v1`. For L
 
 Settings saved through the UI apply to new model calls, persist in the backend’s SQLite runtime settings, and take precedence over environment defaults. The current demo allows any signed-in role to change the shared model settings. The API omits the saved key from its responses. A blank key field retains the existing key for the same provider. Switching to Vertex requires a Google Cloud key.
 
-**Optional category routing.** Set `ENABLE_CLASSIFIER=true` and choose a `CLASSIFIER_MODEL`. With an OpenAI-compatible provider, `CLASSIFIER_BASE_URL` can point to a separate endpoint, with the main API key used for authentication. With Vertex, choose a Gemini classifier model and use the same Vertex configuration. The classifier returns category labels and Troy preloads tools from those categories plus account lookup. The model can also invoke `search_tools`, which returns up to eight keyword-ranked matches per search. Discovered tools accumulate in the conversation.
+**Category & intent routing (Gemini Decisions).** Set `ENABLE_CLASSIFIER=true` and choose a `CLASSIFIER_MODEL` (such as **Gemini Decisions** or an OpenAI-compatible classifier endpoint via `CLASSIFIER_BASE_URL`). Before each message reaches the main model, the classifier identifies the customer's support category and intent so Troy loads only the required top-K tools for that domain—reducing tool hallucination and helping guard against prompt injection. The model can also invoke `search_tools`, which returns up to eight keyword-ranked matches per search as discovered tools accumulate in the conversation.
 
 ## Architecture
 
