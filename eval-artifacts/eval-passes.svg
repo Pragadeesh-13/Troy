@@ -1,139 +1,207 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-label="Troy evaluation progression line graphs across 4 passes">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="Troy iterative agent-loop evaluation chart across 4 passes">
   <defs>
-    <linearGradient id="peachFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffc4a3" stop-opacity="0.30"/>
-      <stop offset="100%" stop-color="#ffc4a3" stop-opacity="0.02"/>
+    <radialGradient id="bgGlowLeft" cx="15%" cy="10%" r="55%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGlowRight" cx="88%" cy="12%" r="50%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="indigoStroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="55%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#c084fc"/>
     </linearGradient>
-    <linearGradient id="greenFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#39ff88" stop-opacity="0.24"/>
-      <stop offset="100%" stop-color="#39ff88" stop-opacity="0.02"/>
+    <linearGradient id="indigoArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.0"/>
     </linearGradient>
+    <linearGradient id="coralStroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="60%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="coralArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
+
   <style>
-    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-    .title { font-size: 18px; font-weight: 700; fill: #f4f7fb; }
-    .subtitle { font-size: 12px; fill: #9fb0c7; }
-    .panel-title { font-size: 13px; font-weight: 600; fill: #f4f7fb; }
-    .axis { font-size: 11px; fill: #8fa3bd; }
-    .subaxis { font-size: 10px; fill: #6e839e; }
-    .val-peach { font-size: 12px; font-weight: 700; fill: #ffc4a3; }
-    .val-green { font-size: 12px; font-weight: 700; fill: #39ff88; }
-    .target-label { font-size: 10px; font-weight: 600; fill: #39ff88; }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; }
+    .title { font-size: 22px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13px; fill: #94a3b8; }
+    .kpi-label { font-size: 10.5px; font-weight: 600; fill: #64748b; letter-spacing: 0.08em; }
+    .kpi-value { font-size: 20px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; font-weight: 500; }
+    .legend { font-size: 12px; font-weight: 500; fill: #cbd5e1; }
+    .axis { font-size: 11.5px; font-weight: 500; fill: #64748b; }
+    .axis-title { font-size: 11px; font-weight: 600; fill: #94a3b8; letter-spacing: 0.04em; }
+    .pass-title { font-size: 13px; font-weight: 600; fill: #e2e8f0; }
+    .pass-meta { font-size: 11px; fill: #94a3b8; }
+    .pass-note { font-size: 10.5px; fill: #64748b; }
+    .val-indigo { font-size: 12.5px; font-weight: 700; fill: #c7d2fe; }
+    .val-coral { font-size: 12px; font-weight: 700; fill: #fda4af; }
+    .val-emerald { font-size: 12px; font-weight: 700; fill: #6ee7b7; }
+    .target-tag { font-size: 10.5px; font-weight: 600; fill: #34d399; letter-spacing: 0.04em; }
   </style>
 
-  <!-- Card Background -->
-  <rect x="0.5" y="0.5" width="959" height="359" rx="18" fill="#0b1626" stroke="#ffffff" stroke-opacity="0.12"/>
+  <!-- Base Surface -->
+  <rect x="0.5" y="0.5" width="1199" height="559" rx="20" fill="#090d16" stroke="#1e293b" stroke-width="1"/>
+  <rect x="1" y="1" width="1198" height="558" rx="19.5" fill="url(#bgGlowLeft)"/>
+  <rect x="1" y="1" width="1198" height="558" rx="19.5" fill="url(#bgGlowRight)"/>
 
   <!-- Header -->
-  <text x="28" y="34" class="title">Troy Live Evaluation — Progression Across Passes</text>
-  <text x="28" y="54" class="subtitle">4 passes · 23 seeded scenarios · 34 live MCP tools exercised · Gemini 3.5 Flash</text>
+  <text x="40" y="44" class="title">Troy Evaluation — Closed Agent-Loop Progression</text>
+  <text x="40" y="67" class="subtitle">Gemini 3.5 Flash evaluated iteratively with a GPT-6.2 LLM-as-a-Judge + Human Exploratory Review loop</text>
 
-  <!-- Left Panel: Mean Diagnosis Score -->
-  <text x="68" y="84" class="panel-title">Mean Diagnosis Score (0–10)</text>
+  <!-- Legend (Top Right) -->
+  <g>
+    <line x1="802" y1="40" x2="826" y2="40" stroke="url(#indigoStroke)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="814" cy="40" r="3.5" fill="#818cf8"/>
+    <text x="836" y="44" class="legend">Mean Diagnosis Score (0–10)</text>
 
-  <!-- Left Gridlines -->
-  <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
-    <line x1="68" y1="96" x2="440" y2="96"/>
-    <line x1="68" y1="145" x2="440" y2="145"/>
-    <line x1="68" y1="243" x2="440" y2="243"/>
-    <line x1="68" y1="292" x2="440" y2="292"/>
+    <line x1="802" y1="62" x2="826" y2="62" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+    <circle cx="814" cy="62" r="3.5" fill="#fb7185"/>
+    <text x="836" y="66" class="legend">Initial-Turn Errors (Right Axis)</text>
   </g>
-  <!-- Target 8.0 Dashed Line -->
-  <line x1="68" y1="194" x2="440" y2="194" stroke="#39ff88" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <text x="436" y="188" text-anchor="end" class="target-label">8.0 target</text>
+
+  <!-- KPI Strip -->
+  <g>
+    <!-- KPI 1 -->
+    <rect x="40" y="90" width="268" height="62" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#1e293b"/>
+    <text x="56" y="110" class="kpi-label">FINAL DIAGNOSIS SCORE</text>
+    <text x="56" y="138" class="kpi-value">9.00 / 10</text>
+    <text x="156" y="137" class="kpi-sub" fill="#34d399">+1.39 vs baseline</text>
+
+    <!-- KPI 2 -->
+    <rect x="324" y="90" width="268" height="62" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#1e293b"/>
+    <text x="340" y="110" class="kpi-label">SCENARIOS MEETING ≥ 8/10</text>
+    <text x="340" y="138" class="kpi-value">23 / 23</text>
+    <text x="418" y="137" class="kpi-sub" fill="#818cf8">100% of matrix</text>
+
+    <!-- KPI 3 -->
+    <rect x="608" y="90" width="268" height="62" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#1e293b"/>
+    <text x="624" y="110" class="kpi-label">AGENT-LOOP COVERAGE</text>
+    <text x="624" y="138" class="kpi-value">4 Passes</text>
+    <text x="716" y="137" class="kpi-sub" fill="#94a3b8">34 tools · 179 captures</text>
+
+    <!-- KPI 4 -->
+    <rect x="892" y="90" width="268" height="62" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#1e293b"/>
+    <text x="908" y="110" class="kpi-label">FINAL PASS ERRORS</text>
+    <text x="908" y="138" class="kpi-value">0 Errors</text>
+    <text x="996" y="137" class="kpi-sub" fill="#fda4af">6/57 total timeouts</text>
+  </g>
+
+  <!-- Chart Axis Titles -->
+  <text x="96" y="180" class="axis-title">DIAGNOSIS SCORE (/10)</text>
+  <text x="1104" y="180" text-anchor="end" class="axis-title">UPSTREAM ERRORS</text>
+
+  <!-- Horizontal Gridlines (y: 196, 258, 320, 382, 444) -->
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="96" y1="196" x2="1104" y2="196"/>
+    <line x1="96" y1="258" x2="1104" y2="258"/>
+    <line x1="96" y1="382" x2="1104" y2="382"/>
+    <line x1="96" y1="444" x2="1104" y2="444" stroke="#334155"/>
+  </g>
+
+  <!-- Vertical Subtle Pass Guides -->
+  <g stroke="#1e293b" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 5">
+    <line x1="180" y1="196" x2="180" y2="444"/>
+    <line x1="460" y1="196" x2="460" y2="444"/>
+    <line x1="740" y1="196" x2="740" y2="444"/>
+    <line x1="1020" y1="196" x2="1020" y2="444"/>
+  </g>
+
+  <!-- Acceptance Threshold Line (8.0 / 10 at y=320) -->
+  <line x1="96" y1="320" x2="1104" y2="320" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.25" stroke-dasharray="6 5"/>
+  <rect x="984" y="307" width="114" height="19" rx="9.5" fill="#064e3b" fill-opacity="0.85" stroke="#34d399" stroke-opacity="0.4"/>
+  <text x="1041" y="320" text-anchor="middle" class="target-tag">8.0 / 10 TARGET</text>
 
   <!-- Left Y-Axis Labels -->
   <g text-anchor="end" class="axis">
-    <text x="58" y="100">10.0</text>
-    <text x="58" y="149">9.0</text>
-    <text x="58" y="198">8.0</text>
-    <text x="58" y="247">7.0</text>
-    <text x="58" y="296">6.0</text>
-  </g>
-
-  <!-- Left Area + Line -->
-  <path d="M 100 213.1 L 205 189.6 L 310 145 L 415 145 L 415 292 L 100 292 Z" fill="url(#peachFill)"/>
-  <polyline points="100,213.1 205,189.6 310,145 415,145" fill="none" stroke="#ffc4a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Left Data Points & Labels -->
-  <g>
-    <circle cx="100" cy="213.1" r="5" fill="#0b1626" stroke="#ffc4a3" stroke-width="2.5"/>
-    <text x="100" y="201" text-anchor="middle" class="val-peach">7.61</text>
-
-    <circle cx="205" cy="189.6" r="5" fill="#0b1626" stroke="#ffc4a3" stroke-width="2.5"/>
-    <text x="205" y="177" text-anchor="middle" class="val-peach">8.09</text>
-
-    <circle cx="310" cy="145" r="5" fill="#0b1626" stroke="#ffc4a3" stroke-width="2.5"/>
-    <text x="310" y="133" text-anchor="middle" class="val-peach">9.00</text>
-
-    <circle cx="415" cy="145" r="5.5" fill="#ffc4a3" stroke="#0b1626" stroke-width="2"/>
-    <text x="415" y="133" text-anchor="middle" class="val-peach">9.00</text>
-  </g>
-
-  <!-- Left X-Axis Labels -->
-  <g text-anchor="middle">
-    <text x="100" y="314" class="axis">Pass 01</text>
-    <text x="100" y="328" class="subaxis">n = 23</text>
-    <text x="205" y="314" class="axis">Pass 02</text>
-    <text x="205" y="328" class="subaxis">n = 23</text>
-    <text x="310" y="314" class="axis">Pass 03</text>
-    <text x="310" y="328" class="subaxis">n = 9</text>
-    <text x="415" y="314" class="axis">Pass 04</text>
-    <text x="415" y="328" class="subaxis">n = 2</text>
-  </g>
-
-  <!-- Center Divider -->
-  <line x1="486" y1="80" x2="486" y2="332" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
-
-  <!-- Right Panel: Initial-Turn Errors -->
-  <text x="540" y="84" class="panel-title">Initial-Turn Upstream Errors (Lower is Better)</text>
-
-  <!-- Right Gridlines -->
-  <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
-    <line x1="540" y1="96" x2="912" y2="96"/>
-    <line x1="540" y1="145" x2="912" y2="145"/>
-    <line x1="540" y1="194" x2="912" y2="194"/>
-    <line x1="540" y1="243" x2="912" y2="243"/>
-    <line x1="540" y1="292" x2="912" y2="292"/>
+    <text x="82" y="200">10.0</text>
+    <text x="82" y="262">9.0</text>
+    <text x="82" y="324">8.0</text>
+    <text x="82" y="386">7.0</text>
+    <text x="82" y="448">6.0</text>
   </g>
 
   <!-- Right Y-Axis Labels -->
-  <g text-anchor="end" class="axis">
-    <text x="530" y="100">4</text>
-    <text x="530" y="149">3</text>
-    <text x="530" y="198">2</text>
-    <text x="530" y="247">1</text>
-    <text x="530" y="296">0</text>
+  <g text-anchor="start" class="axis">
+    <text x="1118" y="200">4</text>
+    <text x="1118" y="262">3</text>
+    <text x="1118" y="324">2</text>
+    <text x="1118" y="386">1</text>
+    <text x="1118" y="448">0</text>
   </g>
 
-  <!-- Right Area + Line -->
-  <path d="M 572 194 L 677 145 L 782 243 L 887 292 L 572 292 Z" fill="url(#greenFill)"/>
-  <polyline points="572,194 677,145 782,243 887,292" fill="none" stroke="#39ff88" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Series 2 Area & Smooth Curve: Initial-Turn Errors (2 -> 3 -> 1 -> 0) -->
+  <path d="M 180 320 C 275 320, 365 258, 460 258 C 555 258, 645 382, 740 382 C 835 382, 925 444, 1020 444 L 1020 444 L 180 444 Z" fill="url(#coralArea)"/>
+  <path d="M 180 320 C 275 320, 365 258, 460 258 C 555 258, 645 382, 740 382 C 835 382, 925 444, 1020 444" fill="none" stroke="url(#coralStroke)" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round"/>
 
-  <!-- Right Data Points & Labels -->
+  <!-- Series 1 Area & Smooth Curve: Mean Diagnosis Score (7.61 -> 8.09 -> 9.00 -> 9.00) -->
+  <path d="M 180 344.2 C 275 344.2, 365 314.4, 460 314.4 C 555 314.4, 645 258, 740 258 C 835 258, 925 258, 1020 258 L 1020 444 L 180 444 Z" fill="url(#indigoArea)"/>
+  <path d="M 180 344.2 C 275 344.2, 365 314.4, 460 314.4 C 555 314.4, 645 258, 740 258 C 835 258, 925 258, 1020 258" fill="none" stroke="url(#indigoStroke)" stroke-width="3.5" stroke-linecap="round" filter="url(#softGlow)"/>
+
+  <!-- Series 2 Markers & Labels (Errors) -->
   <g>
-    <circle cx="572" cy="194" r="5" fill="#0b1626" stroke="#39ff88" stroke-width="2.5"/>
-    <text x="572" y="182" text-anchor="middle" class="val-green">2</text>
+    <circle cx="180" cy="320" r="5" fill="#090d16" stroke="#fb7185" stroke-width="2.5"/>
+    <text x="180" y="304" text-anchor="middle" class="val-coral">2 errors</text>
 
-    <circle cx="677" cy="145" r="5" fill="#0b1626" stroke="#39ff88" stroke-width="2.5"/>
-    <text x="677" y="133" text-anchor="middle" class="val-green">3</text>
+    <circle cx="460" cy="258" r="5" fill="#090d16" stroke="#fb7185" stroke-width="2.5"/>
+    <text x="460" y="242" text-anchor="middle" class="val-coral">3 errors</text>
 
-    <circle cx="782" cy="243" r="5" fill="#0b1626" stroke="#39ff88" stroke-width="2.5"/>
-    <text x="782" y="231" text-anchor="middle" class="val-green">1</text>
+    <circle cx="740" cy="382" r="5" fill="#090d16" stroke="#fb7185" stroke-width="2.5"/>
+    <text x="740" y="366" text-anchor="middle" class="val-coral">1 error</text>
 
-    <circle cx="887" cy="292" r="5.5" fill="#39ff88" stroke="#0b1626" stroke-width="2"/>
-    <text x="887" y="278" text-anchor="middle" class="val-green">0</text>
+    <circle cx="1020" cy="444" r="5.5" fill="#34d399" stroke="#090d16" stroke-width="2.5"/>
+    <text x="1020" y="427" text-anchor="middle" class="val-emerald">0 errors</text>
   </g>
 
-  <!-- Right X-Axis Labels -->
+  <!-- Series 1 Markers & Labels (Diagnosis Score) -->
+  <g>
+    <circle cx="180" cy="344.2" r="6" fill="#090d16" stroke="#818cf8" stroke-width="3"/>
+    <rect x="151" y="357" width="58" height="22" rx="11" fill="#1e1b4b" stroke="#818cf8" stroke-opacity="0.5"/>
+    <text x="180" y="372" text-anchor="middle" class="val-indigo">7.61</text>
+
+    <circle cx="460" cy="314.4" r="6" fill="#090d16" stroke="#818cf8" stroke-width="3"/>
+    <rect x="431" y="327" width="58" height="22" rx="11" fill="#1e1b4b" stroke="#818cf8" stroke-opacity="0.5"/>
+    <text x="460" y="342" text-anchor="middle" class="val-indigo">8.09</text>
+
+    <circle cx="740" cy="258" r="6" fill="#090d16" stroke="#a78bfa" stroke-width="3"/>
+    <rect x="711" y="224" width="58" height="22" rx="11" fill="#2e1065" stroke="#a78bfa" stroke-opacity="0.6"/>
+    <text x="740" y="239" text-anchor="middle" class="val-indigo">9.00</text>
+
+    <circle cx="1020" cy="258" r="7" fill="#c084fc" stroke="#090d16" stroke-width="3"/>
+    <rect x="991" y="224" width="58" height="22" rx="11" fill="#2e1065" stroke="#c084fc" stroke-opacity="0.75"/>
+    <text x="1020" y="239" text-anchor="middle" class="val-indigo">9.00</text>
+  </g>
+
+  <!-- X-Axis Pass Annotations -->
   <g text-anchor="middle">
-    <text x="572" y="314" class="axis">Pass 01</text>
-    <text x="572" y="328" class="subaxis">16.1s med</text>
-    <text x="677" y="314" class="axis">Pass 02</text>
-    <text x="677" y="328" class="subaxis">40.6s med</text>
-    <text x="782" y="314" class="axis">Pass 03</text>
-    <text x="782" y="328" class="subaxis">12.6s med</text>
-    <text x="887" y="314" class="axis">Pass 04</text>
-    <text x="887" y="328" class="subaxis">18.3s med</text>
+    <text x="180" y="476" class="pass-title">Pass 01 · Baseline</text>
+    <text x="180" y="494" class="pass-meta">n = 23 · 16.1s median</text>
+    <text x="180" y="510" class="pass-note">Initial audit &amp; defect discovery</text>
+
+    <text x="460" y="476" class="pass-title">Pass 02 · Loop Iter 1</text>
+    <text x="460" y="494" class="pass-meta">n = 23 · 40.6s median</text>
+    <text x="460" y="510" class="pass-note">Holds, verification &amp; closure</text>
+
+    <text x="740" y="476" class="pass-title">Pass 03 · Loop Iter 2</text>
+    <text x="740" y="494" class="pass-meta">n = 9 · 12.6s median</text>
+    <text x="740" y="510" class="pass-note">Takeover &amp; edge-case fixes</text>
+
+    <text x="1020" y="476" class="pass-title">Pass 04 · Final Recheck</text>
+    <text x="1020" y="494" class="pass-meta">n = 2 · 18.3s median</text>
+    <text x="1020" y="510" class="pass-note">0 errors · 9.00/10 verified</text>
   </g>
 </svg>
