@@ -56,6 +56,7 @@ async def test_customer_cannot_report_another_customers_thread(report_env, monke
     from fastapi import Request
     from app.access import protect
     monkeypatch.setattr(settings, "database_url", "postgresql://unused-in-this-test")
+    monkeypatch.setattr("app.memory.store._use_postgres", lambda _: False)
     monkeypatch.setattr("app.access.current_user", lambda request: {"email": "alex@example.com", "role": "customer", "customer_id": "alex"})
     with get_memory_conn() as conn:
         conn.execute("CREATE TABLE auth_threads (thread_id TEXT PRIMARY KEY, customer_id TEXT)")

@@ -7,7 +7,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from app.agent.providers import get_vertex_llm, message_text
+from app.agent.providers import effective_llm_settings, get_vertex_llm, message_text
 from app.agent.classifier import classify_categories, tools_for_categories
 from app.agent.prompts import TROY_SYSTEM_PROMPT
 from app.agent.state import TroyState
@@ -20,13 +20,14 @@ from app.memory.store import add_customer_memory, get_customer_memories, log_too
 
 def get_default_llm() -> Any:
     """Create the configured chat model with streaming and tool-call support."""
-    if settings.llm_provider == "vertex":
+    cfg = effective_llm_settings()
+    if cfg.llm_provider == "vertex":
         return get_vertex_llm()
     return ChatOpenAI(
-        base_url=settings.llm_base_url,
-        model=settings.llm_model,
-        api_key=settings.llm_api_key,
-        temperature=settings.llm_temperature,
+        base_url=cfg.llm_base_url,
+        model=cfg.llm_model,
+        api_key=cfg.llm_api_key,
+        temperature=cfg.llm_temperature,
         streaming=True,
     )
 
@@ -45,7 +46,7 @@ def build_troy_graph(
 
         classified_cats: list[str] = []
         preloaded_tools: list[str] = []
-        should_classify = classifier_fn is not None or (llm_factory is None and settings.enable_classifier)
+        should_classify = classifier_fn is not None or (llm_factory is None and effective_llm_settings().enable_classifier)
         if should_classify:
             latest_user_text = ""
             for msg in reversed(state.get("messages") or []):

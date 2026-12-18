@@ -6,7 +6,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from app.config import settings
-from app.agent.providers import get_vertex_llm, message_text
+from app.agent.providers import effective_llm_settings, get_vertex_llm, message_text
 
 SUGGESTIONS_SYSTEM_PROMPT = """Write exactly 3 suggested CUSTOMER REPLIES to Troy's latest support message.
 You are writing what the customer will say next, NOT what the support agent will ask.
@@ -77,16 +77,17 @@ async def generate_quick_replies(user_message: str, assistant_reply: str) -> lis
     """Generate contextual quick-reply bubbles for the customer based on the latest turn."""
     if not assistant_reply.strip():
         return []
-    base_url = settings.llm_base_url
+    cfg = effective_llm_settings()
+    base_url = cfg.llm_base_url
     try:
-        if settings.llm_provider == "vertex":
-            llm = get_vertex_llm(model=settings.llm_model, temperature=0.2, max_tokens=1024,
+        if cfg.llm_provider == "vertex":
+            llm = get_vertex_llm(model=cfg.llm_model, temperature=0.2, max_tokens=1024,
                                   schema=SUGGESTIONS_SCHEMA["json_schema"]["schema"])
         else:
             llm = ChatOpenAI(
                 base_url=base_url,
-                model=settings.llm_model,
-                api_key=settings.llm_api_key,
+                model=cfg.llm_model,
+                api_key=cfg.llm_api_key,
                 temperature=0.2,
                 max_tokens=180,
                 timeout=15.0,

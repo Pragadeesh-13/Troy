@@ -6,7 +6,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from app.config import settings
-from app.agent.providers import get_vertex_llm, message_text
+from app.agent.providers import effective_llm_settings, get_vertex_llm, message_text
 from app.mcp_server.catalog import TOOL_CATALOG
 
 VALID_CATEGORIES: tuple[str, ...] = (
@@ -95,18 +95,19 @@ def tools_for_categories(categories: list[str]) -> list[str]:
 
 async def classify_categories(message: str) -> list[str]:
     """Call the Jev-style decision model to classify a customer message into CRM categories."""
-    if not message.strip() or not settings.enable_classifier:
+    cfg = effective_llm_settings()
+    if not message.strip() or not cfg.enable_classifier:
         return []
-    base_url = settings.classifier_base_url.strip() or settings.llm_base_url
+    base_url = cfg.classifier_base_url.strip() or cfg.llm_base_url
     try:
-        if settings.llm_provider == "vertex":
-            clf = get_vertex_llm(model=settings.classifier_model, temperature=0.0, max_tokens=1024,
+        if cfg.llm_provider == "vertex":
+            clf = get_vertex_llm(model=cfg.classifier_model, temperature=0.0, max_tokens=1024,
                                   schema=CLASSIFIER_RESPONSE_FORMAT["json_schema"]["schema"])
         else:
             clf = ChatOpenAI(
                 base_url=base_url,
-                model=settings.classifier_model,
-                api_key=settings.llm_api_key,
+                model=cfg.classifier_model,
+                api_key=cfg.llm_api_key,
                 temperature=0.0,
                 max_tokens=80,
                 timeout=15.0,

@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     # Execution loop guardrails & CORS
     max_iterations: int = 12
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    lock_server_model_config: bool = False
 
     # Event-driven follow-up & inactivity timers (seconds)
     enable_followup_watcher: bool = True

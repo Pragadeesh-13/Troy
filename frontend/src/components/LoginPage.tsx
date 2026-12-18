@@ -34,6 +34,9 @@ export function LoginPage({ portal }: { portal: 'customer' | 'support' | 'admin'
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       <button disabled={busy} className="w-full rounded-lg bg-troy-peach p-3 font-medium text-troy-navy disabled:opacity-50">{busy ? 'Signing in…' : 'Sign in'}</button>
       {demoEnabled && <div className="space-y-3 border-t border-troy-muted/20 pt-4">
+        <a href="/demo" className="block w-full text-center rounded-lg bg-[#39FF88] p-3 text-sm font-bold text-[#062012] hover:bg-[#52FF96] transition">
+          Launch Split-Screen Demo (Customer + Support)
+        </a>
         {portal === 'customer' && <label className="block text-sm text-troy-muted">Demo customer<select value={customerId} onChange={e => setCustomerId(e.target.value)} className="mt-2 w-full rounded-lg bg-troy-navy p-3 text-troy-text">{customers.map(c => <option key={c.customer_id} value={c.customer_id}>{c.name}</option>)}</select></label>}
         <button type="button" disabled={busy || (portal === 'customer' && !customerId)} className="w-full rounded-lg border border-troy-peach/50 p-3 text-troy-peach disabled:opacity-50" onClick={async () => {
           setBusy(true); setError('');

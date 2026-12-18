@@ -74,7 +74,11 @@ def load_model_config():
 
 @router.get('')
 def get_config():
-    return {**{k: getattr(settings, k) for k in FIELDS if k != 'llm_api_key'}, 'has_api_key': bool(settings.llm_api_key)}
+    return {
+        **{k: getattr(settings, k) for k in FIELDS if k != 'llm_api_key'},
+        'has_api_key': bool(settings.llm_api_key),
+        'server_config_locked': settings.lock_server_model_config,
+    }
 
 
 @router.put('')
@@ -84,7 +88,7 @@ def save_config(body: ModelConfig):
     data = body.model_dump(exclude_none=True)
     data["llm_api_key"] = effective_api_key(body)
     with get_memory_conn() as conn:
-        conn.execute("INSERT OR REPLACE INTO runtime_settings VALUES ('model', ?)", (json.dumps(data),))
+        conn.execute("INSERT INTO runtime_settings (key, value) VALUES ('model', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", (json.dumps(data),))
     settings.__dict__.update(data)
     return get_config()
 

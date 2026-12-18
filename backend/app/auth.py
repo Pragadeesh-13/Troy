@@ -31,7 +31,7 @@ def init_auth():
         accounts += [('support@troy.local', None, 'Support Specialist', 'support', 'TroySupport!2026'), ('admin@troy.local', None, 'Troy Administrator', 'admin', 'TroyAdmin!2026')]
         for email, uid, name, role, password in accounts:
             salt = secrets.token_hex(16)
-            conn.execute('INSERT OR IGNORE INTO auth_accounts VALUES (?, ?, ?, ?, ?, ?)', (email, uid, name, role, salt, password_hash(password, salt)))
+            conn.execute('INSERT INTO auth_accounts (email, customer_id, name, role, salt, password_hash) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING', (email, uid, name, role, salt, password_hash(password, salt)))
 
 
 def current_user(request):
@@ -57,7 +57,7 @@ def login(body: Login, request: Request, response: Response):
             raise HTTPException(429, 'Too many attempts. Try again in a minute.')
         count = attempt['count']+1 if attempt and now-attempt['started'] < 60 else 1
         started = attempt['started'] if attempt and now-attempt['started'] < 60 else now
-        conn.execute('INSERT OR REPLACE INTO auth_attempts VALUES (?, ?, ?)', (client, count, started))
+        conn.execute('INSERT INTO auth_attempts (client, count, started) VALUES (?, ?, ?) ON CONFLICT (client) DO UPDATE SET count = excluded.count, started = excluded.started', (client, count, started))
         conn.commit()
         row = conn.execute('SELECT * FROM auth_accounts WHERE lower(email)=?', (body.email.strip().lower(),)).fetchone()
         valid = row and secrets.compare_digest(row['password_hash'], password_hash(body.password, row['salt']))

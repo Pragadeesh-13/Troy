@@ -1,9 +1,28 @@
-"""Native Vertex Express API-key clients and provider-neutral visible text."""
+"""Native Vertex Express API-key clients, per-request BYOK overrides, and provider-neutral visible text."""
+from contextvars import ContextVar
+from types import SimpleNamespace
 from typing import Any
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.config import settings
+
+LLM_OVERRIDE: ContextVar[dict[str, Any] | None] = ContextVar("troy_llm_override", default=None)
+
+
+def effective_llm_settings() -> SimpleNamespace:
+    """Return effective LLM settings, applying any per-request BYOK header override without mutating globals."""
+    override = LLM_OVERRIDE.get() or {}
+    return SimpleNamespace(
+        llm_provider=override.get("llm_provider") or settings.llm_provider,
+        llm_base_url=override.get("llm_base_url") or settings.llm_base_url,
+        llm_model=override.get("llm_model") or settings.llm_model,
+        llm_api_key=override["llm_api_key"] if "llm_api_key" in override else settings.llm_api_key,
+        llm_temperature=override["llm_temperature"] if "llm_temperature" in override else settings.llm_temperature,
+        enable_classifier=override["enable_classifier"] if "enable_classifier" in override else settings.enable_classifier,
+        classifier_model=override.get("classifier_model") or settings.classifier_model,
+        classifier_base_url=override.get("classifier_base_url") or settings.classifier_base_url,
+    )
 
 
 def message_text(content: Any) -> str:
@@ -32,10 +51,11 @@ def vertex_model_name(model: str) -> str:
 def get_vertex_llm(*, api_key: str | None = None, model: str | None = None,
                    temperature: float | None = None, max_tokens: int | None = None,
                    schema: dict[str, Any] | None = None) -> ChatGoogleGenerativeAI:
-    key = settings.llm_api_key if api_key is None else api_key
+    cfg = effective_llm_settings()
+    key = cfg.llm_api_key if api_key is None else api_key
     if not key or key in ("not-needed", "ollama"):
         raise ValueError("Enter a Google Cloud API key for Vertex AI.")
-    name = vertex_model_name(model or settings.llm_model)
+    name = vertex_model_name(model or cfg.llm_model)
     options: dict[str, Any] = {}
     if name.startswith("gemini-2.5"):
         options["thinking_budget"] = 0
@@ -49,7 +69,7 @@ def get_vertex_llm(*, api_key: str | None = None, model: str | None = None,
     # would switch the Google SDK to project credentials instead of API-key auth.
     client = ChatGoogleGenerativeAI(
         model=name, api_key=key, vertexai=True, api_version="v1",
-        temperature=settings.llm_temperature if temperature is None else temperature,
+        temperature=cfg.llm_temperature if temperature is None else temperature,
         include_thoughts=False, timeout=30, max_retries=1, **options,
     )
     # The integration reads Google environment variables during construction.

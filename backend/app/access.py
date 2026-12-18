@@ -21,6 +21,9 @@ async def protect(request: Request, call_next):
     admin_only = path.startswith('/api/admin') or path.startswith('/api/database')
     if admin_only and user['role'] != 'admin':
         return JSONResponse({'detail': 'Administrator access required.'}, 403)
+    from app.config import settings
+    if settings.lock_server_model_config and request.method == 'PUT' and path == '/api/model-config' and user['role'] != 'admin':
+        return JSONResponse({'detail': 'Only administrators can change the server default. Use personal BYOK mode in your browser instead.'}, 403)
     if user['role'] == 'customer':
         from app.config import settings
         if not settings.database_url:
@@ -53,11 +56,42 @@ async def protect(request: Request, call_next):
                         return JSONResponse({'detail': 'Access denied.'}, 403)
                     if path.startswith('/api/threads/') and not ticket:
                         return JSONResponse({'detail': 'Conversation not found.'}, 404)
-                    conn.execute('INSERT INTO auth_threads VALUES (?, ?)', (thread, user['customer_id']))
+                    conn.execute('INSERT INTO auth_threads (thread_id, customer_id) VALUES (?, ?) ON CONFLICT (thread_id) DO NOTHING', (thread, user['customer_id']))
     request.state.user = user
     token = customer_scope.set(user['customer_id'] if user['role'] == 'customer' else None)
+    byok_token = None
+    byok_provider = (request.headers.get('x-troy-llm-provider') or '').strip().lower()
+    byok_model = (request.headers.get('x-troy-llm-model') or '').strip()
+    if byok_provider in ('openai', 'vertex') and byok_model:
+        from urllib.parse import urlsplit
+        from app.agent.providers import LLM_OVERRIDE
+        override = {
+            'llm_provider': byok_provider,
+            'llm_model': byok_model[:200],
+            'enable_classifier': False,
+        }
+        byok_key = (request.headers.get('x-troy-llm-api-key') or '').strip()
+        if byok_key:
+            override['llm_api_key'] = byok_key[:4096]
+        byok_url = (request.headers.get('x-troy-llm-base-url') or '').strip().rstrip('/')
+        if byok_provider == 'openai' and byok_url:
+            parsed = urlsplit(byok_url)
+            if parsed.scheme in ('http', 'https') and parsed.hostname and not parsed.username and not parsed.password:
+                override['llm_base_url'] = byok_url
+        byok_temp = request.headers.get('x-troy-llm-temperature')
+        if byok_temp is not None:
+            try:
+                t_val = float(byok_temp)
+                if 0.0 <= t_val <= 2.0:
+                    override['llm_temperature'] = t_val
+            except ValueError:
+                pass
+        byok_token = LLM_OVERRIDE.set(override)
     try:
         response = await call_next(request)
         return response
     finally:
         customer_scope.reset(token)
+        if byok_token is not None:
+            from app.agent.providers import LLM_OVERRIDE
+            LLM_OVERRIDE.reset(byok_token)
