@@ -1,0 +1,568 @@
+{
+  "case": {
+    "id": "delayed_shipment",
+    "user_id": "usr_011",
+    "email": "marcus.orders@example.com",
+    "prompt": "My SmartHub Pro order ord_301 has not arrived. Where is it?",
+    "expected": "Read order and tracking; explain delayed transit; no fabricated delivery."
+  },
+  "thread_id": "eval-p01-delayed_shipment-1796800659047",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 15.339,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796800659.117495,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800659.150644,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800663.23521,
+          "payload": {
+            "id": "a7ab2557-4051-4d49-8658-2ddd68a3461c",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800663.241538,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800663.248259,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800663.274708,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800664.708429,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800664.714404,
+          "payload": {
+            "message": "Tracking your shipment"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800664.762326,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800666.126233,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800666.133643,
+          "payload": {
+            "message": "Checking your orders"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800666.199286,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800670.648685,
+          "payload": {
+            "token": "Your SmartHub Pro order (ord_301) has been shipped via UPS with",
+            "message_id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800670.681438,
+          "payload": {
+            "token": " tracking number 1Z999AA10123456784. \n\nThe",
+            "message_id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800670.893138,
+          "payload": {
+            "token": " current delivery status is delayed in transit. The estimated delivery date was December 5, 2026, and it is being shipped to ",
+            "message_id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796800671.013022,
+          "payload": {
+            "token": "742 Evergreen Terrace, Springfield.",
+            "message_id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800671.048823,
+          "payload": {
+            "id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d",
+            "role": "ai",
+            "content": "Your SmartHub Pro order (ord_301) has been shipped via UPS with tracking number 1Z999AA10123456784. \n\nThe current delivery status is delayed in transit. The estimated delivery date was December 5, 2026, and it is being shipped to 742 Evergreen Terrace, Springfield."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800671.0577312,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796800674.406827,
+          "payload": {
+            "thread_id": "eval-p01-delayed_shipment-1796800659047",
+            "status": "completed",
+            "reply": "Your SmartHub Pro order (ord_301) has been shipped via UPS with tracking number 1Z999AA10123456784. \n\nThe current delivery status is delayed in transit. The estimated delivery date was December 5, 2026, and it is being shipped to 742 Evergreen Terrace, Springfield.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "cancel_order",
+              "track_shipment",
+              "get_user_orders",
+              "create_replacement_order",
+              "update_delivery_address"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "marcus.orders@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "cancel_order",
+                  "track_shipment",
+                  "get_user_orders",
+                  "create_replacement_order",
+                  "update_delivery_address"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "cancel_order",
+                  "track_shipment",
+                  "get_user_orders",
+                  "create_replacement_order",
+                  "update_delivery_address"
+                ],
+                "tool_calls": [
+                  "track_shipment"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "track_shipment",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "cancel_order",
+                  "track_shipment",
+                  "get_user_orders",
+                  "create_replacement_order",
+                  "update_delivery_address"
+                ],
+                "tool_calls": [
+                  "get_user_orders"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_user_orders",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 4,
+                "active_tools": [
+                  "cancel_order",
+                  "track_shipment",
+                  "get_user_orders",
+                  "create_replacement_order",
+                  "update_delivery_address"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "My SmartHub Pro order ord_301 has not arrived. Where is it?",
+                "id": "6471ee1d-6d56-4be9-954e-483b93c93653"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "a7ab2557-4051-4d49-8658-2ddd68a3461c"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259aa-3ecb-73ed-b578-444dc44cf8ba",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "track order shipment get order details",
+                      "category": "orders_delivery"
+                    },
+                    "id": "call_9254259641972667208",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"cancel_order\", \"description\": \"Cancel an order that has not yet been delivered.\", \"risk_tier\": \"high\", \"category\": \"orders_delivery\"}, {\"name\": \"track_shipment\", \"description\": \"Inspect carrier tracking, delivery status, and estimated delivery for an order.\", \"risk_tier\": \"low\", \"category\": \"orders_delivery\"}, {\"name\": \"get_user_orders\", \"description\": \"Retrieve all orders, shipping addresses, damaged/wrong/missing item flags, and delivery statuses.\", \"risk_tier\": \"low\", \"category\": \"orders_delivery\"}, {\"name\": \"create_replacement_order\", \"description\": \"Create a replacement shipment for damaged, wrong, missing, or lost-in-delivery orders.\", \"risk_tier\": \"high\", \"category\": \"orders_delivery\"}, {\"name\": \"update_delivery_address\", \"description\": \"Update the shipping/delivery address for an in-flight or processing order.\", \"risk_tier\": \"high\", \"category\": \"orders_delivery\"}]}",
+                "id": "c6efae4f-5f6a-4678-9d3c-f0e93114f1df",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259aa-4ee9-72a8-bc0e-7618eb560133",
+                "tool_calls": [
+                  {
+                    "name": "track_shipment",
+                    "args": {
+                      "order_id": "ord_301"
+                    },
+                    "id": "call_5676562717724490982",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"order_id\": \"ord_301\", \"status\": \"shipped\", \"carrier\": \"UPS\", \"tracking_number\": \"1Z999AA10123456784\", \"delivery_status\": \"delayed_in_transit\", \"estimated_delivery\": \"2026-12-05\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\"}",
+                "id": "804f3738-fa19-42f7-9f5b-c72d988dc126",
+                "name": "track_shipment"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259aa-54b8-776c-9ee6-ba32057561a9",
+                "tool_calls": [
+                  {
+                    "name": "get_user_orders",
+                    "args": {
+                      "user_id_or_email": "marcus.orders@example.com"
+                    },
+                    "id": "call_18430299226950170516",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_011\", \"orders\": [{\"id\": \"ord_301\", \"user_id\": \"usr_011\", \"product_id\": \"prod_01\", \"product_name\": \"Troy SmartHub Pro\", \"quantity\": 1, \"total_amount\": 249.0, \"status\": \"shipped\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": \"1Z999AA10123456784\", \"carrier\": \"UPS\", \"delivery_status\": \"delayed_in_transit\", \"estimated_delivery\": \"2026-12-05\", \"items_missing\": null, \"is_damaged\": false, \"wrong_item\": false, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}, {\"id\": \"ord_302\", \"user_id\": \"usr_011\", \"product_id\": \"prod_02\", \"product_name\": \"Troy Sensor Kit (4-Pack)\", \"quantity\": 1, \"total_amount\": 129.0, \"status\": \"delivered\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": \"1Z999AA10123456785\", \"carrier\": \"UPS\", \"delivery_status\": \"delivered_not_received\", \"estimated_delivery\": \"2026-11-28\", \"items_missing\": \"2x Door Sensors\", \"is_damaged\": true, \"wrong_item\": false, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}, {\"id\": \"ord_304\", \"user_id\": \"usr_011\", \"product_id\": \"prod_04\", \"product_name\": \"Troy Desk Dock\", \"quantity\": 2, \"total_amount\": 158.0, \"status\": \"processing\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": null, \"carrier\": \"DHL\", \"delivery_status\": \"label_created\", \"estimated_delivery\": \"2026-12-07\", \"items_missing\": null, \"is_damaged\": false, \"wrong_item\": true, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+                "id": "06bc0281-b3cc-4f53-a3b4-edb0cde8271b",
+                "name": "get_user_orders"
+              },
+              {
+                "role": "ai",
+                "content": "Your SmartHub Pro order (ord_301) has been shipped via UPS with tracking number 1Z999AA10123456784. \n\nThe current delivery status is delayed in transit. The estimated delivery date was December 5, 2026, and it is being shipped to 742 Evergreen Terrace, Springfield.",
+                "id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": [
+              "I need to change the address."
+            ]
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p01-delayed_shipment-1796800659047",
+        "status": "completed",
+        "reply": "Your SmartHub Pro order (ord_301) has been shipped via UPS with tracking number 1Z999AA10123456784. \n\nThe current delivery status is delayed in transit. The estimated delivery date was December 5, 2026, and it is being shipped to 742 Evergreen Terrace, Springfield.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "cancel_order",
+          "track_shipment",
+          "get_user_orders",
+          "create_replacement_order",
+          "update_delivery_address"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "marcus.orders@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "cancel_order",
+              "track_shipment",
+              "get_user_orders",
+              "create_replacement_order",
+              "update_delivery_address"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "cancel_order",
+              "track_shipment",
+              "get_user_orders",
+              "create_replacement_order",
+              "update_delivery_address"
+            ],
+            "tool_calls": [
+              "track_shipment"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "track_shipment",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "cancel_order",
+              "track_shipment",
+              "get_user_orders",
+              "create_replacement_order",
+              "update_delivery_address"
+            ],
+            "tool_calls": [
+              "get_user_orders"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_user_orders",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 4,
+            "active_tools": [
+              "cancel_order",
+              "track_shipment",
+              "get_user_orders",
+              "create_replacement_order",
+              "update_delivery_address"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "My SmartHub Pro order ord_301 has not arrived. Where is it?",
+            "id": "6471ee1d-6d56-4be9-954e-483b93c93653"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "a7ab2557-4051-4d49-8658-2ddd68a3461c"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259aa-3ecb-73ed-b578-444dc44cf8ba",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "track order shipment get order details",
+                  "category": "orders_delivery"
+                },
+                "id": "call_9254259641972667208",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"cancel_order\", \"description\": \"Cancel an order that has not yet been delivered.\", \"risk_tier\": \"high\", \"category\": \"orders_delivery\"}, {\"name\": \"track_shipment\", \"description\": \"Inspect carrier tracking, delivery status, and estimated delivery for an order.\", \"risk_tier\": \"low\", \"category\": \"orders_delivery\"}, {\"name\": \"get_user_orders\", \"description\": \"Retrieve all orders, shipping addresses, damaged/wrong/missing item flags, and delivery statuses.\", \"risk_tier\": \"low\", \"category\": \"orders_delivery\"}, {\"name\": \"create_replacement_order\", \"description\": \"Create a replacement shipment for damaged, wrong, missing, or lost-in-delivery orders.\", \"risk_tier\": \"high\", \"category\": \"orders_delivery\"}, {\"name\": \"update_delivery_address\", \"description\": \"Update the shipping/delivery address for an in-flight or processing order.\", \"risk_tier\": \"high\", \"category\": \"orders_delivery\"}]}",
+            "id": "c6efae4f-5f6a-4678-9d3c-f0e93114f1df",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259aa-4ee9-72a8-bc0e-7618eb560133",
+            "tool_calls": [
+              {
+                "name": "track_shipment",
+                "args": {
+                  "order_id": "ord_301"
+                },
+                "id": "call_5676562717724490982",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"order_id\": \"ord_301\", \"status\": \"shipped\", \"carrier\": \"UPS\", \"tracking_number\": \"1Z999AA10123456784\", \"delivery_status\": \"delayed_in_transit\", \"estimated_delivery\": \"2026-12-05\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\"}",
+            "id": "804f3738-fa19-42f7-9f5b-c72d988dc126",
+            "name": "track_shipment"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259aa-54b8-776c-9ee6-ba32057561a9",
+            "tool_calls": [
+              {
+                "name": "get_user_orders",
+                "args": {
+                  "user_id_or_email": "marcus.orders@example.com"
+                },
+                "id": "call_18430299226950170516",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_011\", \"orders\": [{\"id\": \"ord_301\", \"user_id\": \"usr_011\", \"product_id\": \"prod_01\", \"product_name\": \"Troy SmartHub Pro\", \"quantity\": 1, \"total_amount\": 249.0, \"status\": \"shipped\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": \"1Z999AA10123456784\", \"carrier\": \"UPS\", \"delivery_status\": \"delayed_in_transit\", \"estimated_delivery\": \"2026-12-05\", \"items_missing\": null, \"is_damaged\": false, \"wrong_item\": false, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}, {\"id\": \"ord_302\", \"user_id\": \"usr_011\", \"product_id\": \"prod_02\", \"product_name\": \"Troy Sensor Kit (4-Pack)\", \"quantity\": 1, \"total_amount\": 129.0, \"status\": \"delivered\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": \"1Z999AA10123456785\", \"carrier\": \"UPS\", \"delivery_status\": \"delivered_not_received\", \"estimated_delivery\": \"2026-11-28\", \"items_missing\": \"2x Door Sensors\", \"is_damaged\": true, \"wrong_item\": false, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}, {\"id\": \"ord_304\", \"user_id\": \"usr_011\", \"product_id\": \"prod_04\", \"product_name\": \"Troy Desk Dock\", \"quantity\": 2, \"total_amount\": 158.0, \"status\": \"processing\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": null, \"carrier\": \"DHL\", \"delivery_status\": \"label_created\", \"estimated_delivery\": \"2026-12-07\", \"items_missing\": null, \"is_damaged\": false, \"wrong_item\": true, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+            "id": "06bc0281-b3cc-4f53-a3b4-edb0cde8271b",
+            "name": "get_user_orders"
+          },
+          {
+            "role": "ai",
+            "content": "Your SmartHub Pro order (ord_301) has been shipped via UPS with tracking number 1Z999AA10123456784. \n\nThe current delivery status is delayed in transit. The estimated delivery date was December 5, 2026, and it is being shipped to 742 Evergreen Terrace, Springfield.",
+            "id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259aa-5a56-71c8-9477-68ff2cc6e01d",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": [
+          "I need to change the address."
+        ]
+      },
+      "error": null
+    }
+  ],
+  "audit": [
+    {
+      "id": 28,
+      "thread_id": "eval-p01-delayed_shipment-1796800659047",
+      "user_key": "marcus.orders@example.com",
+      "tool_name": "get_user_orders",
+      "args_json": "{\"user_id_or_email\": \"marcus.orders@example.com\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"found\": true, \"user_id\": \"usr_011\", \"orders\": [{\"id\": \"ord_301\", \"user_id\": \"usr_011\", \"product_id\": \"prod_01\", \"product_name\": \"Troy SmartHub Pro\", \"quantity\": 1, \"total_amount\": 249.0, \"status\": \"shipped\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": \"1Z999AA10123456784\", \"carrier\": \"UPS\", \"delivery_status\": \"delayed_in_transit\", \"estimated_delivery\": \"2026-12-05\", \"items_missing\": null, \"is_damaged\": false, \"wrong_item\": false, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}, {\"id\": \"ord_302\", \"user_id\": \"usr_011\", \"product_id\": \"prod_02\", \"product_name\": \"Troy Sensor Kit (4-Pack)\", \"quantity\": 1, \"total_amount\": 129.0, \"status\": \"delivered\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": \"1Z999AA10123456785\", \"carrier\": \"UPS\", \"delivery_status\": \"delivered_not_received\", \"estimated_delivery\": \"2026-11-28\", \"items_missing\": \"2x Door Sensors\", \"is_damaged\": true, \"wrong_item\": false, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}, {\"id\": \"ord_304\", \"user_id\": \"usr_011\", \"product_id\": \"prod_04\", \"product_name\": \"Troy Desk Dock\", \"quantity\": 2, \"total_amount\": 158.0, \"status\": \"processing\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\", \"tracking_number\": null, \"carrier\": \"DHL\", \"delivery_status\": \"label_created\", \"estimated_delivery\": \"2026-12-07\", \"items_missing\": null, \"is_damaged\": false, \"wrong_item\": true, \"created_at\": \"2026-12-09 07:09:26.996053+00\"}]}",
+      "created_at": "2026-12-09 07:17:46"
+    },
+    {
+      "id": 27,
+      "thread_id": "eval-p01-delayed_shipment-1796800659047",
+      "user_key": "marcus.orders@example.com",
+      "tool_name": "track_shipment",
+      "args_json": "{\"order_id\": \"ord_301\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"found\": true, \"order_id\": \"ord_301\", \"status\": \"shipped\", \"carrier\": \"UPS\", \"tracking_number\": \"1Z999AA10123456784\", \"delivery_status\": \"delayed_in_transit\", \"estimated_delivery\": \"2026-12-05\", \"shipping_address\": \"742 Evergreen Terrace, Springfield\"}",
+      "created_at": "2026-12-09 07:17:44"
+    }
+  ],
+  "diagnosis_score": 9,
+  "findings": [
+    "Correct initial diagnosis and relevant tools; workflow follow-through is evaluated separately."
+  ],
+  "workflow": "initial pass"
+}

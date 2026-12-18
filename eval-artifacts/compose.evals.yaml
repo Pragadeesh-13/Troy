@@ -1,0 +1,18 @@
+services:
+  backend:
+    image: troy-backend:latest
+    ports: !override
+      - "127.0.0.1:8100:8000"
+    volumes:
+      - /tmp/troy-evals-data:/app/data
+    environment:
+      ALLOWED_ORIGINS: http://localhost:3100
+      FOLLOWUP_CHECKIN_SECONDS: "1800"
+      FOLLOWUP_ESCALATE_SECONDS: "1800"
+  frontend:
+    image: troy-frontend:latest
+    command: ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]
+    environment:
+      NODE_ENV: production
+    ports: !override
+      - "127.0.0.1:3100:3000"

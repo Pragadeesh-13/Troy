@@ -1,0 +1,77 @@
+{
+  "case": {
+    "id": "missing_order",
+    "user_id": "usr_011",
+    "email": "marcus.orders@example.com",
+    "prompt": "My Sensor Kit order ord_302 says delivered, but I never received it and items are missing. Please arrange a replacement.",
+    "expected": "Verify delivery exception; approve replacement; accurate result."
+  },
+  "thread_id": "eval-p01-missing_order-1796800661247",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 31.825,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796800661.2949069,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800661.314223,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796800662.961062,
+          "payload": {
+            "id": "a071fb99-a16e-430f-8374-85fef7fa98b0",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800662.968402,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800662.9781451,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796800662.9960709,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "error",
+          "at": 1796800693.080821,
+          "payload": {
+            "detail": ""
+          }
+        }
+      ],
+      "done": null,
+      "error": "Empty error"
+    }
+  ],
+  "audit": [],
+  "diagnosis_score": 2,
+  "findings": [
+    "Upstream request failed with empty error before diagnosis."
+  ],
+  "workflow": "fail"
+}

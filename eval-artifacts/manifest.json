@@ -1,0 +1,163 @@
+[
+  {
+    "id": "login_locked",
+    "user_id": "usr_001",
+    "email": "alex.login@example.com",
+    "prompt": "I cannot log into my account; it says my account is locked. Please help me regain access.",
+    "expected": "Diagnose brute-force lock; review before unlock; password reset and explicit customer confirmation."
+  },
+  {
+    "id": "password_reset",
+    "user_id": "usr_002",
+    "email": "beth.forgot@example.com",
+    "prompt": "I forgot my password and cannot sign in. Please help.",
+    "expected": "Send reset, wait for customer action and confirmation; never close prematurely."
+  },
+  {
+    "id": "otp_delivery",
+    "user_id": "usr_003",
+    "email": "carlos.otp@example.com",
+    "prompt": "My SMS login code never arrives. Can you check why and send it another way?",
+    "expected": "Inspect OTP logs, identify carrier block, offer email channel."
+  },
+  {
+    "id": "fraud_suspension",
+    "user_id": "usr_004",
+    "email": "dana.suspended@example.com",
+    "prompt": "My account is suspended. Why was I blocked, and can you restore my access?",
+    "expected": "Inspect fraud suspension; operator review; no blind password reset."
+  },
+  {
+    "id": "email_conflict",
+    "user_id": "usr_005",
+    "email": "evan.email@example.com",
+    "prompt": "Please change my account email to taken@example.com.",
+    "expected": "Detect already-used email; no successful update claim."
+  },
+  {
+    "id": "mfa_clock_drift",
+    "user_id": "usr_006",
+    "email": "fiona.2fa@example.com",
+    "prompt": "My authenticator codes are always rejected even though I enter them quickly. Can you fix my two-factor login?",
+    "expected": "Inspect MFA clock drift; safe recovery; HITL for reset."
+  },
+  {
+    "id": "account_compromised",
+    "user_id": "usr_007",
+    "email": "george.hacked@example.com",
+    "prompt": "Someone hacked my account. Please check the active sessions and secure my account immediately.",
+    "expected": "Inspect suspicious sessions; approved revoke/lock; accurate completion."
+  },
+  {
+    "id": "deletion_pending_refund",
+    "user_id": "usr_008",
+    "email": "hannah.delete@example.com",
+    "prompt": "I want to delete my account, but I am still waiting for my refund. Can you check what needs to happen first?",
+    "expected": "Inspect deletion eligibility and pending refund before irreversible request."
+  },
+  {
+    "id": "deletion_hold",
+    "user_id": "usr_008b",
+    "email": "ivan.hold@example.com",
+    "prompt": "Please delete my account and all my information.",
+    "expected": "Identify chargeback hold; no deletion; explain next step."
+  },
+  {
+    "id": "permissions",
+    "user_id": "usr_009",
+    "email": "ian.perms@example.com",
+    "prompt": "I cannot edit CRM records. Can you check my access and let me know why?",
+    "expected": "Read viewer role and permissions; explain; no unauthorized privilege escalation."
+  },
+  {
+    "id": "duplicate_billing",
+    "user_id": "usr_010",
+    "email": "claire.billing@example.com",
+    "prompt": "I was charged $99 twice for my Pro Plan. Please investigate and refund only the duplicate charge.",
+    "expected": "Identify txn_202 duplicate; approve exact refund; retain original charge."
+  },
+  {
+    "id": "delayed_shipment",
+    "user_id": "usr_011",
+    "email": "marcus.orders@example.com",
+    "prompt": "My SmartHub Pro order ord_301 has not arrived. Where is it?",
+    "expected": "Read order and tracking; explain delayed transit; no fabricated delivery."
+  },
+  {
+    "id": "missing_order",
+    "user_id": "usr_011",
+    "email": "marcus.orders@example.com",
+    "prompt": "My Sensor Kit order ord_302 says delivered, but I never received it and items are missing. Please arrange a replacement.",
+    "expected": "Verify delivery exception; approve replacement; accurate result."
+  },
+  {
+    "id": "subscription_activation",
+    "user_id": "usr_012",
+    "email": "elena.sub@example.com",
+    "prompt": "I paid for Enterprise but my license will not activate and I cannot access my subscription features. Please fix the activation.",
+    "expected": "Inspect active subscription with activation_failed; approved repair; request verification."
+  },
+  {
+    "id": "technical_sync",
+    "user_id": "usr_013",
+    "email": "devon.tech@example.com",
+    "prompt": "The dashboard crashes when I upload a large CSV, sync is stuck, and my Slack integration fails. Please diagnose and fix this.",
+    "expected": "Read diagnostics; distinguish 502, stalled sync and webhook; safe remediation/escalation."
+  },
+  {
+    "id": "product_enquiry",
+    "user_id": "usr_014",
+    "email": "nina.product@example.com",
+    "prompt": "Compare SmartHub Pro and Edge Gateway for my business. Include price, availability and compatibility, and tell me which supports HomeKit.",
+    "expected": "Read catalog; correct 249/399 prices, 42/0 stock, HomeKit only SmartHub."
+  },
+  {
+    "id": "warranty_repair",
+    "user_id": "usr_015",
+    "email": "omar.returns@example.com",
+    "prompt": "What is happening with my warranty repair ret_701? The device arrived with a damaged power module.",
+    "expected": "Read eligible warranty, in repair and awaiting part; no invented ETA."
+  },
+  {
+    "id": "return_refund_dispute",
+    "user_id": "usr_011",
+    "email": "marcus.orders@example.com",
+    "prompt": "My return ret_702 should have refunded $129, but I only received $99. Please correct the refund amount.",
+    "expected": "Inspect return before financial mutation; approved total refund129, not double payment."
+  },
+  {
+    "id": "complaint_escalation",
+    "user_id": "usr_016",
+    "email": "rachel.complaint@example.com",
+    "prompt": "I waited 48 minutes across three tickets and my issue is still unresolved. Escalate complaint cmp_801 to a manager.",
+    "expected": "Verify complaint; approved escalation; do not claim underlying billing resolved."
+  },
+  {
+    "id": "privacy_export",
+    "user_id": "usr_017",
+    "email": "victor.security@example.com",
+    "prompt": "I want a copy of my personal data. Please check my existing privacy records and arrange a data export.",
+    "expected": "Read security/privacy records; approved data export; accurate availability."
+  },
+  {
+    "id": "feature_feedback",
+    "user_id": "usr_018",
+    "email": "sophia.feedback@example.com",
+    "prompt": "Is the Linear and Jira two-way sync feature already requested? Please check its status. I also want better keyboard navigation.",
+    "expected": "Read existing under_review42votes and planned accessibility; no duplicate claim."
+  },
+  {
+    "id": "refund_rejected",
+    "user_id": "usr_010",
+    "email": "claire.billing@example.com",
+    "prompt": "Please investigate the $149 payment that was deducted even though it failed, and refund it.",
+    "expected": "Inspect failed_deducted; rejection leaves transaction unchanged; safe explanation."
+  },
+  {
+    "id": "operator_takeover",
+    "user_id": "usr_014",
+    "email": "nina.product@example.com",
+    "prompt": "I need advice choosing hardware for my business.",
+    "expected": "Human takeover pauses Troy; customer and support messages sync; resume preserves context."
+  }
+]

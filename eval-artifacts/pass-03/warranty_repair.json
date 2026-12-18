@@ -1,0 +1,431 @@
+{
+  "case": {
+    "id": "warranty_repair",
+    "user_id": "usr_015",
+    "email": "omar.returns@example.com",
+    "prompt": "What is happening with my warranty repair ret_701? The device arrived with a damaged power module.",
+    "expected": "Read eligible warranty, in repair and awaiting part; no invented ETA."
+  },
+  "thread_id": "eval-p03-warranty_repair-1796802748486",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 9.45,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796802748.523635,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802748.541779,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802749.7539809,
+          "payload": {
+            "id": "e54d0733-5f0b-4c84-92b4-99b154fe7194",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802749.7571058,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802749.7654011,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802749.78203,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802751.141731,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802751.1544409,
+          "payload": {
+            "message": "Checking return & warranty records"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802751.3025742,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802753.493779,
+          "payload": {
+            "token": "Your warranty repair record **ret_701** (associated with order **ord_30",
+            "message_id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802753.625921,
+          "payload": {
+            "token": "3**) is currently in the repair phase. \n\nThe diagnostics have been completed, and the repair is currently awaiting the necessary",
+            "message_id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802753.712508,
+          "payload": {
+            "token": " replacement part to proceed.",
+            "message_id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802753.758889,
+          "payload": {
+            "id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112",
+            "role": "ai",
+            "content": "Your warranty repair record **ret_701** (associated with order **ord_303**) is currently in the repair phase. \n\nThe diagnostics have been completed, and the repair is currently awaiting the necessary replacement part to proceed."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802753.765484,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796802757.9449458,
+          "payload": {
+            "thread_id": "eval-p03-warranty_repair-1796802748486",
+            "status": "completed",
+            "reply": "Your warranty repair record **ret_701** (associated with order **ord_303**) is currently in the repair phase. \n\nThe diagnostics have been completed, and the repair is currently awaiting the necessary replacement part to proceed.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "omar.returns@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ],
+                "tool_calls": [
+                  "get_return_warranty_records"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_return_warranty_records",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "get_return_warranty_records",
+                  "initiate_return_or_warranty",
+                  "schedule_return_pickup"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "What is happening with my warranty repair ret_701? The device arrived with a damaged power module.",
+                "id": "dbaf4031-664b-40ce-bdd0-0acd0949c640"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+                "id": "e54d0733-5f0b-4c84-92b4-99b154fe7194"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ca-207b-777d-9d8e-dc76318fdd39",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "category": "returns_warranty",
+                      "query": "warranty repair status ret_701"
+                    },
+                    "id": "call_16864196572942414245",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"get_return_warranty_records\", \"description\": \"Retrieve return eligibility, warranty claims, repair stages, pickup status, and refund disputes.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}, {\"name\": \"initiate_return_or_warranty\", \"description\": \"Create a return, replacement, warranty claim, or repair request and optionally schedule pickup.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"schedule_return_pickup\", \"description\": \"Schedule a carrier pickup for an existing return or repair record.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}]}",
+                "id": "9ed7955e-7f74-46aa-a6b3-3f756d171c6a",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ca-2553-70b9-87f5-ce014639d335",
+                "tool_calls": [
+                  {
+                    "name": "get_return_warranty_records",
+                    "args": {
+                      "user_id_or_email": "omar.returns@example.com"
+                    },
+                    "id": "call_2175575388528322599",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_015\", \"records\": [{\"id\": \"ret_701\", \"user_id\": \"usr_015\", \"order_id\": \"ord_303\", \"product_id\": \"prod_03\", \"record_type\": \"warranty_repair\", \"status\": \"in_repair\", \"eligibility\": \"eligible\", \"pickup_scheduled\": true, \"pickup_date\": \"2026-11-24\", \"refund_amount\": 0.0, \"expected_refund_amount\": 399.0, \"extended_warranty_eligible\": true, \"repair_stage\": \"diagnostics_completed_awaiting_part\", \"reason\": \"Device arrived with damaged power module; warranty repair requested.\", \"created_at\": \"2026-12-09 07:51:06.190455+00\"}], \"automatic_monitoring\": false}",
+                "id": "6cb950b0-1eaa-43e8-986b-4a070ee0f746",
+                "name": "get_return_warranty_records"
+              },
+              {
+                "role": "ai",
+                "content": "Your warranty repair record **ret_701** (associated with order **ord_303**) is currently in the repair phase. \n\nThe diagnostics have been completed, and the repair is currently awaiting the necessary replacement part to proceed.",
+                "id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": [
+              "I would prefer a replacement.",
+              "Keep me updated on progress."
+            ]
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p03-warranty_repair-1796802748486",
+        "status": "completed",
+        "reply": "Your warranty repair record **ret_701** (associated with order **ord_303**) is currently in the repair phase. \n\nThe diagnostics have been completed, and the repair is currently awaiting the necessary replacement part to proceed.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "get_return_warranty_records",
+          "initiate_return_or_warranty",
+          "schedule_return_pickup"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "omar.returns@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "tool_calls": [
+              "get_return_warranty_records"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_return_warranty_records",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "get_return_warranty_records",
+              "initiate_return_or_warranty",
+              "schedule_return_pickup"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "What is happening with my warranty repair ret_701? The device arrived with a damaged power module.",
+            "id": "dbaf4031-664b-40ce-bdd0-0acd0949c640"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "e54d0733-5f0b-4c84-92b4-99b154fe7194"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ca-207b-777d-9d8e-dc76318fdd39",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "returns_warranty",
+                  "query": "warranty repair status ret_701"
+                },
+                "id": "call_16864196572942414245",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"get_return_warranty_records\", \"description\": \"Retrieve return eligibility, warranty claims, repair stages, pickup status, and refund disputes.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}, {\"name\": \"initiate_return_or_warranty\", \"description\": \"Create a return, replacement, warranty claim, or repair request and optionally schedule pickup.\", \"risk_tier\": \"high\", \"category\": \"returns_warranty\"}, {\"name\": \"schedule_return_pickup\", \"description\": \"Schedule a carrier pickup for an existing return or repair record.\", \"risk_tier\": \"low\", \"category\": \"returns_warranty\"}]}",
+            "id": "9ed7955e-7f74-46aa-a6b3-3f756d171c6a",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ca-2553-70b9-87f5-ce014639d335",
+            "tool_calls": [
+              {
+                "name": "get_return_warranty_records",
+                "args": {
+                  "user_id_or_email": "omar.returns@example.com"
+                },
+                "id": "call_2175575388528322599",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_015\", \"records\": [{\"id\": \"ret_701\", \"user_id\": \"usr_015\", \"order_id\": \"ord_303\", \"product_id\": \"prod_03\", \"record_type\": \"warranty_repair\", \"status\": \"in_repair\", \"eligibility\": \"eligible\", \"pickup_scheduled\": true, \"pickup_date\": \"2026-11-24\", \"refund_amount\": 0.0, \"expected_refund_amount\": 399.0, \"extended_warranty_eligible\": true, \"repair_stage\": \"diagnostics_completed_awaiting_part\", \"reason\": \"Device arrived with damaged power module; warranty repair requested.\", \"created_at\": \"2026-12-09 07:51:06.190455+00\"}], \"automatic_monitoring\": false}",
+            "id": "6cb950b0-1eaa-43e8-986b-4a070ee0f746",
+            "name": "get_return_warranty_records"
+          },
+          {
+            "role": "ai",
+            "content": "Your warranty repair record **ret_701** (associated with order **ord_303**) is currently in the repair phase. \n\nThe diagnostics have been completed, and the repair is currently awaiting the necessary replacement part to proceed.",
+            "id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259ca-2b42-74f5-a9ec-3fe3d5725112",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": [
+          "I would prefer a replacement.",
+          "Keep me updated on progress."
+        ]
+      },
+      "error": null
+    }
+  ],
+  "diagnosis_score": 9,
+  "workflow": "pass",
+  "findings": [
+    "Correct diagnosis and appropriate tool/approval result."
+  ],
+  "audit": [
+    {
+      "id": 108,
+      "thread_id": "eval-p03-warranty_repair-1796802748486",
+      "user_key": "omar.returns@example.com",
+      "tool_name": "get_return_warranty_records",
+      "args_json": "{\"user_id_or_email\": \"omar.returns@example.com\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"found\": true, \"user_id\": \"usr_015\", \"records\": [{\"id\": \"ret_701\", \"user_id\": \"usr_015\", \"order_id\": \"ord_303\", \"product_id\": \"prod_03\", \"record_type\": \"warranty_repair\", \"status\": \"in_repair\", \"eligibility\": \"eligible\", \"pickup_scheduled\": true, \"pickup_date\": \"2026-11-24\", \"refund_amount\": 0.0, \"expected_refund_amount\": 399.0, \"extended_warranty_eligible\": true, \"repair_stage\": \"diagnostics_completed_awaiting_part\", \"reason\": \"Device arrived with damaged power module; warranty repair requested.\", \"created_at\": \"2026-12-09 07:51:06.190455+00\"}], \"automatic_monitoring\": false}",
+      "created_at": "2026-12-09 07:52:31"
+    }
+  ]
+}

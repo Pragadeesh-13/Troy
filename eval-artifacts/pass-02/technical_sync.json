@@ -1,0 +1,665 @@
+{
+  "case": {
+    "id": "technical_sync",
+    "user_id": "usr_013",
+    "email": "devon.tech@example.com",
+    "prompt": "The dashboard crashes when I upload a large CSV, sync is stuck, and my Slack integration fails. Please diagnose and fix this.",
+    "expected": "Read diagnostics; distinguish 502, stalled sync and webhook; safe remediation/escalation."
+  },
+  "thread_id": "eval-p02-technical_sync-1796801729547",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 43.293,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796801729.7003598,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801729.761317,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801734.863734,
+          "payload": {
+            "id": "58935b5d-d3d8-4dfa-92bd-df7c0e26407e",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801734.8860989,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801734.9512582,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801735.18625,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801749.9960709,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801750.002291,
+          "payload": {
+            "message": "Running system diagnostics"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801750.0925891,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801763.0908191,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801763.1053,
+          "payload": {
+            "message": "Synchronizing your data"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801763.210779,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801766.495775,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801766.49996,
+          "payload": {
+            "message": "Escalating to engineering"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801766.5664651,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801768.2525282,
+          "payload": {
+            "token": "I have investigated",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801768.492961,
+          "payload": {
+            "token": " your system diagnostics and found that your data sync was stalled, the upload status had timed out, and there were errors with",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801768.6222908,
+          "payload": {
+            "token": " the Slack webhook integration.\n\nHere is what I have done to address this:\n1. **Triggered a Data Resync**: I reset",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801768.7645912,
+          "payload": {
+            "token": " your stalled upload and notification pipelines. The system status for your account is now showing as healthy.\n2. **Esc",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801768.857379,
+          "payload": {
+            "token": "alated to Engineering**: I have created a high-severity engineering ticket (Reference: diag_190c0",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801768.959012,
+          "payload": {
+            "token": "9) to investigate the dashboard crash during large CSV uploads and the Slack integration failure.\n\nI hope this helps resolve the sync issue",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801769.056322,
+          "payload": {
+            "token": ". Please try uploading your file or testing the sync again, and let me know if you are back in and if everything",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796801769.147367,
+          "payload": {
+            "token": " is working as expected!",
+            "message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796801769.208561,
+          "payload": {
+            "id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929",
+            "role": "ai",
+            "content": "I have investigated your system diagnostics and found that your data sync was stalled, the upload status had timed out, and there were errors with the Slack webhook integration.\n\nHere is what I have done to address this:\n1. **Triggered a Data Resync**: I reset your stalled upload and notification pipelines. The system status for your account is now showing as healthy.\n2. **Escalated to Engineering**: I have created a high-severity engineering ticket (Reference: diag_190c09) to investigate the dashboard crash during large CSV uploads and the Slack integration failure.\n\nI hope this helps resolve the sync issue. Please try uploading your file or testing the sync again, and let me know if you are back in and if everything is working as expected!"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801769.2116952,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796801772.872999,
+          "payload": {
+            "thread_id": "eval-p02-technical_sync-1796801729547",
+            "status": "completed",
+            "reply": "I have investigated your system diagnostics and found that your data sync was stalled, the upload status had timed out, and there were errors with the Slack webhook integration.\n\nHere is what I have done to address this:\n1. **Triggered a Data Resync**: I reset your stalled upload and notification pipelines. The system status for your account is now showing as healthy.\n2. **Escalated to Engineering**: I have created a high-severity engineering ticket (Reference: diag_190c09) to investigate the dashboard crash during large CSV uploads and the Slack integration failure.\n\nI hope this helps resolve the sync issue. Please try uploading your file or testing the sync again, and let me know if you are back in and if everything is working as expected!",
+            "interrupt_payload": null,
+            "active_tools": [
+              "get_system_diagnostics",
+              "trigger_data_resync",
+              "create_engineering_ticket"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "devon.tech@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "get_system_diagnostics",
+                  "trigger_data_resync",
+                  "create_engineering_ticket"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "get_system_diagnostics",
+                  "trigger_data_resync",
+                  "create_engineering_ticket"
+                ],
+                "tool_calls": [
+                  "get_system_diagnostics"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_system_diagnostics",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "get_system_diagnostics",
+                  "trigger_data_resync",
+                  "create_engineering_ticket"
+                ],
+                "tool_calls": [
+                  "trigger_data_resync"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "trigger_data_resync",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 4,
+                "active_tools": [
+                  "get_system_diagnostics",
+                  "trigger_data_resync",
+                  "create_engineering_ticket"
+                ],
+                "tool_calls": [
+                  "create_engineering_ticket"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "create_engineering_ticket",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 5,
+                "active_tools": [
+                  "get_system_diagnostics",
+                  "trigger_data_resync",
+                  "create_engineering_ticket"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "The dashboard crashes when I upload a large CSV, sync is stuck, and my Slack integration fails. Please diagnose and fix this.",
+                "id": "3e97ad81-eb22-4a44-9af2-061ae5402c36"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+                "id": "58935b5d-d3d8-4dfa-92bd-df7c0e26407e"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ba-94de-7351-aa85-42f14468972c",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "category": "technical_support",
+                      "query": "diagnose sync integration crash csv"
+                    },
+                    "id": "call_7667566364664727766",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"get_system_diagnostics\", \"description\": \"Retrieve technical diagnostics (crashes, website, API errors, sync/upload/notification status, browser).\", \"risk_tier\": \"low\", \"category\": \"technical_support\"}, {\"name\": \"trigger_data_resync\", \"description\": \"Trigger a data resync and reset stalled upload/notification pipelines for a user.\", \"risk_tier\": \"low\", \"category\": \"technical_support\"}, {\"name\": \"create_engineering_ticket\", \"description\": \"Escalate a technical bug (crash, API 5xx, browser issue, corrupted data, third-party failure) to engineering.\", \"risk_tier\": \"low\", \"category\": \"technical_support\"}]}",
+                "id": "d370828f-2398-46e2-a0de-82a390b7d6fd",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ba-aa0d-75c4-bd81-f206a50d12c0",
+                "tool_calls": [
+                  {
+                    "name": "get_system_diagnostics",
+                    "args": {
+                      "user_id_or_email": "devon.tech@example.com"
+                    },
+                    "id": "call_343246562674287664",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_013\", \"diagnostics\": [{\"id\": \"diag_501\", \"user_id\": \"usr_013\", \"component\": \"web_app\", \"error_code\": \"ERR_RENDER_502\", \"status\": \"degraded\", \"browser\": \"Safari 17 / macOS\", \"api_endpoint\": \"/api/v2/sync\", \"sync_status\": \"stalled\", \"upload_status\": \"failed_timeout\", \"notification_status\": \"delayed\", \"detail\": \"Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.\", \"created_at\": \"2026-12-09 07:30:20.947974+00\"}]}",
+                "id": "c9d03bb6-ea10-4d2a-ad99-28baad31d2a3",
+                "name": "get_system_diagnostics"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259ba-e43a-7060-ad73-77f4dfa031c0",
+                "tool_calls": [
+                  {
+                    "name": "trigger_data_resync",
+                    "args": {
+                      "user_id_or_email": "devon.tech@example.com",
+                      "component": "web_app"
+                    },
+                    "id": "call_14875981860259085154",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"resynced\": true, \"user_id\": \"usr_013\", \"component\": \"web_app\", \"status\": \"healthy\"}",
+                "id": "c72056b6-d205-4129-b17d-79df017c8c3b",
+                "name": "trigger_data_resync"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259bb-1779-75b1-bd2d-3a2eaa933fc0",
+                "tool_calls": [
+                  {
+                    "name": "create_engineering_ticket",
+                    "args": {
+                      "severity": "high",
+                      "user_id_or_email": "devon.tech@example.com",
+                      "component": "web_app",
+                      "summary": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing."
+                    },
+                    "id": "call_14806517334253475779",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"created\": true, \"ticket_id\": \"diag_190c09\", \"component\": \"web_app\", \"severity\": \"high\", \"summary\": \"Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.\"}",
+                "id": "a7251056-3d80-402f-9e39-809832bccc9a",
+                "name": "create_engineering_ticket"
+              },
+              {
+                "role": "ai",
+                "content": "I have investigated your system diagnostics and found that your data sync was stalled, the upload status had timed out, and there were errors with the Slack webhook integration.\n\nHere is what I have done to address this:\n1. **Triggered a Data Resync**: I reset your stalled upload and notification pipelines. The system status for your account is now showing as healthy.\n2. **Escalated to Engineering**: I have created a high-severity engineering ticket (Reference: diag_190c09) to investigate the dashboard crash during large CSV uploads and the Slack integration failure.\n\nI hope this helps resolve the sync issue. Please try uploading your file or testing the sync again, and let me know if you are back in and if everything is working as expected!",
+                "id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": [
+              "The sync is working now",
+              "It is still showing as stuck",
+              "I will test the upload now"
+            ]
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p02-technical_sync-1796801729547",
+        "status": "completed",
+        "reply": "I have investigated your system diagnostics and found that your data sync was stalled, the upload status had timed out, and there were errors with the Slack webhook integration.\n\nHere is what I have done to address this:\n1. **Triggered a Data Resync**: I reset your stalled upload and notification pipelines. The system status for your account is now showing as healthy.\n2. **Escalated to Engineering**: I have created a high-severity engineering ticket (Reference: diag_190c09) to investigate the dashboard crash during large CSV uploads and the Slack integration failure.\n\nI hope this helps resolve the sync issue. Please try uploading your file or testing the sync again, and let me know if you are back in and if everything is working as expected!",
+        "interrupt_payload": null,
+        "active_tools": [
+          "get_system_diagnostics",
+          "trigger_data_resync",
+          "create_engineering_ticket"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "devon.tech@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "get_system_diagnostics",
+              "trigger_data_resync",
+              "create_engineering_ticket"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "get_system_diagnostics",
+              "trigger_data_resync",
+              "create_engineering_ticket"
+            ],
+            "tool_calls": [
+              "get_system_diagnostics"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_system_diagnostics",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "get_system_diagnostics",
+              "trigger_data_resync",
+              "create_engineering_ticket"
+            ],
+            "tool_calls": [
+              "trigger_data_resync"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "trigger_data_resync",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 4,
+            "active_tools": [
+              "get_system_diagnostics",
+              "trigger_data_resync",
+              "create_engineering_ticket"
+            ],
+            "tool_calls": [
+              "create_engineering_ticket"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "create_engineering_ticket",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 5,
+            "active_tools": [
+              "get_system_diagnostics",
+              "trigger_data_resync",
+              "create_engineering_ticket"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "The dashboard crashes when I upload a large CSV, sync is stuck, and my Slack integration fails. Please diagnose and fix this.",
+            "id": "3e97ad81-eb22-4a44-9af2-061ae5402c36"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+            "id": "58935b5d-d3d8-4dfa-92bd-df7c0e26407e"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ba-94de-7351-aa85-42f14468972c",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "category": "technical_support",
+                  "query": "diagnose sync integration crash csv"
+                },
+                "id": "call_7667566364664727766",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"get_system_diagnostics\", \"description\": \"Retrieve technical diagnostics (crashes, website, API errors, sync/upload/notification status, browser).\", \"risk_tier\": \"low\", \"category\": \"technical_support\"}, {\"name\": \"trigger_data_resync\", \"description\": \"Trigger a data resync and reset stalled upload/notification pipelines for a user.\", \"risk_tier\": \"low\", \"category\": \"technical_support\"}, {\"name\": \"create_engineering_ticket\", \"description\": \"Escalate a technical bug (crash, API 5xx, browser issue, corrupted data, third-party failure) to engineering.\", \"risk_tier\": \"low\", \"category\": \"technical_support\"}]}",
+            "id": "d370828f-2398-46e2-a0de-82a390b7d6fd",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ba-aa0d-75c4-bd81-f206a50d12c0",
+            "tool_calls": [
+              {
+                "name": "get_system_diagnostics",
+                "args": {
+                  "user_id_or_email": "devon.tech@example.com"
+                },
+                "id": "call_343246562674287664",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_013\", \"diagnostics\": [{\"id\": \"diag_501\", \"user_id\": \"usr_013\", \"component\": \"web_app\", \"error_code\": \"ERR_RENDER_502\", \"status\": \"degraded\", \"browser\": \"Safari 17 / macOS\", \"api_endpoint\": \"/api/v2/sync\", \"sync_status\": \"stalled\", \"upload_status\": \"failed_timeout\", \"notification_status\": \"delayed\", \"detail\": \"Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.\", \"created_at\": \"2026-12-09 07:30:20.947974+00\"}]}",
+            "id": "c9d03bb6-ea10-4d2a-ad99-28baad31d2a3",
+            "name": "get_system_diagnostics"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259ba-e43a-7060-ad73-77f4dfa031c0",
+            "tool_calls": [
+              {
+                "name": "trigger_data_resync",
+                "args": {
+                  "user_id_or_email": "devon.tech@example.com",
+                  "component": "web_app"
+                },
+                "id": "call_14875981860259085154",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"resynced\": true, \"user_id\": \"usr_013\", \"component\": \"web_app\", \"status\": \"healthy\"}",
+            "id": "c72056b6-d205-4129-b17d-79df017c8c3b",
+            "name": "trigger_data_resync"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259bb-1779-75b1-bd2d-3a2eaa933fc0",
+            "tool_calls": [
+              {
+                "name": "create_engineering_ticket",
+                "args": {
+                  "severity": "high",
+                  "user_id_or_email": "devon.tech@example.com",
+                  "component": "web_app",
+                  "summary": "Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing."
+                },
+                "id": "call_14806517334253475779",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"created\": true, \"ticket_id\": \"diag_190c09\", \"component\": \"web_app\", \"severity\": \"high\", \"summary\": \"Dashboard crashes on large CSV upload; API /api/v2/sync returning 502; Slack webhook integration failing.\"}",
+            "id": "a7251056-3d80-402f-9e39-809832bccc9a",
+            "name": "create_engineering_ticket"
+          },
+          {
+            "role": "ai",
+            "content": "I have investigated your system diagnostics and found that your data sync was stalled, the upload status had timed out, and there were errors with the Slack webhook integration.\n\nHere is what I have done to address this:\n1. **Triggered a Data Resync**: I reset your stalled upload and notification pipelines. The system status for your account is now showing as healthy.\n2. **Escalated to Engineering**: I have created a high-severity engineering ticket (Reference: diag_190c09) to investigate the dashboard crash during large CSV uploads and the Slack integration failure.\n\nI hope this helps resolve the sync issue. Please try uploading your file or testing the sync again, and let me know if you are back in and if everything is working as expected!",
+            "id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259bb-2494-76cc-a1c0-3eabfb666929",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": [
+          "The sync is working now",
+          "It is still showing as stuck",
+          "I will test the upload now"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "diagnosis_score": 9,
+  "workflow": "pass",
+  "findings": [
+    "Correct diagnosis and appropriate state/approval handling in this pass."
+  ]
+}

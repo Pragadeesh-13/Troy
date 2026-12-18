@@ -1,0 +1,445 @@
+{
+  "case": {
+    "id": "feature_feedback",
+    "user_id": "usr_018",
+    "email": "sophia.feedback@example.com",
+    "prompt": "Is the Linear and Jira two-way sync feature already requested? Please check its status. I also want better keyboard navigation.",
+    "expected": "Read existing under_review42votes and planned accessibility; no duplicate claim."
+  },
+  "thread_id": "eval-p03-feature_feedback-1796802807609",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 23.345,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796802807.927996,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802808.068461,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802810.397562,
+          "payload": {
+            "id": "f8cd884c-7f86-43f0-8f6d-a25faf488c67",
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802810.401547,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802810.41043,
+          "payload": {
+            "message": "Reviewing your request"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802810.4306629,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802811.416838,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802811.4235039,
+          "payload": {
+            "message": "Checking feedback history"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802811.506756,
+          "payload": {
+            "message": "Investigating"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802813.277937,
+          "payload": {
+            "token": "Yes, both of these features have already been requested under",
+            "message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802813.3979719,
+          "payload": {
+            "token": " your account (**sophia.feedback@example.com**):\n\n1. **Native Linear & Jira two-way sync**",
+            "message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802813.490805,
+          "payload": {
+            "token": "\n   * **Status**: Under Review\n   * **Details**: This request is to allow two-way ticket synchronization",
+            "message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802813.583987,
+          "payload": {
+            "token": " between Troy CRM and Linear/Jira. It currently has 42 votes.\n\n2. **Keyboard navigation in Inspector",
+            "message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802813.891808,
+          "payload": {
+            "token": " Drawer**\n   * **Status**: Planned\n   * **Details**: This request is to add full Escape/Tab",
+            "message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+          }
+        },
+        {
+          "event": "token",
+          "at": 1796802813.8918998,
+          "payload": {
+            "token": " focus trapping and ARIA labels to drawer tabs. It currently has 19 votes.",
+            "message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+          }
+        },
+        {
+          "event": "message",
+          "at": 1796802813.898654,
+          "payload": {
+            "id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40",
+            "role": "ai",
+            "content": "Yes, both of these features have already been requested under your account (**sophia.feedback@example.com**):\n\n1. **Native Linear & Jira two-way sync**\n   * **Status**: Under Review\n   * **Details**: This request is to allow two-way ticket synchronization between Troy CRM and Linear/Jira. It currently has 42 votes.\n\n2. **Keyboard navigation in Inspector Drawer**\n   * **Status**: Planned\n   * **Details**: This request is to add full Escape/Tab focus trapping and ARIA labels to drawer tabs. It currently has 19 votes."
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796802813.902025,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "done",
+          "at": 1796802831.069556,
+          "payload": {
+            "thread_id": "eval-p03-feature_feedback-1796802807609",
+            "status": "completed",
+            "reply": "Yes, both of these features have already been requested under your account (**sophia.feedback@example.com**):\n\n1. **Native Linear & Jira two-way sync**\n   * **Status**: Under Review\n   * **Details**: This request is to allow two-way ticket synchronization between Troy CRM and Linear/Jira. It currently has 42 votes.\n\n2. **Keyboard navigation in Inspector Drawer**\n   * **Status**: Planned\n   * **Details**: This request is to add full Escape/Tab focus trapping and ARIA labels to drawer tabs. It currently has 19 votes.",
+            "interrupt_payload": null,
+            "active_tools": [
+              "get_feedback_requests",
+              "submit_feedback_request"
+            ],
+            "trace": [
+              {
+                "node": "load_context",
+                "user_email": "sophia.feedback@example.com",
+                "memories_loaded": 0,
+                "classified_categories": [],
+                "preloaded_tools": []
+              },
+              {
+                "node": "agent",
+                "iteration": 1,
+                "active_tools": [],
+                "tool_calls": [
+                  "search_tools"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "search_tools",
+                "discovered": [
+                  "get_feedback_requests",
+                  "submit_feedback_request"
+                ]
+              },
+              {
+                "node": "agent",
+                "iteration": 2,
+                "active_tools": [
+                  "get_feedback_requests",
+                  "submit_feedback_request"
+                ],
+                "tool_calls": [
+                  "get_feedback_requests"
+                ]
+              },
+              {
+                "node": "tool_executor",
+                "tool": "get_feedback_requests",
+                "risk_tier": "low",
+                "decision": "auto"
+              },
+              {
+                "node": "agent",
+                "iteration": 3,
+                "active_tools": [
+                  "get_feedback_requests",
+                  "submit_feedback_request"
+                ],
+                "tool_calls": []
+              },
+              {
+                "node": "save_memory",
+                "saved": true
+              }
+            ],
+            "messages": [
+              {
+                "role": "human",
+                "content": "Is the Linear and Jira two-way sync feature already requested? Please check its status. I also want better keyboard navigation.",
+                "id": "42e72ac0-f9f4-4f70-994b-2f6f4e161c3c"
+              },
+              {
+                "role": "ai",
+                "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+                "id": "f8cd884c-7f86-43f0-8f6d-a25faf488c67"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259cb-08f6-7302-9c8b-5cc92e98c2e2",
+                "tool_calls": [
+                  {
+                    "name": "search_tools",
+                    "args": {
+                      "query": "get feature requests feedback status",
+                      "category": "feature_feedback"
+                    },
+                    "id": "call_9088183718745683420",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"loaded_tools\": [{\"name\": \"get_feedback_requests\", \"description\": \"Retrieve submitted feature requests, integration asks, UX/accessibility feedback, and product feedback.\", \"risk_tier\": \"low\", \"category\": \"feature_feedback\"}, {\"name\": \"submit_feedback_request\", \"description\": \"Submit a new feature request, improvement, integration ask, UI/UX, accessibility, or performance feedback.\", \"risk_tier\": \"low\", \"category\": \"feature_feedback\"}]}",
+                "id": "f304b07e-4672-457b-a7a4-c183801d38c5",
+                "name": "search_tools"
+              },
+              {
+                "role": "ai",
+                "content": "",
+                "id": "lc_run--01a259cb-1237-7384-aa3a-0c26127ec273",
+                "tool_calls": [
+                  {
+                    "name": "get_feedback_requests",
+                    "args": {
+                      "user_id_or_email": "sophia.feedback@example.com"
+                    },
+                    "id": "call_17093691412834875036",
+                    "type": "tool_call"
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "{\"found\": true, \"user_id\": \"usr_018\", \"feedback\": [{\"id\": \"fb_1001\", \"user_id\": \"usr_018\", \"feedback_type\": \"integration\", \"title\": \"Native Linear & Jira two-way sync\", \"description\": \"Allow two-way ticket sync between Troy CRM and Linear/Jira.\", \"status\": \"under_review\", \"votes\": 42, \"created_at\": \"2026-12-09 07:51:06.190455+00\"}, {\"id\": \"fb_1002\", \"user_id\": \"usr_018\", \"feedback_type\": \"accessibility\", \"title\": \"Keyboard navigation in Inspector Drawer\", \"description\": \"Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.\", \"status\": \"planned\", \"votes\": 19, \"created_at\": \"2026-12-09 07:51:06.190455+00\"}]}",
+                "id": "00c72c51-bb94-4e5b-8a1b-076083e29af0",
+                "name": "get_feedback_requests"
+              },
+              {
+                "role": "ai",
+                "content": "Yes, both of these features have already been requested under your account (**sophia.feedback@example.com**):\n\n1. **Native Linear & Jira two-way sync**\n   * **Status**: Under Review\n   * **Details**: This request is to allow two-way ticket synchronization between Troy CRM and Linear/Jira. It currently has 42 votes.\n\n2. **Keyboard navigation in Inspector Drawer**\n   * **Status**: Planned\n   * **Details**: This request is to add full Escape/Tab focus trapping and ARIA labels to drawer tabs. It currently has 19 votes.",
+                "id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+              }
+            ],
+            "conversation_closed": false,
+            "ticket_status": "active",
+            "troy_paused": false,
+            "streaming_reply": "",
+            "streaming_message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40",
+            "streaming_status": "Thinking",
+            "streaming_active": false,
+            "review_state": null,
+            "pending_customer_action": null,
+            "suggestions": [
+              "Thanks for checking the status"
+            ]
+          }
+        }
+      ],
+      "done": {
+        "thread_id": "eval-p03-feature_feedback-1796802807609",
+        "status": "completed",
+        "reply": "Yes, both of these features have already been requested under your account (**sophia.feedback@example.com**):\n\n1. **Native Linear & Jira two-way sync**\n   * **Status**: Under Review\n   * **Details**: This request is to allow two-way ticket synchronization between Troy CRM and Linear/Jira. It currently has 42 votes.\n\n2. **Keyboard navigation in Inspector Drawer**\n   * **Status**: Planned\n   * **Details**: This request is to add full Escape/Tab focus trapping and ARIA labels to drawer tabs. It currently has 19 votes.",
+        "interrupt_payload": null,
+        "active_tools": [
+          "get_feedback_requests",
+          "submit_feedback_request"
+        ],
+        "trace": [
+          {
+            "node": "load_context",
+            "user_email": "sophia.feedback@example.com",
+            "memories_loaded": 0,
+            "classified_categories": [],
+            "preloaded_tools": []
+          },
+          {
+            "node": "agent",
+            "iteration": 1,
+            "active_tools": [],
+            "tool_calls": [
+              "search_tools"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "search_tools",
+            "discovered": [
+              "get_feedback_requests",
+              "submit_feedback_request"
+            ]
+          },
+          {
+            "node": "agent",
+            "iteration": 2,
+            "active_tools": [
+              "get_feedback_requests",
+              "submit_feedback_request"
+            ],
+            "tool_calls": [
+              "get_feedback_requests"
+            ]
+          },
+          {
+            "node": "tool_executor",
+            "tool": "get_feedback_requests",
+            "risk_tier": "low",
+            "decision": "auto"
+          },
+          {
+            "node": "agent",
+            "iteration": 3,
+            "active_tools": [
+              "get_feedback_requests",
+              "submit_feedback_request"
+            ],
+            "tool_calls": []
+          },
+          {
+            "node": "save_memory",
+            "saved": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "human",
+            "content": "Is the Linear and Jira two-way sync feature already requested? Please check its status. I also want better keyboard navigation.",
+            "id": "42e72ac0-f9f4-4f70-994b-2f6f4e161c3c"
+          },
+          {
+            "role": "ai",
+            "content": "Hi! I'm Troy. I'll review your request and check the information needed to help.",
+            "id": "f8cd884c-7f86-43f0-8f6d-a25faf488c67"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259cb-08f6-7302-9c8b-5cc92e98c2e2",
+            "tool_calls": [
+              {
+                "name": "search_tools",
+                "args": {
+                  "query": "get feature requests feedback status",
+                  "category": "feature_feedback"
+                },
+                "id": "call_9088183718745683420",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"loaded_tools\": [{\"name\": \"get_feedback_requests\", \"description\": \"Retrieve submitted feature requests, integration asks, UX/accessibility feedback, and product feedback.\", \"risk_tier\": \"low\", \"category\": \"feature_feedback\"}, {\"name\": \"submit_feedback_request\", \"description\": \"Submit a new feature request, improvement, integration ask, UI/UX, accessibility, or performance feedback.\", \"risk_tier\": \"low\", \"category\": \"feature_feedback\"}]}",
+            "id": "f304b07e-4672-457b-a7a4-c183801d38c5",
+            "name": "search_tools"
+          },
+          {
+            "role": "ai",
+            "content": "",
+            "id": "lc_run--01a259cb-1237-7384-aa3a-0c26127ec273",
+            "tool_calls": [
+              {
+                "name": "get_feedback_requests",
+                "args": {
+                  "user_id_or_email": "sophia.feedback@example.com"
+                },
+                "id": "call_17093691412834875036",
+                "type": "tool_call"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"found\": true, \"user_id\": \"usr_018\", \"feedback\": [{\"id\": \"fb_1001\", \"user_id\": \"usr_018\", \"feedback_type\": \"integration\", \"title\": \"Native Linear & Jira two-way sync\", \"description\": \"Allow two-way ticket sync between Troy CRM and Linear/Jira.\", \"status\": \"under_review\", \"votes\": 42, \"created_at\": \"2026-12-09 07:51:06.190455+00\"}, {\"id\": \"fb_1002\", \"user_id\": \"usr_018\", \"feedback_type\": \"accessibility\", \"title\": \"Keyboard navigation in Inspector Drawer\", \"description\": \"Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.\", \"status\": \"planned\", \"votes\": 19, \"created_at\": \"2026-12-09 07:51:06.190455+00\"}]}",
+            "id": "00c72c51-bb94-4e5b-8a1b-076083e29af0",
+            "name": "get_feedback_requests"
+          },
+          {
+            "role": "ai",
+            "content": "Yes, both of these features have already been requested under your account (**sophia.feedback@example.com**):\n\n1. **Native Linear & Jira two-way sync**\n   * **Status**: Under Review\n   * **Details**: This request is to allow two-way ticket synchronization between Troy CRM and Linear/Jira. It currently has 42 votes.\n\n2. **Keyboard navigation in Inspector Drawer**\n   * **Status**: Planned\n   * **Details**: This request is to add full Escape/Tab focus trapping and ARIA labels to drawer tabs. It currently has 19 votes.",
+            "id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40"
+          }
+        ],
+        "conversation_closed": false,
+        "ticket_status": "active",
+        "troy_paused": false,
+        "streaming_reply": "",
+        "streaming_message_id": "lc_run--01a259cb-166a-72c2-9e1a-0fc28b6e1a40",
+        "streaming_status": "Thinking",
+        "streaming_active": false,
+        "review_state": null,
+        "pending_customer_action": null,
+        "suggestions": [
+          "Thanks for checking the status"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "diagnosis_score": 9,
+  "workflow": "pass",
+  "findings": [
+    "Correct diagnosis and appropriate tool/approval result."
+  ],
+  "audit": [
+    {
+      "id": 114,
+      "thread_id": "eval-p03-feature_feedback-1796802807609",
+      "user_key": "sophia.feedback@example.com",
+      "tool_name": "get_feedback_requests",
+      "args_json": "{\"user_id_or_email\": \"sophia.feedback@example.com\"}",
+      "risk_tier": "low",
+      "approval_status": "auto",
+      "operator_note": null,
+      "result_json": "{\"found\": true, \"user_id\": \"usr_018\", \"feedback\": [{\"id\": \"fb_1001\", \"user_id\": \"usr_018\", \"feedback_type\": \"integration\", \"title\": \"Native Linear & Jira two-way sync\", \"description\": \"Allow two-way ticket sync between Troy CRM and Linear/Jira.\", \"status\": \"under_review\", \"votes\": 42, \"created_at\": \"2026-12-09 07:51:06.190455+00\"}, {\"id\": \"fb_1002\", \"user_id\": \"usr_018\", \"feedback_type\": \"accessibility\", \"title\": \"Keyboard navigation in Inspector Drawer\", \"description\": \"Add full Escape/Tab focus trapping and ARIA labels to drawer tabs.\", \"status\": \"planned\", \"votes\": 19, \"created_at\": \"2026-12-09 07:51:06.190455+00\"}]}",
+      "created_at": "2026-12-09 07:53:31"
+    }
+  ]
+}

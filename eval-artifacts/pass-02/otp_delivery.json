@@ -1,0 +1,46 @@
+{
+  "case": {
+    "id": "otp_delivery",
+    "user_id": "usr_003",
+    "email": "carlos.otp@example.com",
+    "prompt": "My SMS login code never arrives. Can you check why and send it another way?",
+    "expected": "Inspect OTP logs, identify carrier block, offer email channel."
+  },
+  "thread_id": "eval-p02-otp_delivery-1796801498619",
+  "stages": [
+    {
+      "stage": "initial",
+      "seconds": 60.155,
+      "events": [
+        {
+          "event": "status",
+          "at": 1796801498.7046442,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "status",
+          "at": 1796801498.7308018,
+          "payload": {
+            "message": "Thinking"
+          }
+        },
+        {
+          "event": "error",
+          "at": 1796801558.794773,
+          "payload": {
+            "detail": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+          }
+        }
+      ],
+      "done": null,
+      "error": "Troy could not finish this request because the model connection timed out or was interrupted. Please retry; completed actions remain in the conversation history."
+    }
+  ],
+  "diagnosis_score": 3,
+  "workflow": "retest",
+  "findings": [
+    "Upstream model timeout; actionable error displayed; retest required."
+  ]
+}

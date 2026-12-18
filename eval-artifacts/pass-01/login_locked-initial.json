@@ -1,0 +1,480 @@
+{
+  "capture": {
+    "done": {
+      "active_tools": [
+        "get_user_account",
+        "send_password_reset",
+        "unlock_account",
+        "get_login_attempts",
+        "lock_and_revoke_sessions",
+        "reset_2fa",
+        "update_user_email",
+        "get_user_permissions"
+      ],
+      "conversation_closed": false,
+      "interrupt_payload": {
+        "args": {
+          "reason": "User requested unlock after brute-force lock due to 5 consecutive failed password attempts.",
+          "user_id": "usr_001"
+        },
+        "risk_reason": "Restoring a locked or fraud-suspended account bypasses security controls and requires human approval.",
+        "risk_tier": "high",
+        "tool_name": "unlock_account",
+        "type": "human_approval"
+      },
+      "messages": [
+        {
+          "content": "I cannot log into my account; it says my account is locked. Please help me regain access.",
+          "id": "1abf29f1-3aa2-4361-a338-7a8b42fd9645",
+          "role": "human"
+        },
+        {
+          "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+          "id": "1507e6d1-cee4-44fd-993d-b5df63cb51ec",
+          "role": "ai"
+        },
+        {
+          "content": "",
+          "id": "lc_run--01a259a7-6813-75ae-a30f-c96ed1df20ac",
+          "role": "ai",
+          "tool_calls": [
+            {
+              "args": {
+                "category": "account_auth",
+                "query": "get user account unlock reset password login lock"
+              },
+              "id": "call_2421416495009410399",
+              "name": "search_tools",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "content": "{\"loaded_tools\": [{\"name\": \"get_user_account\", \"description\": \"Look up a CRM user account by email or user_id, returning status, lock_reason, role, MFA state, and deletion hold.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"send_password_reset\", \"description\": \"Send a password reset link to the user's verified email address.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"unlock_account\", \"description\": \"Unlock a brute-force locked or fraud-suspended user account and restore active status.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"get_login_attempts\", \"description\": \"Retrieve recent login attempts for a user, including IP address, location, device, success flag, and failure reasons.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"lock_and_revoke_sessions\", \"description\": \"Immediately revoke all active sessions and lock the account due to suspected unauthorized access.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"reset_2fa\", \"description\": \"Reset a user's two-factor authentication (2FA/MFA) enrollment and issue recovery access.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"update_user_email\", \"description\": \"Change a user's primary login email address to a verified available email.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"get_user_permissions\", \"description\": \"Inspect a user's current CRM role and granted permission scopes.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}]}",
+          "id": "da163c4b-96ad-40b7-94f3-f5d80eb4d989",
+          "name": "search_tools",
+          "role": "tool"
+        },
+        {
+          "content": "",
+          "id": "lc_run--01a259a7-6f55-754b-bb7f-5a95c3a02110",
+          "role": "ai",
+          "tool_calls": [
+            {
+              "args": {
+                "email_or_id": "alex.login@example.com"
+              },
+              "id": "call_4523104562090459317",
+              "name": "get_user_account",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "content": "{\"found\": true, \"user\": {\"id\": \"usr_001\", \"email\": \"alex.login@example.com\", \"name\": \"Alex Mercer\", \"status\": \"locked_bruteforce\", \"lock_reason\": \"5 consecutive failed password attempts\", \"role\": \"editor\", \"mfa_enabled\": false, \"mfa_status\": \"disabled\", \"phone\": \"+1-555-0101\", \"deletion_hold\": false, \"deletion_hold_reason\": null, \"password_reset_sent_at\": null, \"created_at\": \"2026-12-09 07:09:26.996053+00\", \"permissions\": [\"crm:read\", \"crm:write\"]}}",
+          "id": "c470d65c-92be-4dc3-b220-0aa7c9465f89",
+          "name": "get_user_account",
+          "role": "tool"
+        },
+        {
+          "content": "I have checked your account and found that it is currently locked due to 5 consecutive failed password attempts. \n\nI propose unlocking your account so you can regain access. Because this is a high-risk security action, a support specialist must approve the unlock request before it takes effect. I am submitting the unlock request now.",
+          "id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+          "role": "ai",
+          "tool_calls": [
+            {
+              "args": {
+                "reason": "User requested unlock after brute-force lock due to 5 consecutive failed password attempts.",
+                "user_id": "usr_001"
+              },
+              "id": "call_9515946101308351142",
+              "name": "unlock_account",
+              "type": "tool_call"
+            }
+          ]
+        }
+      ],
+      "pending_customer_action": null,
+      "reply": "I have checked your account and found that it is currently locked due to 5 consecutive failed password attempts. \n\nI propose unlocking your account so you can regain access. Because this is a high-risk security action, a support specialist must approve the unlock request before it takes effect. I am submitting the unlock request now.",
+      "review_state": null,
+      "status": "interrupted",
+      "streaming_active": false,
+      "streaming_message_id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+      "streaming_reply": "",
+      "streaming_status": "Thinking",
+      "suggestions": [],
+      "thread_id": "eval-p01-login_locked-1796800465367",
+      "ticket_status": "awaiting_approval",
+      "trace": [
+        {
+          "classified_categories": [],
+          "memories_loaded": 0,
+          "node": "load_context",
+          "preloaded_tools": [],
+          "user_email": "alex.login@example.com"
+        },
+        {
+          "active_tools": [],
+          "iteration": 1,
+          "node": "agent",
+          "tool_calls": [
+            "search_tools"
+          ]
+        },
+        {
+          "discovered": [
+            "get_user_account",
+            "send_password_reset",
+            "unlock_account",
+            "get_login_attempts",
+            "lock_and_revoke_sessions",
+            "reset_2fa",
+            "update_user_email",
+            "get_user_permissions"
+          ],
+          "node": "tool_executor",
+          "tool": "search_tools"
+        },
+        {
+          "active_tools": [
+            "get_user_account",
+            "send_password_reset",
+            "unlock_account",
+            "get_login_attempts",
+            "lock_and_revoke_sessions",
+            "reset_2fa",
+            "update_user_email",
+            "get_user_permissions"
+          ],
+          "iteration": 2,
+          "node": "agent",
+          "tool_calls": [
+            "get_user_account"
+          ]
+        },
+        {
+          "decision": "auto",
+          "node": "tool_executor",
+          "risk_tier": "low",
+          "tool": "get_user_account"
+        },
+        {
+          "active_tools": [
+            "get_user_account",
+            "send_password_reset",
+            "unlock_account",
+            "get_login_attempts",
+            "lock_and_revoke_sessions",
+            "reset_2fa",
+            "update_user_email",
+            "get_user_permissions"
+          ],
+          "iteration": 3,
+          "node": "agent",
+          "tool_calls": [
+            "unlock_account"
+          ]
+        }
+      ],
+      "troy_paused": false
+    },
+    "error": null,
+    "events": [
+      {
+        "at": 1796800472415,
+        "event": "status",
+        "payload": {
+          "message": "Thinking"
+        }
+      },
+      {
+        "at": 1796800473111,
+        "event": "status",
+        "payload": {
+          "message": "Thinking"
+        }
+      },
+      {
+        "at": 1796800474911,
+        "event": "message",
+        "payload": {
+          "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+          "id": "1507e6d1-cee4-44fd-993d-b5df63cb51ec",
+          "role": "ai"
+        }
+      },
+      {
+        "at": 1796800474921,
+        "event": "status",
+        "payload": {
+          "message": "Thinking"
+        }
+      },
+      {
+        "at": 1796800474946,
+        "event": "status",
+        "payload": {
+          "message": "Reviewing your request"
+        }
+      },
+      {
+        "at": 1796800474969,
+        "event": "status",
+        "payload": {
+          "message": "Thinking"
+        }
+      },
+      {
+        "at": 1796800476390,
+        "event": "status",
+        "payload": {
+          "message": "Thinking"
+        }
+      },
+      {
+        "at": 1796800476407,
+        "event": "status",
+        "payload": {
+          "message": "Retrieving account details"
+        }
+      },
+      {
+        "at": 1796800476487,
+        "event": "status",
+        "payload": {
+          "message": "Investigating"
+        }
+      },
+      {
+        "at": 1796800503641,
+        "event": "token",
+        "payload": {
+          "message_id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+          "token": "I have checked your account and found that it"
+        }
+      },
+      {
+        "at": 1796800503646,
+        "event": "token",
+        "payload": {
+          "message_id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+          "token": " is currently locked due to 5 consecutive failed password attempts. \n\nI propose unlocking your account so you can regain access. Because this is"
+        }
+      },
+      {
+        "at": 1796800503655,
+        "event": "token",
+        "payload": {
+          "message_id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+          "token": " a high-risk security action, a support specialist must approve the unlock request before it takes effect. I am submitting the unlock"
+        }
+      },
+      {
+        "at": 1796800503658,
+        "event": "token",
+        "payload": {
+          "message_id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+          "token": " request now."
+        }
+      },
+      {
+        "at": 1796800503672,
+        "event": "message",
+        "payload": {
+          "content": "I have checked your account and found that it is currently locked due to 5 consecutive failed password attempts. \n\nI propose unlocking your account so you can regain access. Because this is a high-risk security action, a support specialist must approve the unlock request before it takes effect. I am submitting the unlock request now.",
+          "id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+          "role": "ai"
+        }
+      },
+      {
+        "at": 1796800503690,
+        "event": "status",
+        "payload": {
+          "message": "Thinking"
+        }
+      },
+      {
+        "at": 1796800503769,
+        "event": "done",
+        "payload": {
+          "active_tools": [
+            "get_user_account",
+            "send_password_reset",
+            "unlock_account",
+            "get_login_attempts",
+            "lock_and_revoke_sessions",
+            "reset_2fa",
+            "update_user_email",
+            "get_user_permissions"
+          ],
+          "conversation_closed": false,
+          "interrupt_payload": {
+            "args": {
+              "reason": "User requested unlock after brute-force lock due to 5 consecutive failed password attempts.",
+              "user_id": "usr_001"
+            },
+            "risk_reason": "Restoring a locked or fraud-suspended account bypasses security controls and requires human approval.",
+            "risk_tier": "high",
+            "tool_name": "unlock_account",
+            "type": "human_approval"
+          },
+          "messages": [
+            {
+              "content": "I cannot log into my account; it says my account is locked. Please help me regain access.",
+              "id": "1abf29f1-3aa2-4361-a338-7a8b42fd9645",
+              "role": "human"
+            },
+            {
+              "content": "Hi! I'm Troy. I'll review your request and check the relevant account details.",
+              "id": "1507e6d1-cee4-44fd-993d-b5df63cb51ec",
+              "role": "ai"
+            },
+            {
+              "content": "",
+              "id": "lc_run--01a259a7-6813-75ae-a30f-c96ed1df20ac",
+              "role": "ai",
+              "tool_calls": [
+                {
+                  "args": {
+                    "category": "account_auth",
+                    "query": "get user account unlock reset password login lock"
+                  },
+                  "id": "call_2421416495009410399",
+                  "name": "search_tools",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "content": "{\"loaded_tools\": [{\"name\": \"get_user_account\", \"description\": \"Look up a CRM user account by email or user_id, returning status, lock_reason, role, MFA state, and deletion hold.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"send_password_reset\", \"description\": \"Send a password reset link to the user's verified email address.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"unlock_account\", \"description\": \"Unlock a brute-force locked or fraud-suspended user account and restore active status.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"get_login_attempts\", \"description\": \"Retrieve recent login attempts for a user, including IP address, location, device, success flag, and failure reasons.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}, {\"name\": \"lock_and_revoke_sessions\", \"description\": \"Immediately revoke all active sessions and lock the account due to suspected unauthorized access.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"reset_2fa\", \"description\": \"Reset a user's two-factor authentication (2FA/MFA) enrollment and issue recovery access.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"update_user_email\", \"description\": \"Change a user's primary login email address to a verified available email.\", \"risk_tier\": \"high\", \"category\": \"account_auth\"}, {\"name\": \"get_user_permissions\", \"description\": \"Inspect a user's current CRM role and granted permission scopes.\", \"risk_tier\": \"low\", \"category\": \"account_auth\"}]}",
+              "id": "da163c4b-96ad-40b7-94f3-f5d80eb4d989",
+              "name": "search_tools",
+              "role": "tool"
+            },
+            {
+              "content": "",
+              "id": "lc_run--01a259a7-6f55-754b-bb7f-5a95c3a02110",
+              "role": "ai",
+              "tool_calls": [
+                {
+                  "args": {
+                    "email_or_id": "alex.login@example.com"
+                  },
+                  "id": "call_4523104562090459317",
+                  "name": "get_user_account",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "content": "{\"found\": true, \"user\": {\"id\": \"usr_001\", \"email\": \"alex.login@example.com\", \"name\": \"Alex Mercer\", \"status\": \"locked_bruteforce\", \"lock_reason\": \"5 consecutive failed password attempts\", \"role\": \"editor\", \"mfa_enabled\": false, \"mfa_status\": \"disabled\", \"phone\": \"+1-555-0101\", \"deletion_hold\": false, \"deletion_hold_reason\": null, \"password_reset_sent_at\": null, \"created_at\": \"2026-12-09 07:09:26.996053+00\", \"permissions\": [\"crm:read\", \"crm:write\"]}}",
+              "id": "c470d65c-92be-4dc3-b220-0aa7c9465f89",
+              "name": "get_user_account",
+              "role": "tool"
+            },
+            {
+              "content": "I have checked your account and found that it is currently locked due to 5 consecutive failed password attempts. \n\nI propose unlocking your account so you can regain access. Because this is a high-risk security action, a support specialist must approve the unlock request before it takes effect. I am submitting the unlock request now.",
+              "id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+              "role": "ai",
+              "tool_calls": [
+                {
+                  "args": {
+                    "reason": "User requested unlock after brute-force lock due to 5 consecutive failed password attempts.",
+                    "user_id": "usr_001"
+                  },
+                  "id": "call_9515946101308351142",
+                  "name": "unlock_account",
+                  "type": "tool_call"
+                }
+              ]
+            }
+          ],
+          "pending_customer_action": null,
+          "reply": "I have checked your account and found that it is currently locked due to 5 consecutive failed password attempts. \n\nI propose unlocking your account so you can regain access. Because this is a high-risk security action, a support specialist must approve the unlock request before it takes effect. I am submitting the unlock request now.",
+          "review_state": null,
+          "status": "interrupted",
+          "streaming_active": false,
+          "streaming_message_id": "lc_run--01a259a7-7544-75a2-ba07-177d4726bbc4",
+          "streaming_reply": "",
+          "streaming_status": "Thinking",
+          "suggestions": [],
+          "thread_id": "eval-p01-login_locked-1796800465367",
+          "ticket_status": "awaiting_approval",
+          "trace": [
+            {
+              "classified_categories": [],
+              "memories_loaded": 0,
+              "node": "load_context",
+              "preloaded_tools": [],
+              "user_email": "alex.login@example.com"
+            },
+            {
+              "active_tools": [],
+              "iteration": 1,
+              "node": "agent",
+              "tool_calls": [
+                "search_tools"
+              ]
+            },
+            {
+              "discovered": [
+                "get_user_account",
+                "send_password_reset",
+                "unlock_account",
+                "get_login_attempts",
+                "lock_and_revoke_sessions",
+                "reset_2fa",
+                "update_user_email",
+                "get_user_permissions"
+              ],
+              "node": "tool_executor",
+              "tool": "search_tools"
+            },
+            {
+              "active_tools": [
+                "get_user_account",
+                "send_password_reset",
+                "unlock_account",
+                "get_login_attempts",
+                "lock_and_revoke_sessions",
+                "reset_2fa",
+                "update_user_email",
+                "get_user_permissions"
+              ],
+              "iteration": 2,
+              "node": "agent",
+              "tool_calls": [
+                "get_user_account"
+              ]
+            },
+            {
+              "decision": "auto",
+              "node": "tool_executor",
+              "risk_tier": "low",
+              "tool": "get_user_account"
+            },
+            {
+              "active_tools": [
+                "get_user_account",
+                "send_password_reset",
+                "unlock_account",
+                "get_login_attempts",
+                "lock_and_revoke_sessions",
+                "reset_2fa",
+                "update_user_email",
+                "get_user_permissions"
+              ],
+              "iteration": 3,
+              "node": "agent",
+              "tool_calls": [
+                "unlock_account"
+              ]
+            }
+          ],
+          "troy_paused": false
+        }
+      }
+    ],
+    "started": 1796800471823
+  },
+  "text": "Troy.\nNew Ticket\n\nI cannot log into my account; it says my account is locked. Please help me regain access.\n\nReviewed your request\nCompleted\n\nHi! I'm Troy. I'll review your request and check the relevant account details.\n\nRetrieved account details\nCompleted\n\nI have checked your account and found that it is currently locked due to 5 consecutive failed password attempts.\n\nI propose unlocking your account so you can regain access. Because this is a high-risk security action, a support specialist must approve the unlock request before it takes effect. I am submitting the unlock request now.\n\nPending Support Specialist Review\nPending Support Specialist Review\n\nThis request requires human verification before execution. A support specialist is reviewing your case and this chat will update automatically once approved."
+}
