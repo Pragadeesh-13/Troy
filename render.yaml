@@ -10,7 +10,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://your-troy-app.vercel.app
+        value: https://troy-frontend.onrender.com
       - key: ENABLE_DEMO_LOGIN
         value: "true"
       - key: LOCK_SERVER_MODEL_CONFIG
@@ -29,3 +29,13 @@ services:
         value: "30"
       - key: FOLLOWUP_ESCALATE_SECONDS
         value: "30"
+
+  - type: web
+    name: troy-frontend
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://troy-backend.onrender.com

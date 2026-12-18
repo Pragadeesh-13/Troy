@@ -1,6 +1,6 @@
-# Deploying Troy for Recruiters ($0/mo Stack)
+# Deploying Troy for Recruiters ($0/mo — Render + Neon)
 
-This guide deploys Troy on **Vercel (Frontend)** + **Render Free Tier (Backend)** + **Neon Free PostgreSQL**, with **per-session BYOK** for visitors and **Cloudflare Tunnel / ngrok** support for your local model during live interviews.
+This guide deploys **both the Frontend and Backend on Render** from a single Blueprint (`render.yaml`) backed by **Neon Free PostgreSQL**, with **per-session BYOK** for visitors and **Cloudflare Tunnel / ngrok** support for your local model during live interviews.
 
 ---
 
@@ -8,46 +8,32 @@ This guide deploys Troy on **Vercel (Frontend)** + **Render Free Tier (Backend)*
 
 1. Sign up at [neon.tech](https://neon.tech) and create a free project named `troy`.
 2. Copy the **Connection string** (starts with `postgresql://...`).
-   - Troy automatically initializes and seeds the CRM tables on first startup.
+   - Troy automatically creates all 28 tables (CRM records, LangGraph checkpoints, tickets, pause/resume state, auth, and audit logs) and seeds the CRM on first startup.
 
 ---
 
-## 2. Deploy the Backend on Render (Free)
+## 2. Deploy Both Frontend & Backend on Render (1 Blueprint, Free)
 
-1. Push your latest code to GitHub.
-2. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint** (or **Web Service** using `backend/Dockerfile`).
-3. Select your `Troy` repository. Render reads [`render.yaml`](./render.yaml).
-4. Set the required environment variables:
+1. Push your latest code to GitHub (`Pragadeesh-13/Troy`).
+2. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint**.
+3. Select your `Troy` repository. Render reads [`render.yaml`](./render.yaml) and creates both `troy-backend` and `troy-frontend`.
+4. Fill in the prompted secrets:
    - `DATABASE_URL`: your Neon PostgreSQL connection string
-   - `ALLOWED_ORIGINS`: your Vercel URL (e.g. `https://troy-demo.vercel.app`) — you can update this right after Step 3
-   - `LOCK_SERVER_MODEL_CONFIG`: `true` *(keeps visitors in browser-only BYOK mode while letting you change the server default as Admin)*
-   - `ENABLE_DEMO_LOGIN`: `true`
-   - Default LLM (choose one):
-     - **Option A — Local model via tunnel** (see Step 4): `LLM_PROVIDER=openai`, `LLM_BASE_URL=https://<tunnel>.trycloudflare.com/v1`, `LLM_MODEL=<your-model-id>`, `LLM_API_KEY=not-needed`
-     - **Option B — OpenRouter free**: `LLM_PROVIDER=openai`, `LLM_BASE_URL=https://openrouter.ai/api/v1`, `LLM_MODEL=openrouter/free`, `LLM_API_KEY=<your-openrouter-key>`
-     - **Option C — Vertex AI**: `LLM_PROVIDER=vertex`, `LLM_MODEL=gemini-3.5-flash`, `LLM_API_KEY=<your-google-key>`
-5. Deploy and copy your Render URL (e.g. `https://troy-backend.onrender.com`).
+   - `LLM_API_KEY`: your OpenRouter/Vertex API key (or `not-needed` if using a local tunnel)
+5. Click **Apply**.
+6. Once deployed, check the exact URLs Render assigned to both services:
+   - If `troy-backend` got a suffix (e.g. `https://troy-backend-xxxx.onrender.com`), update `NEXT_PUBLIC_API_URL` on `troy-frontend` and trigger a manual redeploy of `troy-frontend` (since Next.js bakes `NEXT_PUBLIC_API_URL` at build time).
+   - If `troy-frontend` got a suffix (e.g. `https://troy-frontend-xxxx.onrender.com`), update `ALLOWED_ORIGINS` on `troy-backend`.
 
-> **Note on Render Free Tier:** The backend sleeps after 15 minutes of inactivity and wakes in ~20–40 seconds. Because CRM records, LangGraph checkpoints (HITL interrupt/resume), tickets, pause/resume state, and audit logs all persist in **PostgreSQL (Neon)**, conversations survive restarts cleanly! Troy's frontend automatically shows a progress bar (*"Waking up Troy backend…"*) during cold starts.
+> **Note on Render Free Tier:** Services sleep after 15 minutes of inactivity and wake in ~20–40 seconds. Because CRM records, LangGraph checkpoints (HITL interrupt/resume), tickets, pause/resume state, and audit logs all persist in **PostgreSQL (Neon)**, conversations survive restarts cleanly. Troy's frontend shows a progress bar (*"Waking up Troy backend…"*) during cold starts.
 
 ---
 
-## 3. Deploy the Frontend on Vercel (Free)
-
-1. Go to [vercel.com/new](https://vercel.com/new) and import your `Troy` GitHub repository.
-2. Set **Root Directory** to `frontend`.
-3. Add one Environment Variable:
-   - `NEXT_PUBLIC_API_URL` = `https://troy-backend.onrender.com` *(your Render URL, no trailing slash)*
-4. Click **Deploy**.
-5. Copy your Vercel URL (e.g. `https://troy-demo.vercel.app`) and paste it into `ALLOWED_ORIGINS` on Render (then trigger a quick Render redeploy).
-
----
-
-## 4. Powering Live Demos with Your Local Model (Cloudflare Tunnel / ngrok)
+## 3. Powering Live Demos with Your Local Model (Cloudflare Tunnel / ngrok)
 
 During an interview or live demo, you can run Troy on your own GPU at **$0 API cost**:
 
-### Cloudflare Tunnel (recommended, free, no interstitial warning)
+### Cloudflare Tunnel (recommended, already installed on your PC)
 ```powershell
 cloudflared tunnel --url http://localhost:1234
 ```
@@ -58,7 +44,7 @@ Copy the `https://<random>.trycloudflare.com` URL.
 ngrok http 1234
 ```
 
-Then sign into **Admin** (`https://<your-app>.vercel.app/admin/login` → `admin@troy.local` / `TroyAdmin!2026`), open ⚙️ **Model configuration**, and set:
+Open **Admin Database** from the top-right user menu → click ⚙️ **Model configuration**, and set:
 - **Provider:** `OpenAI-compatible / Tunnel / Local server`
 - **API base URL:** `https://<your-tunnel-url>/v1`
 - **Model name:** your local model ID
@@ -70,12 +56,12 @@ When your PC is off, recruiters can still click ⚙️ **Model configuration** a
 
 ---
 
-## 5. What Link to Put on Your Resume & LinkedIn
+## 4. What Link to Put on Your Resume & LinkedIn
 
-Share the **1-click Split-Screen Demo** URL:
+Share the **Split-Screen Demo** URL:
 
 ```text
-https://<your-app>.vercel.app/demo
+https://<your-troy-frontend>.onrender.com/demo
 ```
 
-Recruiters immediately see **Customer Chat (Alex Mercer)** on the left and the **Live Support Desk (HITL Approvals + Human Takeover)** on the right without juggling two logins.
+Recruiters immediately see **Customer Chat** on the left and the **Live Support Desk (HITL Approvals + Human Takeover)** on the right with zero login wall, and can switch between customer accounts from the top-right user icon.
