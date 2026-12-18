@@ -26,7 +26,7 @@ In the Support Desk, the specialist filters **Approvals**, selects the pending t
 
 #### 3. Customer unlock confirmation and resolution
 
-Back on the Customer Workbench, Troy reports that the account is unlocked and active. Once the customer confirms they can sign in, Troy flags the ticket as resolved (`mark_issue_resolved`) and displays the green **Issue resolved — conversation ended.** banner.
+Back on the Customer Workbench, Troy reports that the account is unlocked and active. Once the customer confirms they can sign in, Troy automatically marks the ticket as resolved and displays the green **Issue resolved — conversation ended.** banner.
 
 ![Customer receives unlock confirmation and resolves the ticket](docs/media/demo-part3-customer-resolved.gif)
 
@@ -51,7 +51,7 @@ Back on the Customer Workbench, Troy reports that the account is unlocked and ac
 
 ## Evaluation
 
-The live evaluation ran Troy on **Gemini 3.5 Flash** paired with **Gemini Decisions** pre-routing to classify categories and intentions before messages reach the main model—loading only the required top-K tools so Troy avoids tool hallucinations and guards against prompt injection. End-to-end behavior was evaluated using a **GPT-6.2 LLM-as-a-judge** paired with **human exploratory judgement** to catch and fix edge cases. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**, improving mean diagnosis score from **7.61/10 to 9.00/10** with all 23 scenarios meeting the ≥8/10 target. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests.
+The live evaluation ran Troy on **Gemini 3.5 Flash** (with optional **Gemini Decisions** category pre-routing available via `ENABLE_CLASSIFIER=true`, disabled during the recorded live runs so tool discovery was exercised directly). End-to-end behavior was evaluated using a **GPT-6.2 LLM-as-a-judge** paired with **human exploratory judgement** to catch and fix edge cases. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**, improving mean diagnosis score from **7.61/10 to 9.00/10** with all 23 scenarios meeting the ≥8/10 target. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests.
 
 The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals/evals.md).
 
@@ -65,10 +65,9 @@ flowchart LR
     API --> Graph["LangGraph · context, agent, tools, memory"]
     Graph --> Model["OpenAI-compatible endpoint or Vertex AI Express"]
     Graph --> Tools["MCP tools · 10 support domains"]
-    Graph --> State["SQLite · checkpoints, tickets, audit, memory"]
-    API --> State
-    API --> CRM["PostgreSQL · seeded CRM records"]
-    Tools --> CRM
+    Graph --> DB["PostgreSQL · CRM, checkpoints, tickets, audit, memory"]
+    API --> DB
+    Tools --> DB
     Graph -->|"High-risk proposal pauses for review"| Support
 ```
 
@@ -87,9 +86,9 @@ Each customer turn loads saved context, optionally classifies the request, and g
 | Security and privacy | Suspicious access, incident reports, data export and deletion requests |
 | Feature feedback | Feature requests, integration suggestions, accessibility feedback |
 
-PostgreSQL holds the CRM records in the default Compose stack. SQLite in `backend/data` stores conversation checkpoints, tickets, memory, audit logs, metrics, authentication records, and saved model settings. SQLite also backs isolated CRM tests. Authenticated customer requests use PostgreSQL and are scoped to the signed-in customer and their conversations.
+When `DATABASE_URL` is configured (the default Compose stack and Render + Neon deployment), **PostgreSQL** stores everything: seeded CRM records, LangGraph conversation checkpoints (`AsyncPostgresSaver`), support tickets, `troy_paused` handoff state, customer memories, audit logs, metrics, authentication records, and saved model settings. SQLite remains available as an automatic fallback for isolated unit tests. Authenticated customer requests are scoped to the signed-in customer and their conversations.
 
-The frontend forwards `/api/…` and `/health` to FastAPI. For a mobile or remote preview, expose the frontend on port `3000` through your preview tool and leave `NEXT_PUBLIC_API_URL` empty to use the same-origin proxy. In Docker, the proxy targets `http://backend:8000`. Outside Docker it defaults to `http://127.0.0.1:8000`, with `BACKEND_URL` available to override it.
+The frontend connects to FastAPI via `NEXT_PUBLIC_API_URL` (defaulting to `http://localhost:8000` locally, or your Render backend URL in production). See [DEPLOY.md](DEPLOY.md) for the **$0/mo Render + Neon** deployment guide.
 
 ## Quickstart
 
@@ -108,14 +107,15 @@ docker compose ps
 
 Compose starts **Next.js, FastAPI, and PostgreSQL**. On a fresh database, Troy creates the seeded CRM records and demo accounts. The default development setup runs the frontend with Fast Refresh and reloads the API when Python source changes.
 
-| Portal | Sign-in page | What you can do |
+| Portal | URL | What you can do |
 | --- | --- | --- |
-| Customer | [localhost:3000/login](http://localhost:3000/login) | Chat with Troy, see investigation steps, and follow the status of a request in the workbench at `/`. |
-| Support | [localhost:3000/support/login](http://localhost:3000/support/login) | Review active tickets, approve or reject proposed actions, reply directly, and pause or resume Troy at `/support`. |
-| Administrator | [localhost:3000/admin/login](http://localhost:3000/admin/login) | Browse customer records and edit names and phone numbers at `/database`. |
+| Split-Screen Demo | [localhost:3000/demo](http://localhost:3000/demo) | Test **Customer Chat** and **Support Desk** side by side in one tab with isolated sessions. |
+| Customer | [localhost:3000](http://localhost:3000) | Chat with Troy, see investigation steps, and switch seeded customer accounts from the top-right user menu. |
+| Support | [localhost:3000/support](http://localhost:3000/support) | Review active tickets, approve or reject proposed actions, reply directly, and pause or resume Troy. |
+| Administrator | [localhost:3000/database](http://localhost:3000/database) | Browse customer records, edit names and phone numbers, and configure the server-wide default model. |
 | API | [localhost:8000/health](http://localhost:8000/health) · [OpenAPI docs](http://localhost:8000/docs) | Check backend readiness and inspect the endpoints. Run a chat turn to verify model access and tool calling. |
 
-Select **Sign in with demo account**. The customer login lets you choose a seeded persona by name. Use a second tab for the support portal so you can watch both sides of the same ticket. A customer's simulated CRM lock or suspension is separate from signing in to the demo portal.
+In demo mode (`ENABLE_DEMO_LOGIN=true`), portals automatically sign in with zero login wall. Click the **top-right user icon** at any time to switch between seeded customer accounts or jump between Split-Screen Demo, Customer, Support Desk, and Admin views. A customer's simulated CRM lock or suspension is separate from demo portal access.
 
 <details>
 <summary>Local demo credentials for manual sign-in</summary>
@@ -143,7 +143,7 @@ See the [scenario manifest](eval-artifacts/manifest.json) for seeded customer em
 
 **Password reset and follow-up**
 
-Sign in as **Beth Harmon** and ask for help with a forgotten password. When Troy sends a reset link in the simulator, choose **Simulate password reset from user's end** in the chat. Troy receives the CRM event and asks whether you were able to sign in. Confirm that you’re back in so Troy marks the ticket resolved.
+Sign in (or switch) to **Beth Harmon** and ask for help with a forgotten password. When Troy sends a reset link in the simulator, click **Complete password reset** in the chat. Troy receives the CRM event and asks whether you were able to sign in. Confirm that you’re back in so Troy marks the ticket resolved.
 
 [Reset completion event](eval-artifacts/pass-02/password_reset-customer-crm-event.png) · [Resolved conversation](eval-artifacts/pass-02/password_reset-customer-confirmed.png)
 
@@ -166,7 +166,7 @@ Edit `backend/.env` before startup or open **Model configuration** from a signed
 
 For Ollama on the Docker host, use `http://host.docker.internal:11434/v1`. For LM Studio on its usual local port, use `http://host.docker.internal:1234/v1`. Start the model server separately and load the model you configured. Use `127.0.0.1` for a model running on the same machine as a backend started outside Docker. Vertex Express uses the API key to identify the project and ignores `LLM_BASE_URL`. The evaluation used `gemini-3.5-flash`.
 
-Settings saved through the UI apply to new model calls, persist in the backend’s SQLite runtime settings, and take precedence over environment defaults. The current demo allows any signed-in role to change the shared model settings. The API omits the saved key from its responses. A blank key field retains the existing key for the same provider. Switching to Vertex requires a Google Cloud key.
+Settings saved by an admin through the UI apply to new model calls, persist in PostgreSQL (`runtime_settings`), and take precedence over environment defaults—including local models exposed over **Cloudflare Tunnel** or **ngrok**. When `LOCK_SERVER_MODEL_CONFIG=true` (enabled in [render.yaml](render.yaml)), non-admin visitors operate in **Personal BYOK** mode: their API key and model settings are stored only in their browser's `sessionStorage` and sent per request via `X-Troy-LLM-*` headers, never saved globally or shared with other users. The API omits saved keys from its responses.
 
 **Category & intent routing (Gemini Decisions).** Set `ENABLE_CLASSIFIER=true` and choose a `CLASSIFIER_MODEL` (such as **Gemini Decisions** or an OpenAI-compatible classifier endpoint via `CLASSIFIER_BASE_URL`). Before each message reaches the main model, the classifier identifies the customer's support category and intent so Troy loads only the required top-K tools for that domain—reducing tool hallucination and helping guard against prompt injection. The model can also invoke `search_tools`, which returns up to eight keyword-ranked matches per search as discovered tools accumulate in the conversation.
 
@@ -223,8 +223,8 @@ Authenticated API requests use an `Authorization: Bearer <token>` header. Sign-i
 
 - [Agent graph](backend/app/agent/graph.py) and [system prompt](backend/app/agent/prompts.py) define the agent loop and support behavior.
 - [MCP catalog](backend/app/mcp_server/catalog.py) and [server](backend/app/mcp_server/server.py) define tool metadata, risk, and registration.
-- [FastAPI routes](backend/app/main.py), [CRM simulator](backend/simulator/), and [SQLite store](backend/app/memory/store.py) handle requests and data.
-- [Customer workbench](frontend/src/app/page.tsx), [support desk](frontend/src/app/support/page.tsx), and [admin database](frontend/src/app/database/page.tsx) are the frontend entry points.
+- [FastAPI routes](backend/app/main.py), [CRM simulator](backend/simulator/), and [PostgreSQL / SQLite store](backend/app/memory/store.py) handle requests and data.
+- [Split-screen demo](frontend/src/app/demo/page.tsx), [customer workbench](frontend/src/app/page.tsx), [support desk](frontend/src/app/support/page.tsx), and [admin database](frontend/src/app/database/page.tsx) are the frontend entry points.
 
 Use the [integration guide](agents/AGENT_INTEGRATION.md) for adapting CRM tools to your app and [AGENTS.md](agents/AGENTS.md) for repository conventions. Before exposing an instance beyond your local demo, disable passwordless demo sign-in with `ENABLE_DEMO_LOGIN=false`, replace seeded accounts, restrict access to shared model settings, and configure HTTPS and private credentials.
 

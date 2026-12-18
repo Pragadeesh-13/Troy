@@ -25,10 +25,10 @@ _NEGATION_RE = re.compile(
 
 _CONFIRMATION_RE = re.compile(
     r"\b("
-    r"yes|yep|yeah|yup|"
     r"fixed|resolved|solved|sorted|"
     r"worked|working now|works now|it works|"
-    r"back in|got back in|got my account back|logged in|signed in|able to log ?in|able to sign ?in|"
+    r"back in|got back in|got my account back|logged in|signed in|"
+    r"(?:able to|can(?: now)?) (?:log ?in|sign ?in|access)|"
     r"reset (?:my )?password|changed (?:my )?password|"
     r"all good|all set|good to go|everything (?:is |looks )?(?:good|fine|working)"
     r")\b",

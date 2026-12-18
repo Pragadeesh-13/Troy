@@ -1,6 +1,6 @@
 import json
 from typing import Any, Callable
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_core.callbacks.manager import adispatch_custom_event
 from langchain_openai import ChatOpenAI
@@ -110,7 +110,22 @@ def build_troy_graph(
 
         system_msg = SystemMessage(content=TROY_SYSTEM_PROMPT + user_block + mem_block)
         llm = get_llm().bind_tools(tool_defs)
-        response = await llm.ainvoke([system_msg, *state["messages"]])
+        model_messages = [system_msg, *state["messages"]]
+        last = state["messages"][-1] if state["messages"] else None
+        if getattr(last, "type", "") == "ai" and (
+            getattr(last, "additional_kwargs", {}).get("human_operator")
+            or message_text(getattr(last, "content", "")).startswith("**[")
+        ):
+            model_messages.append(
+                HumanMessage(
+                    content=(
+                        "Internal handoff instruction: the specialist has returned this conversation to Troy. "
+                        "Give the customer the requested answer now, using the confirmed requirements above. "
+                        "Do not narrate a plan, repeat the catalogue, or greet again."
+                    )
+                )
+            )
+        response = await llm.ainvoke(model_messages)
 
         return {
             "messages": [response],

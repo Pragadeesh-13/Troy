@@ -294,6 +294,13 @@ async def _on_followup_update(thread_id: str, last_msg: str) -> None:
     thread_feed.publish(thread_id, "resync", {})
 
 
+def _stream_error_detail(exc: Exception) -> str:
+    detail = str(exc).strip()
+    if isinstance(exc, TimeoutError) or "timeout" in detail.lower() or not detail:
+        return "The model request timed out before finishing. Please retry in a moment."
+    return detail
+
+
 def _sync_after_customer_turn(
     thread_id: str,
     snapshot: Any,
@@ -307,7 +314,11 @@ def _sync_after_customer_turn(
     interrupt_payload = _extract_interrupt(snapshot)
     completed_actions = followup_manager.completed_actions_for(thread_id)
     pending_action = pending_customer_action_from_messages(messages, completed_actions)
-    awaiting_confirmation = followup_manager.is_awaiting_confirmation(thread_id, messages)
+    prior_ai_reply = any(
+        getattr(m, "type", "") == "ai" and message_text(getattr(m, "content", "")).strip()
+        for m in messages[:-1]
+    )
+    awaiting_confirmation = followup_manager.is_awaiting_confirmation(thread_id, messages) or prior_ai_reply
     auto_resolved = bool(
         not interrupt_payload
         and awaiting_confirmation
@@ -650,7 +661,7 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
         raise HTTPException(status_code=500, detail=f"Approval resume failed: {exc}") from exc
 
     updated = await graph.aget_state(config)
-    _sync_ticket_from_snapshot(thread_id, updated, resolved=req.approved)
+    _sync_ticket_from_snapshot(thread_id, updated, resolved=False)
     return _build_chat_response(thread_id, updated)
 
 
@@ -706,7 +717,7 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
 
             LIVE_STREAMS.pop(thread_id, None)
             updated = await graph.aget_state(config)
-            _sync_ticket_from_snapshot(thread_id, updated, resolved=req.approved)
+            _sync_ticket_from_snapshot(thread_id, updated, resolved=False)
             LIVE_REVIEWS.pop(thread_id, None)
             resp = _build_chat_response(thread_id, updated)
             resp["suggestions"] = []
@@ -778,7 +789,10 @@ async def support_reply(thread_id: str, req: SupportReplyRequest) -> dict[str, A
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": thread_id}}
     formatted = f"**[{req.operator_name}]** {text}"
-    await graph.aupdate_state(config, {"messages": [AIMessage(content=formatted)]})
+    await graph.aupdate_state(
+        config,
+        {"messages": [AIMessage(content=formatted, additional_kwargs={"human_operator": True})]},
+    )
     updated = await graph.aget_state(config)
     _sync_ticket_from_snapshot(thread_id, updated, last_message=text)
     set_ticket_troy_paused(thread_id, True)
@@ -858,12 +872,23 @@ async def toggle_troy_mode(thread_id: str, body: TroyModeRequest, request: Reque
             snapshot = await graph.aget_state({"configurable": {"thread_id": thread_id}})
             values = getattr(snapshot, "values", {}) or {}
             messages = values.get("messages") or []
-            if messages and getattr(messages[-1], "type", "") == "human" and not _extract_interrupt(snapshot):
-                ticket = get_support_ticket(thread_id) or {}
-                email = str(values.get("user_email") or ticket.get("user_email") or "")
-                last_customer_msg = str(getattr(messages[-1], "content", "") or "")
-                asyncio.create_task(_resume_troy_from_context(thread_id, email, last_customer_msg))
-                resumed_turn = True
+            if messages and not _extract_interrupt(snapshot):
+                last_msg = messages[-1]
+                is_human_last = getattr(last_msg, "type", "") == "human"
+                is_operator_last = getattr(last_msg, "type", "") == "ai" and (
+                    getattr(last_msg, "additional_kwargs", {}).get("human_operator")
+                    or message_text(getattr(last_msg, "content", "")).startswith("**[")
+                )
+                if is_human_last or is_operator_last:
+                    ticket = get_support_ticket(thread_id) or {}
+                    email = str(values.get("user_email") or ticket.get("user_email") or "")
+                    last_customer_msg = ""
+                    for m in reversed(messages):
+                        if getattr(m, "type", "") == "human" and str(getattr(m, "content", "")).strip():
+                            last_customer_msg = str(m.content)
+                            break
+                    asyncio.create_task(_resume_troy_from_context(thread_id, email, last_customer_msg))
+                    resumed_turn = True
     thread_feed.publish(thread_id, "resync", {})
     return {"thread_id": thread_id, "troy_paused": body.paused, "resumed_turn": resumed_turn}
 
