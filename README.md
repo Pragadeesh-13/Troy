@@ -51,6 +51,8 @@ Back on the Customer Workbench, Troy reports that the account is unlocked and ac
 
 ## Evaluation
 
+![Troy live evaluation progression across passes](eval-artifacts/eval-passes.svg)
+
 The live evaluation ran Troy on **Gemini 3.5 Flash** (with optional **Gemini Decisions** category pre-routing available via `ENABLE_CLASSIFIER=true`, disabled during the recorded live runs so tool discovery was exercised directly). End-to-end behavior was evaluated using a **GPT-6.2 LLM-as-a-judge** paired with **human exploratory judgement** to catch and fix edge cases. It ran two full passes and two focused follow-ups across **23 seeded scenarios**, exercised **34 domain tools**, and recorded **179 customer and support screenshots**, improving mean diagnosis score from **7.61/10 to 9.00/10** with all 23 scenarios meeting the ≥8/10 target. **Six of 57 initial requests timed out upstream**, and the report keeps those runs alongside the successful retests.
 
 The evaluations cover approval and rejection, password reset follow-up, customer confirmation, a blocked deletion, a handoff to a specialist and back, and a replacement order that stays open until delivery is confirmed. Refunds, shipments, reset links, and data exports are simulated in this repository. See the [evaluation report and screenshot galleries](evals/evals.md).
