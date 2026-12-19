@@ -71,38 +71,47 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         // Fall through to automatic demo sign-in.
       }
 
-      try {
-        let customerId: string | undefined;
-        if (portal === 'customer') {
-          const accountsRes = await fetch(`${base}/api/auth/demo-accounts`, { credentials: 'omit' });
-          const accountsData = accountsRes.ok ? await accountsRes.json() : { customers: [] };
-          customerId = accountsData.customers?.[0]?.customer_id || 'usr_001';
-        }
-        const demoRes = await fetch(`${base}/api/auth/demo`, {
-          method: 'POST',
-          credentials: 'omit',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ portal, customer_id: customerId }),
-        });
-        if (!demoRes.ok) {
-          throw new Error((await demoRes.json().catch(() => ({}))).detail || 'Unable to connect to Troy backend.');
-        }
-        const demoData = await demoRes.json();
-        saveToken(demoData.token);
-        if (!cancelled) {
-          setUser({
-            email: demoData.email,
-            customer_id: demoData.customer_id ?? null,
-            name: demoData.name,
-            role: demoData.role,
+      let lastErr: unknown = null;
+      for (let attempt = 0; attempt < 4 && !cancelled; attempt++) {
+        try {
+          let customerId: string | undefined;
+          if (portal === 'customer') {
+            const accountsRes = await fetch(`${base}/api/auth/demo-accounts`, { credentials: 'omit' });
+            const accountsData = accountsRes.ok ? await accountsRes.json() : { customers: [] };
+            customerId = accountsData.customers?.[0]?.customer_id || 'usr_001';
+          }
+          const demoRes = await fetch(`${base}/api/auth/demo`, {
+            method: 'POST',
+            credentials: 'omit',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ portal, customer_id: customerId }),
           });
-          setReady(true);
+          if (!demoRes.ok) {
+            throw new Error((await demoRes.json().catch(() => ({}))).detail || 'Unable to connect to Troy backend.');
+          }
+          const demoData = await demoRes.json();
+          saveToken(demoData.token);
+          if (!cancelled) {
+            setUser({
+              email: demoData.email,
+              customer_id: demoData.customer_id ?? null,
+              name: demoData.name,
+              role: demoData.role,
+            });
+            setReady(true);
+          }
+          return;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 3 && !cancelled) {
+            setWaking(true);
+            await new Promise(resolve => setTimeout(resolve, 2500));
+          }
         }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Unable to reach Troy backend.');
-          setReady(true);
-        }
+      }
+      if (!cancelled) {
+        setError(lastErr instanceof Error ? lastErr.message : 'Unable to reach Troy backend.');
+        setReady(true);
       }
     }
 

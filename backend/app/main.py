@@ -758,8 +758,8 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
 @app.get("/api/tickets")
 async def get_tickets(request: Request) -> dict[str, Any]:
     """List active and awaiting-approval support tickets engaged by Troy."""
-    reset_stale_thinking_tickets(set(LIVE_STREAMS.keys()))
-    tickets = list_support_tickets(limit=50)
+    await asyncio.to_thread(reset_stale_thinking_tickets, set(LIVE_STREAMS.keys()))
+    tickets = await asyncio.to_thread(list_support_tickets, 50)
     graph = getattr(app.state, "troy_graph", None)
     if graph is not None:
         for t in tickets:
@@ -784,7 +784,7 @@ async def get_tickets(request: Request) -> dict[str, Any]:
 
 
 @app.post("/api/tickets/typing")
-async def update_ticket_typing(req: TypingRequest) -> dict[str, Any]:
+def update_ticket_typing(req: TypingRequest) -> dict[str, Any]:
     """Update live customer-is-typing indicator for a support ticket."""
     set_ticket_typing(
         thread_id=req.thread_id,
@@ -909,7 +909,7 @@ async def toggle_troy_mode(thread_id: str, body: TroyModeRequest, request: Reque
 
 
 @app.post("/api/tickets/clear")
-async def clear_tickets() -> dict[str, Any]:
+def clear_tickets() -> dict[str, Any]:
     """Clear all support tickets from the Support Desk queue."""
     deleted = clear_support_tickets()
     return {"cleared": deleted}
@@ -919,7 +919,7 @@ async def clear_tickets() -> dict[str, Any]:
 async def delete_ticket(thread_id: str, request: Request) -> dict[str, Any]:
     if request.state.user["role"] not in ("support", "admin"):
         raise HTTPException(403, "Support access required.")
-    if not delete_support_ticket(thread_id):
+    if not await asyncio.to_thread(delete_support_ticket, thread_id):
         raise HTTPException(404, "Ticket not found.")
     return {"deleted": True}
 
@@ -929,7 +929,7 @@ async def get_thread(thread_id: str) -> dict[str, Any]:
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": thread_id}}
     snapshot = await graph.aget_state(config)
-    return _build_chat_response(thread_id, snapshot)
+    return await asyncio.to_thread(_build_chat_response, thread_id, snapshot)
 
 
 class MessageReportRequest(BaseModel):
@@ -961,8 +961,10 @@ async def report_message(thread_id: str, body: MessageReportRequest, request: Re
 async def list_message_reports(request: Request) -> dict[str, Any]:
     if request.state.user["role"] not in ("support", "admin"):
         raise HTTPException(403, "Support access required.")
-    with get_memory_conn() as conn:
-        reports = [dict(row) for row in conn.execute("SELECT * FROM message_reports ORDER BY created_at DESC LIMIT 100")]
+    def _fetch_reports() -> list[dict[str, Any]]:
+        with get_memory_conn() as conn:
+            return [dict(row) for row in conn.execute("SELECT * FROM message_reports ORDER BY created_at DESC LIMIT 100")]
+    reports = await asyncio.to_thread(_fetch_reports)
     return {"reports": reports}
 
 
@@ -1051,7 +1053,7 @@ async def observe_thread(thread_id: str) -> StreamingResponse:
 
 
 @app.get("/api/crm/users")
-async def list_crm_users() -> dict[str, Any]:
+def list_crm_users() -> dict[str, Any]:
     with get_crm_conn() as conn:
         users = [dict(r) for r in conn.execute("SELECT * FROM users ORDER BY id").fetchall()]
         for u in users:
@@ -1083,7 +1085,7 @@ async def list_crm_users() -> dict[str, Any]:
 
 
 @app.get("/api/crm/records")
-async def list_crm_domain_records() -> dict[str, Any]:
+def list_crm_domain_records() -> dict[str, Any]:
     """Return domain records across Categories 2-10 for the extended CRM Inspector."""
     with get_crm_conn() as conn:
         return {
@@ -1100,7 +1102,7 @@ async def list_crm_domain_records() -> dict[str, Any]:
 
 
 @app.get("/api/memory/{user_key}")
-async def get_user_memory(user_key: str) -> dict[str, Any]:
+def get_user_memory(user_key: str) -> dict[str, Any]:
     return {
         "user_key": user_key,
         "memories": get_customer_memories(user_key, limit=20),
@@ -1109,7 +1111,7 @@ async def get_user_memory(user_key: str) -> dict[str, Any]:
 
 
 @app.get("/api/audit")
-async def list_audit_logs(request: Request, limit: int = 50) -> dict[str, Any]:
+def list_audit_logs(request: Request, limit: int = 50) -> dict[str, Any]:
     logs = get_audit_logs(limit=limit)
     if request.state.user["role"] == "customer":
         logs = [row for row in logs if row.get("user_key", "").lower() == request.state.user["email"].lower()]
@@ -1117,13 +1119,13 @@ async def list_audit_logs(request: Request, limit: int = 50) -> dict[str, Any]:
 
 
 @app.get("/api/metrics")
-async def get_metrics() -> dict[str, Any]:
+def get_metrics() -> dict[str, Any]:
     """Return aggregate LLMOps metrics (latency, tool calls, fallback rate, HITL rate)."""
     return get_metrics_summary()
 
 
 @app.post("/api/admin/reset-seed")
-async def reset_and_seed() -> dict[str, Any]:
+def reset_and_seed() -> dict[str, Any]:
     result = seed_crm_db(reset=True)
     cleared_tickets = clear_support_tickets()
     return {"status": "reset_and_seeded", "cleared_tickets": cleared_tickets, **result}
@@ -1135,7 +1137,7 @@ class CustomerEdit(BaseModel):
 
 
 @app.patch("/api/database/customers/{customer_id}")
-async def edit_customer(customer_id: str, body: CustomerEdit):
+def edit_customer(customer_id: str, body: CustomerEdit):
     if not body.name.strip() or len(body.name) > 120 or (body.phone and len(body.phone) > 40):
         raise HTTPException(422, "Enter a valid name and phone number.")
     with get_crm_conn() as conn:
