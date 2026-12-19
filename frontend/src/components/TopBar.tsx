@@ -5,6 +5,7 @@ import { useSession } from "./AuthGate";
 import { saveToken } from "@/lib/auth";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ModelConfigButton } from "./ModelConfigButton";
+import { LoadingProgress } from "./LoadingProgress";
 import { Check, Ticket, User } from "@phosphor-icons/react";
 
 export interface TopBarPreset {
@@ -135,7 +136,7 @@ export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () 
                 </div>
                 <div className="max-h-56 overflow-y-auto space-y-0.5 mb-1">
                   {customers.length === 0 ? (
-                    <p className="px-2.5 py-2 text-xs text-troy-muted">Loading accounts…</p>
+                    <LoadingProgress label="Loading accounts…" compact className="px-2.5 py-2" />
                   ) : (
                     customers.map((c) => {
                       const active = session?.customer_id === c.customer_id;

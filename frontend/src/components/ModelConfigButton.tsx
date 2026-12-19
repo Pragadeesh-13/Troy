@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { GearSix, X } from "@phosphor-icons/react";
 import { authFetch, clearByokConfig, getByokConfig, saveByokConfig } from "@/lib/auth";
 import { useSession } from "./AuthGate";
+import { LoadingProgress } from "./LoadingProgress";
 
 type Provider = "openai" | "vertex";
 type Config = {
@@ -132,7 +133,7 @@ export function ModelConfigButton() {
         <button type="button" aria-label="Close model configuration" onClick={() => dialog.current?.close()} className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach hover:text-troy-navy"><X size={18} /></button>
       </div>
       {loadingConfig && !config && (
-        <div className="py-6 text-sm text-troy-muted">Loading model configuration…</div>
+        <LoadingProgress label="Loading model configuration…" compact />
       )}
       {config && <form onSubmit={event => { event.preventDefault(); action(true); }}>
         <fieldset disabled={busy} className="space-y-4 text-sm disabled:opacity-70">

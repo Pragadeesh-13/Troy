@@ -3,6 +3,7 @@ import { authFetch } from "@/lib/auth";
 import { useEffect, useState } from 'react';
 import { CrmUser, CrmDomainRecords, fetchCrmUsers, fetchCrmRecords } from '@/lib/api';
 import { SilkWaveBackground } from '@/components/SilkWaveBackground';
+import { LoadingProgress } from '@/components/LoadingProgress';
 export default function DatabasePage() {
   const [users, setUsers] = useState<CrmUser[]>([]);
   const [records, setRecords] = useState<CrmDomainRecords>({});
@@ -12,8 +13,14 @@ export default function DatabasePage() {
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   async function load() {
-    const [u, r] = await Promise.all([fetchCrmUsers(), fetchCrmRecords()]); setUsers(u.users); setRecords(r);
+    setLoading(true);
+    try {
+      const [u, r] = await Promise.all([fetchCrmUsers(), fetchCrmRecords()]); setUsers(u.users); setRecords(r);
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => { load().catch(e => setMessage(e.message)); }, []);
   const customer = users.find(u => u.id === selected);
@@ -23,8 +30,14 @@ export default function DatabasePage() {
       <input aria-label="Search customers" placeholder="Search by name or email" value={query} onChange={e => setQuery(e.target.value)} className="w-full rounded-xl bg-troy-navy/95 p-4" />
       <div className="grid gap-6 md:grid-cols-[300px_1fr]">
         <aside className="max-h-[75vh] overflow-auto rounded-2xl bg-troy-navy/95 p-3 space-y-1">
-          {users.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(query.toLowerCase())).map(u => <button key={u.id} onClick={() => { setSelected(u.id); setName(u.name); setPhone(u.phone || ''); setMessage(''); }} className={`w-full rounded-xl p-3 text-left ${selected === u.id ? 'bg-troy-peach text-troy-navy' : 'hover:bg-white/10'}`}><span className="block font-medium">{u.name}</span><span className="text-xs opacity-75">{u.email}</span></button>)}
-          {!users.length && <p className="p-3 text-troy-muted">No customers loaded.</p>}
+          {loading && !users.length ? (
+            <LoadingProgress label="Loading CRM database…" compact className="py-6" />
+          ) : (
+            <>
+              {users.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(query.toLowerCase())).map(u => <button key={u.id} onClick={() => { setSelected(u.id); setName(u.name); setPhone(u.phone || ''); setMessage(''); }} className={`w-full rounded-xl p-3 text-left ${selected === u.id ? 'bg-troy-peach text-troy-navy' : 'hover:bg-white/10'}`}><span className="block font-medium">{u.name}</span><span className="text-xs opacity-75">{u.email}</span></button>)}
+              {!users.length && <p className="p-3 text-troy-muted">No customers loaded.</p>}
+            </>
+          )}
         </aside>
         <section className="min-w-0 rounded-2xl bg-troy-navy/95 p-6 space-y-6">
           {!customer ? <p className="text-troy-muted">Select a customer to inspect their records.</p> : <>

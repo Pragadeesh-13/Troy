@@ -33,6 +33,7 @@ import {
 } from "@/lib/api";
 import { statusIcon, ThinkingIndicator } from "@/components/ThinkingIndicator";
 import { ReadableData } from "@/components/ReadableData";
+import { LoadingProgress } from "@/components/LoadingProgress";
 import { toolActivityLabel, toolCompletedLabel } from "@/lib/tool-format";
 import { TopBar } from "@/components/TopBar";
 import { MessageActions } from "@/components/MessageActions";
@@ -140,6 +141,7 @@ export default function SupportDeskPage() {
   const [categoryFilterOpen, setCategoryFilterOpen] = useState(false);
   const filterMenuRef = useRef<HTMLDivElement | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [ticketsLoaded, setTicketsLoaded] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadTickets = useCallback(async () => {
@@ -149,6 +151,8 @@ export default function SupportDeskPage() {
       setPendingCount(res.pending_approvals);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load tickets.");
+    } finally {
+      setTicketsLoaded(true);
     }
   }, []);
 
@@ -508,7 +512,11 @@ export default function SupportDeskPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
-            {filteredTickets.length === 0 && (
+            {!ticketsLoaded && (
+              <LoadingProgress label="Loading tickets…" compact className="py-8" />
+            )}
+
+            {ticketsLoaded && filteredTickets.length === 0 && (
               <div className="text-center py-10 px-4 text-sm leading-relaxed text-troy-muted">
                 {filter === "active" ? "No active tickets. New customer requests will appear here." : "No tickets in this view."}
               </div>
@@ -685,6 +693,9 @@ export default function SupportDeskPage() {
                 {detailTab === "details" && (
                 <section aria-label="Ticket details" className="rounded-2xl border border-troy-muted/15 bg-troy-navy/60 p-5 space-y-4">
                   <h3 className="text-sm font-semibold text-troy-peach">Ticket details</h3>
+                  {customerLoading && !customer ? (
+                    <LoadingProgress label="Loading customer details…" compact />
+                  ) : (
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                     {[
                       ["Name", customer?.name || selectedTicket.customer_name || "Not provided"],
@@ -699,10 +710,11 @@ export default function SupportDeskPage() {
                     ].map(([label, value]) => (
                       <div key={label} className="min-w-0">
                         <dt title={label === "CRM access role" ? "Customer permission level in the CRM, such as Editor or Viewer." : undefined} className="text-xs text-troy-muted mb-0.5">{label}</dt>
-                        <dd className={`text-troy-text break-words ${label === "Conversation ID" ? "font-mono text-xs select-all break-all" : ""}`}>{value || (customerLoading ? "Loading..." : "Unavailable")}</dd>
+                        <dd className={`text-troy-text break-words ${label === "Conversation ID" ? "font-mono text-xs select-all break-all" : ""}`}>{value || "Unavailable"}</dd>
                       </div>
                     ))}
                   </dl>
+                  )}
                   {selectedTicket.pending_tool && (
                     <p className="text-xs text-troy-muted pt-1">
                       Pending action: <span className="text-troy-text">{readable(selectedTicket.pending_tool)}</span>
@@ -713,7 +725,11 @@ export default function SupportDeskPage() {
 
                 {detailTab === "conversation" && (
                 <>
-                {(!threadData || threadData.messages.length === 0) && selectedTicket.last_message && (
+                {!threadData ? (
+                  <div className="flex flex-1 min-h-[260px] items-center justify-center">
+                    <LoadingProgress label="Loading conversation…" />
+                  </div>
+                ) : threadData.messages.length === 0 && selectedTicket.last_message && (
                   <div className="flex justify-end">
                     <div className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed bg-white/[0.08] border border-white/[0.1] text-troy-text">
                       <p className="whitespace-pre-wrap">{selectedTicket.last_message}</p>
