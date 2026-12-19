@@ -30,7 +30,10 @@ _CONFIRMATION_RE = re.compile(
     r"back in|got back in|got my account back|logged in|signed in|"
     r"(?:able to|can(?: now)?) (?:log ?in|sign ?in|access)|"
     r"reset (?:my )?password|changed (?:my )?password|"
-    r"all good|all set|good to go|everything (?:is |looks )?(?:good|fine|working)"
+    r"all good|all set|good to go|"
+    r"(?:i'?m|im|i am|we'?re|we are) (?:all )?(?:good|set|fine|done|ok|okay)|"
+    r"everything (?:is |looks )?(?:good|fine|working|fixed|resolved)|"
+    r"(?:that'?s|thats) (?:all|it)|nothing else"
     r")\b",
     re.IGNORECASE,
 )
