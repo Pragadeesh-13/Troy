@@ -39,6 +39,20 @@ _CONFIRMATION_RE = re.compile(
 )
 
 
+RESOLVED_MARKER = "[[RESOLVED]]"
+_RESOLVED_MARKER_RE = re.compile(r"\s*\[\[RESOLVED\]\]\s*", re.IGNORECASE)
+
+
+def has_resolved_marker(text: str) -> bool:
+    """Return True when Troy's LLM explicitly marked the conversation resolved."""
+    return bool(_RESOLVED_MARKER_RE.search(text or ""))
+
+
+def strip_resolved_marker(text: str) -> str:
+    """Remove the internal [[RESOLVED]] marker before displaying text to the user."""
+    return _RESOLVED_MARKER_RE.sub("", text or "").rstrip()
+
+
 def is_customer_confirmation(text: str) -> bool:
     """Return True when the customer clearly confirms their issue is fixed / access restored."""
     cleaned = (text or "").strip()
@@ -133,6 +147,7 @@ class TrackedThread:
     event_confirmed: bool = False
     completed_actions: set[str] = field(default_factory=set)
     handed_off: bool = False
+    auto_resolve_on_silence: bool = False
     timer_task: asyncio.Task | None = None
 
 
@@ -198,7 +213,9 @@ class FollowupManager:
         user_email: str,
         action_type: str,
         graph: Any,
-        on_update: Callable[[str, str], Awaitable[None]],
+        on_update: Callable[..., Awaitable[None]],
+        *,
+        auto_resolve_on_silence: bool = False,
     ) -> None:
         existing = self._tracked.get(thread_id)
         if existing:
@@ -206,6 +223,8 @@ class FollowupManager:
             existing.user_email = user_email or existing.user_email
             existing.action_type = action_type
             existing.handed_off = False
+            if auto_resolve_on_silence:
+                existing.auto_resolve_on_silence = True
             tracked = existing
         else:
             tracked = TrackedThread(
@@ -213,6 +232,7 @@ class FollowupManager:
                 user_email=user_email,
                 action_type=action_type,
                 baseline_login_id=_latest_successful_login_id(user_email),
+                auto_resolve_on_silence=auto_resolve_on_silence,
             )
             self._tracked[thread_id] = tracked
 
@@ -241,6 +261,7 @@ class FollowupManager:
 
         self._cancel_timer(tracked)
         tracked.event_confirmed = True
+        tracked.auto_resolve_on_silence = True
         tracked.handed_off = False
         if event_type == "password_reset_completed":
             tracked.completed_actions.add("password_reset")
@@ -308,13 +329,26 @@ class FollowupManager:
             if not ticket or ticket.get("status") in ("resolved", "closed", "awaiting_approval", "troy_thinking"):
                 return
 
+            tracked = self._tracked.get(thread_id)
+            if tracked and tracked.auto_resolve_on_silence:
+                resolve_msg = (
+                    "Since the fix has already been applied and I haven't heard back, I'm marking this ticket "
+                    "as resolved. Feel free to open a new ticket anytime if you need further help."
+                )
+                await graph.aupdate_state(config, {"messages": [AIMessage(content=resolve_msg)]})
+                self._tracked.pop(thread_id, None)
+                try:
+                    await on_update(thread_id, resolve_msg, True)
+                except TypeError:
+                    await on_update(thread_id, resolve_msg)
+                return
+
             handoff_msg = (
                 "Since I haven't heard back yet, I've kept this ticket marked active so a human support specialist "
                 "can look into it for you. If you're back in and everything is resolved, just reply here to confirm "
                 "and I'll automatically close the ticket."
             )
             await graph.aupdate_state(config, {"messages": [AIMessage(content=handoff_msg)]})
-            tracked = self._tracked.get(thread_id)
             if tracked:
                 tracked.handed_off = True
             await on_update(thread_id, handoff_msg)

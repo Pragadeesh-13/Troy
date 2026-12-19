@@ -14,9 +14,11 @@ from pydantic import BaseModel, Field
 
 from app.agent.followup import (
     followup_manager,
+    has_resolved_marker,
     is_customer_confirmation,
     pending_customer_action_from_messages,
     record_simulated_password_reset,
+    strip_resolved_marker,
 )
 from app.agent.providers import message_text
 from app.agent.graph import build_troy_graph
@@ -92,6 +94,8 @@ def _serialize_messages(messages: list[Any]) -> list[dict[str, Any]]:
     for m in messages:
         role = getattr(m, "type", "unknown")
         content = message_text(getattr(m, "content", ""))
+        if role == "ai":
+            content = strip_resolved_marker(content)
         tool_calls = getattr(m, "tool_calls", None)
         entry: dict[str, Any] = {"role": role, "content": content}
         if getattr(m, "id", None):
@@ -114,7 +118,7 @@ def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
     reply = ""
     for m in reversed(messages):
         if getattr(m, "type", "") == "ai" and getattr(m, "content", ""):
-            reply = message_text(m.content)
+            reply = strip_resolved_marker(message_text(m.content))
             break
 
     serialized = _serialize_messages(messages)
@@ -302,10 +306,10 @@ async def _unhandled_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": str(exc) or "Internal server error"}, headers=headers)
 
 
-async def _on_followup_update(thread_id: str, last_msg: str) -> None:
+async def _on_followup_update(thread_id: str, last_msg: str, resolved: bool = False) -> None:
     graph = app.state.troy_graph
     snapshot = await graph.aget_state({"configurable": {"thread_id": thread_id}})
-    _sync_ticket_from_snapshot(thread_id, snapshot, last_message=last_msg)
+    _sync_ticket_from_snapshot(thread_id, snapshot, last_message=last_msg, resolved=resolved)
     thread_feed.publish(thread_id, "resync", {})
 
 
@@ -333,11 +337,20 @@ def _sync_after_customer_turn(
         getattr(m, "type", "") == "ai" and message_text(getattr(m, "content", "")).strip()
         for m in messages[:-1]
     )
+    latest_ai_text = ""
+    for m in reversed(messages):
+        if getattr(m, "type", "") == "human":
+            break
+        if getattr(m, "type", "") == "ai" and getattr(m, "content", ""):
+            latest_ai_text = message_text(m.content)
+            break
     awaiting_confirmation = followup_manager.is_awaiting_confirmation(thread_id, messages) or prior_ai_reply
     auto_resolved = bool(
         not interrupt_payload
-        and awaiting_confirmation
-        and is_customer_confirmation(customer_message)
+        and (
+            has_resolved_marker(latest_ai_text)
+            or (awaiting_confirmation and is_customer_confirmation(customer_message))
+        )
     )
     _sync_ticket_from_snapshot(
         thread_id,
@@ -676,7 +689,25 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
         raise HTTPException(status_code=500, detail=f"Approval resume failed: {exc}") from exc
 
     updated = await graph.aget_state(config)
-    _sync_ticket_from_snapshot(thread_id, updated, resolved=False)
+    updated_values = getattr(updated, "values", {}) or {}
+    updated_msgs = updated_values.get("messages", [])
+    latest_ai = next(
+        (message_text(m.content) for m in reversed(updated_msgs) if getattr(m, "type", "") == "ai" and getattr(m, "content", "")),
+        "",
+    )
+    llm_resolved = not _extract_interrupt(updated) and has_resolved_marker(latest_ai)
+    _sync_ticket_from_snapshot(thread_id, updated, resolved=llm_resolved)
+    if not llm_resolved and not _extract_interrupt(updated) and req.approved:
+        review = _completed_review(updated_msgs)
+        if review and review.get("status") == "completed":
+            followup_manager.track_thread(
+                thread_id,
+                str(updated_values.get("user_email") or ""),
+                "post_action_confirmation",
+                graph,
+                _on_followup_update,
+                auto_resolve_on_silence=True,
+            )
     return _build_chat_response(thread_id, updated)
 
 
@@ -732,7 +763,25 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
 
             LIVE_STREAMS.pop(thread_id, None)
             updated = await graph.aget_state(config)
-            _sync_ticket_from_snapshot(thread_id, updated, resolved=False)
+            updated_values = getattr(updated, "values", {}) or {}
+            updated_msgs = updated_values.get("messages", [])
+            latest_ai = next(
+                (message_text(m.content) for m in reversed(updated_msgs) if getattr(m, "type", "") == "ai" and getattr(m, "content", "")),
+                "",
+            )
+            llm_resolved = not _extract_interrupt(updated) and has_resolved_marker(latest_ai)
+            _sync_ticket_from_snapshot(thread_id, updated, resolved=llm_resolved)
+            if not llm_resolved and not _extract_interrupt(updated) and req.approved:
+                review = _completed_review(updated_msgs)
+                if review and review.get("status") == "completed":
+                    followup_manager.track_thread(
+                        thread_id,
+                        str(updated_values.get("user_email") or (existing_ticket or {}).get("user_email") or ""),
+                        "post_action_confirmation",
+                        graph,
+                        _on_followup_update,
+                        auto_resolve_on_silence=True,
+                    )
             LIVE_REVIEWS.pop(thread_id, None)
             resp = _build_chat_response(thread_id, updated)
             resp["suggestions"] = []
