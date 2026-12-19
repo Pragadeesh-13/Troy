@@ -287,6 +287,21 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(Exception)
+async def _unhandled_exception_handler(request: Request, exc: Exception):
+    import logging
+    from fastapi.responses import JSONResponse
+
+    logging.exception("Unhandled error on %s %s", request.method, request.url.path)
+    headers = {}
+    origin = request.headers.get("origin")
+    if origin and origin in _cors_origins:
+        headers["Access-Control-Allow-Origin"] = origin
+        headers["Access-Control-Allow-Credentials"] = "true"
+        headers["Vary"] = "Origin"
+    return JSONResponse(status_code=500, content={"detail": str(exc) or "Internal server error"}, headers=headers)
+
+
 async def _on_followup_update(thread_id: str, last_msg: str) -> None:
     graph = app.state.troy_graph
     snapshot = await graph.aget_state({"configurable": {"thread_id": thread_id}})

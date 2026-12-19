@@ -95,6 +95,7 @@ def _get_pg_memory_pool() -> Any:
         conninfo=settings.database_url,
         min_size=1,
         max_size=10,
+        max_idle=120,
         check=ConnectionPool.check_connection,
         kwargs={"row_factory": row_factory, "prepare_threshold": 0},
     )

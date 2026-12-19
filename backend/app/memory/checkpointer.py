@@ -15,7 +15,10 @@ async def create_async_checkpointer(db_path: Path | None = None) -> tuple[Any, A
 
         pool = AsyncConnectionPool(
             conninfo=settings.database_url,
+            min_size=1,
             max_size=10,
+            max_idle=120,
+            check=AsyncConnectionPool.check_connection,
             open=False,
             kwargs={
                 "autocommit": True,
