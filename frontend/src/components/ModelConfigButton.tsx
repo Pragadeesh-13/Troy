@@ -75,30 +75,51 @@ export function ModelConfigButton() {
     finally { setBusy(false); }
   }
 
+  const [loadingConfig, setLoadingConfig] = useState(false);
+
   return <>
     <button type="button" title={usingByok ? "Model configuration (Personal BYOK active)" : "Model configuration"} aria-label="Model configuration" onClick={async () => {
-      setConfig(null); setKey(""); setMessage(""); localDraft.current = null; dialog.current?.showModal();
+      setMessage(""); localDraft.current = null; dialog.current?.showModal();
+      const existingByok = getByokConfig();
+      if (existingByok) {
+        setUsingByok(true);
+        setConfig(prev => ({
+          llm_provider: existingByok.llm_provider,
+          llm_base_url: existingByok.llm_base_url || prev?.llm_base_url || "https://openrouter.ai/api/v1",
+          llm_model: existingByok.llm_model,
+          llm_temperature: existingByok.llm_temperature,
+          enable_classifier: prev?.enable_classifier ?? false,
+          classifier_model: prev?.classifier_model ?? "",
+          classifier_base_url: prev?.classifier_base_url ?? "",
+          has_api_key: prev?.has_api_key ?? false,
+          server_config_locked: prev?.server_config_locked,
+        }));
+        setSavedProvider(existingByok.llm_provider);
+        setKey(existingByok.llm_api_key === "not-needed" ? "" : existingByok.llm_api_key);
+      }
+      if (!config && !existingByok) setLoadingConfig(true);
       try {
         const response = await authFetch(`${base}/api/model-config`);
         if (!response.ok) throw new Error("Unable to load model settings.");
         const data = await response.json();
-        const existingByok = getByokConfig();
-        setUsingByok(Boolean(existingByok));
-        if (existingByok) {
+        const latestByok = getByokConfig();
+        setUsingByok(Boolean(latestByok));
+        if (latestByok) {
           setConfig({
             ...data,
-            llm_provider: existingByok.llm_provider,
-            llm_base_url: existingByok.llm_base_url || data.llm_base_url,
-            llm_model: existingByok.llm_model,
-            llm_temperature: existingByok.llm_temperature,
+            llm_provider: latestByok.llm_provider,
+            llm_base_url: latestByok.llm_base_url || data.llm_base_url,
+            llm_model: latestByok.llm_model,
+            llm_temperature: latestByok.llm_temperature,
           });
-          setSavedProvider(existingByok.llm_provider);
-          setKey(existingByok.llm_api_key === "not-needed" ? "" : existingByok.llm_api_key);
+          setSavedProvider(latestByok.llm_provider);
+          setKey(latestByok.llm_api_key === "not-needed" ? "" : latestByok.llm_api_key);
         } else {
           const provider = data.llm_provider || "openai";
-          setConfig({ ...data, llm_provider: provider }); setSavedProvider(provider);
+          setConfig({ ...data, llm_provider: provider }); setSavedProvider(provider); setKey("");
         }
       } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load settings."); }
+      finally { setLoadingConfig(false); }
     }} className={`inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach hover:text-troy-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-troy-peach transition-colors ${usingByok ? "text-troy-peach" : "text-troy-muted"}`}><GearSix size={19} /></button>
     <dialog ref={dialog} aria-labelledby="model-config-title" className="m-auto max-h-[90dvh] w-[min(560px,95vw)] overflow-y-auto rounded-2xl border border-troy-muted/20 bg-troy-navy p-6 text-troy-text shadow-2xl backdrop:bg-black/70">
       <div className="mb-4 flex items-center justify-between gap-4">
@@ -110,6 +131,9 @@ export function ModelConfigButton() {
         </div>
         <button type="button" aria-label="Close model configuration" onClick={() => dialog.current?.close()} className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-troy-peach hover:text-troy-navy"><X size={18} /></button>
       </div>
+      {loadingConfig && !config && (
+        <div className="py-6 text-sm text-troy-muted">Loading model configuration…</div>
+      )}
       {config && <form onSubmit={event => { event.preventDefault(); action(true); }}>
         <fieldset disabled={busy} className="space-y-4 text-sm disabled:opacity-70">
           <label className="block">Provider

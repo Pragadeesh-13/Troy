@@ -75,6 +75,31 @@ CREATE TABLE IF NOT EXISTS request_metrics (
 
 
 _PG_MEMORY_INITIALIZED_URL: str | None = None
+_PG_MEMORY_POOL: Any = None
+_PG_MEMORY_POOL_URL: str | None = None
+
+
+def _get_pg_memory_pool() -> Any:
+    global _PG_MEMORY_POOL, _PG_MEMORY_POOL_URL
+    if _PG_MEMORY_POOL is not None and _PG_MEMORY_POOL_URL == settings.database_url:
+        return _PG_MEMORY_POOL
+    if _PG_MEMORY_POOL is not None:
+        try:
+            _PG_MEMORY_POOL.close()
+        except Exception:
+            pass
+    from psycopg_pool import ConnectionPool
+    from app.crm_postgres import row_factory
+
+    _PG_MEMORY_POOL = ConnectionPool(
+        conninfo=settings.database_url,
+        min_size=1,
+        max_size=10,
+        check=ConnectionPool.check_connection,
+        kwargs={"row_factory": row_factory, "prepare_threshold": 0},
+    )
+    _PG_MEMORY_POOL_URL = settings.database_url
+    return _PG_MEMORY_POOL
 
 
 def _pg_sql(sql: str) -> str:
@@ -151,18 +176,13 @@ def init_memory_db(db_path: Path | None = None) -> Path | None:
 @contextmanager
 def get_memory_conn(db_path: Path | None = None) -> Iterator[Any]:
     if _use_postgres(db_path):
-        import psycopg
-        from app.crm_postgres import row_factory
-
         if _PG_MEMORY_INITIALIZED_URL != settings.database_url:
             init_memory_db(None)
-        raw = psycopg.connect(settings.database_url, row_factory=row_factory, prepare_threshold=0)
-        conn = _PgMemoryConnection(raw)
-        try:
+        pool = _get_pg_memory_pool()
+        with pool.connection() as raw:
+            conn = _PgMemoryConnection(raw)
             yield conn
-            conn.commit()
-        finally:
-            conn.close()
+            raw.commit()
         return
 
     target = db_path or settings.memory_db_path
