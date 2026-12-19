@@ -11,7 +11,7 @@ type Config = {
   llm_temperature: number; enable_classifier: boolean; classifier_model: string;
   classifier_base_url: string; has_api_key: boolean; server_config_locked?: boolean;
 };
-const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
 
 export function ModelConfigButton() {
   const session = useSession();

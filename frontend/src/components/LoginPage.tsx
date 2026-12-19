@@ -6,7 +6,7 @@ export function LoginPage({ portal }: { portal: 'customer' | 'support' | 'admin'
   const [customers, setCustomers] = useState<{ customer_id: string; name: string }[]>([]);
   const [customerId, setCustomerId] = useState('');
   const [demoEnabled, setDemoEnabled] = useState(false);
-  const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const base = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, "");
   useEffect(() => {
     fetch(`${base}/api/auth/demo-accounts`, { credentials: 'omit' }).then(async r => {
       if (!r.ok) return;
@@ -21,7 +21,7 @@ export function LoginPage({ portal }: { portal: 'customer' | 'support' | 'admin'
     <form className="relative w-full max-w-sm space-y-5 rounded-3xl bg-troy-navy/95 p-8 shadow-2xl" onSubmit={async e => {
       e.preventDefault(); setBusy(true); setError('');
       try {
-        const r = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/auth/login`, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, portal }) });
+        const r = await fetch(`${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, "")}/api/auth/login`, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, portal }) });
         if (!r.ok) throw new Error((await r.json()).detail || 'Unable to sign in.');
         saveToken((await r.json()).token);
         window.location.assign(portal === 'customer' ? '/' : portal === 'support' ? '/support' : '/database');

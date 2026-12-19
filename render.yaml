@@ -38,4 +38,4 @@ services:
     plan: free
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        value: https://troy-backend.onrender.com
+        value: https://troy-backend-kp2e.onrender.com/

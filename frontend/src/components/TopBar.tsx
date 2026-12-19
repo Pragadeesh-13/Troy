@@ -15,7 +15,7 @@ export interface TopBarPreset {
 }
 
 type DemoCustomer = { customer_id: string; name: string; email?: string };
-const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
 
 export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () => void; newChatDisabled?: boolean }) {
   const session = useSession();
