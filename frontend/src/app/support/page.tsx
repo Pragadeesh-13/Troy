@@ -199,9 +199,28 @@ export default function SupportDeskPage() {
   }
 
   useEffect(() => {
-    loadTickets();
-    const timer = setInterval(loadTickets, 1500);
-    return () => clearInterval(timer);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function pollTickets() {
+      if (cancelled) return;
+      if (typeof document !== "undefined" && document.hidden) {
+        timer = setTimeout(pollTickets, 5000);
+        return;
+      }
+      try {
+        await loadTickets();
+      } catch {
+        // loadTickets already handles errors
+      }
+      if (!cancelled) {
+        timer = setTimeout(pollTickets, 3000);
+      }
+    }
+    pollTickets();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [loadTickets]);
 
   const selectedTicket = useMemo(
@@ -253,10 +272,10 @@ export default function SupportDeskPage() {
         }, controller.signal);
       } catch { /* Poll as a fallback while reconnecting. */ }
       connected = false;
-      if (!cancelled) retry = setTimeout(connect, 1000);
+      if (!cancelled) retry = setTimeout(connect, 3000);
     }
     async function fallbackPoll() {
-      if (connected || inFlight || cancelled) return;
+      if (connected || inFlight || cancelled || (typeof document !== "undefined" && document.hidden)) return;
       inFlight = true;
       try {
         const data = await fetchThread(threadId);
@@ -265,7 +284,7 @@ export default function SupportDeskPage() {
       finally { inFlight = false; }
     }
     connect();
-    const timer = setInterval(fallbackPoll, 1500);
+    const timer = setInterval(fallbackPoll, 3500);
     return () => { cancelled = true; controller.abort(); clearInterval(timer); clearTimeout(retry); };
   }, [selectedThreadId]);
 

@@ -241,9 +241,20 @@ export default function TroyWorkbenchPage() {
 
   useEffect(() => {
     if (messages.length === 0 || loading) return;
-    const timer = setInterval(async () => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const baseDelay = interrupt || reviewState?.status === "running" ? 2000 : 5000;
+
+    async function poll() {
+      if (cancelled) return;
+      let nextDelay = baseDelay;
+      if (typeof document !== "undefined" && document.hidden) {
+        timer = setTimeout(poll, 5000);
+        return;
+      }
       try {
         const latest = await fetchThread(threadId);
+        if (cancelled) return;
         setReviewState(latest.review_state || null);
         setPendingCustomerAction(latest.pending_customer_action || null);
         setTroyPaused(Boolean(latest.troy_paused));
@@ -267,10 +278,19 @@ export default function TroyWorkbenchPage() {
           await refreshInspector();
         }
       } catch {
-        // Ignore transient poll errors
+        // Back off on transient errors so we never hammer a waking backend.
+        nextDelay = 8000;
       }
-    }, interrupt || reviewState?.status === "running" ? 700 : 3000);
-    return () => clearInterval(timer);
+      if (!cancelled) {
+        timer = setTimeout(poll, nextDelay);
+      }
+    }
+
+    timer = setTimeout(poll, baseDelay);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [messages.length, loading, interrupt, conversationClosed, threadId, refreshInspector, reviewState?.status]);
 
   async function handleSend(customPrompt?: string, overrideEmail?: string) {
