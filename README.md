@@ -2,6 +2,8 @@
 
 Troy is an AI support agent and operator desk for CRM workflows. It streams customer replies, investigates with **50 MCP tools across 10 support domains**, and pauses actions marked high risk for a support specialist's decision. The included CRM simulator lets you try diagnosis, approvals, handoffs, and follow-ups with seeded accounts.
 
+**Live App (Split-Screen Demo):** [troy-cra.onrender.com/demo](https://troy-cra.onrender.com/demo) · [Customer Chat](https://troy-cra.onrender.com) · [Support Desk](https://troy-cra.onrender.com/support)
+
 [Visual demo](#visual-demo) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Try the workflows](#try-the-workflows) · [Configure a model](#configure-a-model) · [Development](#development)
 
 ## Visual demo
@@ -17,23 +19,6 @@ Recorded in 1080p on the live **Split-Screen Demo** (`/demo`, Customer Chat on t
 [![Troy Split-Screen password reset demo: reset link, simulated CRM event, auto-resolution, and Closed/resolved tab](docs/media/troy-password-reset.gif)](docs/media/troy-password-reset.mp4)
 
 Beth Harmon requests a password reset, Troy dispatches the reset link and surfaces the **Complete password reset** CRM event trigger, Troy automatically follows up once the reset completes, customer confirmation resolves the ticket, and Support Desk displays the resolved ticket under **Closed / resolved**. [Watch the full 1080p MP4 walkthrough](docs/media/troy-password-reset.mp4).
-
-### Key screens
-
-| Customer workbench | Support Desk |
-| --- | --- |
-| The customer sees a pending-review notice and waits for the specialist’s decision. | The specialist reviews the ticket, inspects tool calls, and approves or rejects the action. |
-| [![Customer waiting for specialist review of an account unlock](docs/media/current-customer-pending.png)](docs/media/current-customer-pending.png) | [![Support Desk showing the unlock request, inspected tool call, and Approve and Reject buttons](docs/media/current-support-approval.png)](docs/media/current-support-approval.png) |
-
-<details>
-<summary>After approval and customer confirmation</summary>
-
-| Account unlocked | Conversation resolved |
-| --- | --- |
-| Troy reports the unlock and asks the customer to verify access. | Customer confirms sign-in and Troy triggers the green **Issue resolved — conversation ended.** banner. |
-| [![Troy reports the approved account unlock and asks the customer to sign in](docs/media/current-customer-unlocked.png)](docs/media/current-customer-unlocked.png) | [![Customer confirms sign-in and Troy shows the green Issue resolved banner](docs/media/current-customer-resolved.png)](docs/media/current-customer-resolved.png) |
-
-</details>
 
 [More recorded scenarios and screenshot galleries](evals/evals.md#start-here)
 
