@@ -101,7 +101,10 @@ export function ModelConfigButton() {
       if (!config && !existingByok) setLoadingConfig(true);
       try {
         const response = await authFetch(`${base}/api/model-config`);
-        if (!response.ok) throw new Error("Unable to load model settings.");
+        if (!response.ok) {
+          const errBody = await response.json().catch(() => null);
+          throw new Error(typeof errBody?.detail === "string" ? errBody.detail : "Unable to load model settings.");
+        }
         const data = await response.json();
         const latestByok = getByokConfig();
         setUsingByok(Boolean(latestByok));
@@ -154,7 +157,29 @@ export function ModelConfigButton() {
           <label className="block">{config.llm_provider === "vertex" ? "Google Cloud API key" : "API key"}
             <input required={config.llm_provider === "vertex" && !retainsKey} type="password" autoComplete="new-password" value={key} onChange={event => setKey(event.target.value)} placeholder={retainsKey ? "Saved key retained when left blank" : config.llm_provider === "vertex" ? "Paste Google Cloud API key" : "API key (leave blank for keyless tunnel/local server)"} className={fieldClass} />
           </label>
-          <label className="block">Temperature<input required type="number" min="0" max="2" step="0.1" value={config.llm_temperature} onChange={event => setConfig({ ...config, llm_temperature: Number(event.target.value) })} className={fieldClass} /></label>
+          <div className="block">
+            <div className="flex items-center justify-between">
+              <label htmlFor="model-temperature-slider">Temperature</label>
+              <span className="text-xs font-medium text-troy-peach tabular-nums">
+                {Number(config.llm_temperature).toFixed(1)}
+              </span>
+            </div>
+            <input
+              id="model-temperature-slider"
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value={config.llm_temperature}
+              onChange={event => setConfig({ ...config, llm_temperature: Number(event.target.value) })}
+              className="mt-2 w-full cursor-pointer accent-troy-peach"
+            />
+            <div className="mt-1 flex justify-between text-[11px] text-troy-muted">
+              <span>0.0 · Precise</span>
+              <span>1.0 · Balanced</span>
+              <span>2.0 · Creative</span>
+            </div>
+          </div>
           {!isPersonalByok && <>
             <label className="flex items-center gap-2"><input type="checkbox" checked={config.enable_classifier} onChange={event => setConfig({ ...config, enable_classifier: event.target.checked })} />Use a separate category classifier</label>
             {config.enable_classifier && <>
