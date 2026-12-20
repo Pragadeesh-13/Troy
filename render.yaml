@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: troy-backend
+    name: api-troy
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
@@ -10,7 +10,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://troy-frontend.onrender.com
+        value: https://troy.onrender.com
       - key: ENABLE_DEMO_LOGIN
         value: "true"
       - key: LOCK_SERVER_MODEL_CONFIG
@@ -31,11 +31,11 @@ services:
         value: "30"
 
   - type: web
-    name: troy-frontend
+    name: troy
     runtime: docker
     rootDir: frontend
     dockerfilePath: ./Dockerfile
     plan: free
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        value: https://troy-backend-kp2e.onrender.com/
+        value: https://api-troy.onrender.com
