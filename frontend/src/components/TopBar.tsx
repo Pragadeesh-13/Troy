@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useSession } from "./AuthGate";
 import { saveToken } from "@/lib/auth";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ModelConfigButton } from "./ModelConfigButton";
 import { LoadingProgress } from "./LoadingProgress";
-import { Check, Ticket, User } from "@phosphor-icons/react";
+import { Check, Columns, Ticket, User } from "@phosphor-icons/react";
 
 export interface TopBarPreset {
   id: number;
@@ -18,26 +19,52 @@ export interface TopBarPreset {
 type DemoCustomer = { customer_id: string; name: string; email?: string };
 const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
 
+const VIEW_OPTIONS = [
+  { href: "/demo", label: "Split view" },
+  { href: "/", label: "Customer chat" },
+  { href: "/support", label: "Support desk" },
+  { href: "/database", label: "Admin database" },
+] as const;
+
 export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () => void; newChatDisabled?: boolean }) {
   const session = useSession();
+  const pathname = usePathname();
   const [customers, setCustomers] = useState<DemoCustomer[]>([]);
   const [switching, setSwitching] = useState<string | null>(null);
   const [error, setError] = useState("");
   const shouldReduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const viewMenuRef = useRef<HTMLDivElement>(null);
+
+  const inIframe = typeof window !== "undefined" && window.self !== window.top;
+  const activeViewHref = inIframe ? "/demo" : pathname;
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
+      if (viewMenuRef.current && !viewMenuRef.current.contains(e.target as Node)) {
+        setViewMenuOpen(false);
+      }
     }
-    if (menuOpen) {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setViewMenuOpen(false);
+      }
+    }
+    if (menuOpen || viewMenuOpen) {
       document.addEventListener("mousedown", handleOutside);
+      document.addEventListener("keydown", handleKey);
     }
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, [menuOpen]);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [menuOpen, viewMenuOpen]);
 
   useEffect(() => {
     if (!menuOpen || customers.length > 0) return;
@@ -100,11 +127,76 @@ export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () 
           </button>
         )}
         <ModelConfigButton />
+        {/* View Switcher Trigger + Popover */}
+        <div ref={viewMenuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setViewMenuOpen((v) => !v);
+            }}
+            title="Switch view"
+            aria-label="Switch view"
+            aria-expanded={viewMenuOpen}
+            className={`h-8 w-8 rounded-full border flex items-center justify-center transition active:scale-[0.96] ${
+              viewMenuOpen
+                ? "border-white/45 bg-white/15 text-white"
+                : "border-white/[0.14] bg-white/[0.06] text-zinc-200 hover:bg-white/[0.12] hover:border-white/25"
+            }`}
+          >
+            <Columns size={15} weight="bold" />
+          </button>
+
+          <AnimatePresence>
+            {viewMenuOpen && (
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: 4, scale: 0.98 }}
+                transition={{ duration: 0.14 }}
+                className="absolute right-0 mt-2 w-48 rounded-2xl border border-white/[0.14] bg-[#0e1b2e]/95 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_24px_80px_rgba(0,0,0,0.75)] p-1.5 z-40"
+              >
+                <div className="px-2.5 py-1 text-[11px] font-medium text-troy-muted">
+                  Switch view
+                </div>
+                <div className="space-y-0.5">
+                  {VIEW_OPTIONS.map((opt) => {
+                    const active = activeViewHref === opt.href;
+                    return (
+                      <a
+                        key={opt.href}
+                        href={opt.href}
+                        target="_top"
+                        onClick={(e) => {
+                          if (active) {
+                            e.preventDefault();
+                            setViewMenuOpen(false);
+                          }
+                        }}
+                        className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs transition ${
+                          active
+                            ? "bg-troy-peach/15 text-troy-peach font-medium"
+                            : "text-troy-text hover:bg-white/[0.07]"
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {active && <Check size={13} weight="bold" className="shrink-0" />}
+                      </a>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
         {/* Account Switcher Trigger + Popover */}
         <div ref={menuRef} className="relative">
           <button
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => {
+              setViewMenuOpen(false);
+              setMenuOpen((v) => !v);
+            }}
             title={session ? `Switch account (${session.name})` : "Switch account"}
             aria-label="Switch account"
             aria-expanded={menuOpen}
@@ -160,39 +252,6 @@ export function TopBar({ onNewChat, newChatDisabled = false }: { onNewChat?: () 
                   )}
                 </div>
 
-                <div className="border-t border-white/10 pt-1.5 mt-1 space-y-0.5">
-                  <div className="px-2.5 py-1 text-[11px] font-medium text-troy-muted">
-                    Switch view
-                  </div>
-                  <a
-                    href="/demo"
-                    target="_top"
-                    className="block rounded-lg px-2.5 py-1.5 text-xs text-troy-text hover:bg-white/[0.07] transition"
-                  >
-                    Split-screen demo
-                  </a>
-                  <a
-                    href="/"
-                    target="_top"
-                    className="block rounded-lg px-2.5 py-1.5 text-xs text-troy-text hover:bg-white/[0.07] transition"
-                  >
-                    Customer chat
-                  </a>
-                  <a
-                    href="/support"
-                    target="_top"
-                    className="block rounded-lg px-2.5 py-1.5 text-xs text-troy-text hover:bg-white/[0.07] transition"
-                  >
-                    Support desk
-                  </a>
-                  <a
-                    href="/database"
-                    target="_top"
-                    className="block rounded-lg px-2.5 py-1.5 text-xs text-troy-text hover:bg-white/[0.07] transition"
-                  >
-                    Admin database
-                  </a>
-                </div>
                 {error && <p role="alert" className="px-2.5 py-2 text-xs text-rose-300">{error}</p>}
               </motion.div>
             )}
