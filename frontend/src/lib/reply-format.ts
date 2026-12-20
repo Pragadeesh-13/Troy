@@ -7,14 +7,36 @@ type MarkdownNode = {
 
 const email = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const emailParts = /([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
+const RESOLVED_MARKER = "[[RESOLVED]]";
 
-// Internal CRM identifiers belong in tools/inspector, not customer-facing prose.
+function stripResolvedMarkers(text: string): string {
+  const withoutComplete = text.replace(/\s*\[\[RESOLVED\]\]\s*/gi, "");
+  const trimmedEnd = withoutComplete.replace(/[ \t]+$/, "");
+  const upper = trimmedEnd.toUpperCase();
+  for (let len = RESOLVED_MARKER.length - 1; len >= 1; len -= 1) {
+    if (upper.endsWith(RESOLVED_MARKER.slice(0, len))) {
+      // For a single trailing "[", only hide when preceded by whitespace or start of string.
+      if (len === 1 && trimmedEnd.length > 1 && !/\s/.test(trimmedEnd[trimmedEnd.length - 2])) {
+        break;
+      }
+      return trimmedEnd.slice(0, -len).replace(/[ \t]+$/, "");
+    }
+  }
+  return withoutComplete;
+}
+
+// Internal CRM identifiers and [[RESOLVED]] control markers belong in backend/tools, not customer-facing prose.
 // Preserve fenced code blocks, where literal identifiers may be part of an example.
 export function customerReplyText(content: string): string {
-  return content.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$))/g).map(part => {
+  const parts = content.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$))/g);
+  return parts.map((part, idx) => {
     if (part.startsWith("```") || part.startsWith("~~~")) return part;
-    return part.replace(/\s*\(\s*`?usr_[a-z0-9]+`?\s*\)/gi, "")
+    const cleaned = part
+      .replace(/\s*\(\s*`?usr_[a-z0-9]+`?\s*\)/gi, "")
       .replace(/`?\busr_[a-z0-9]+\b`?/gi, "your account");
+    return idx === parts.length - 1
+      ? stripResolvedMarkers(cleaned)
+      : cleaned.replace(/\s*\[\[RESOLVED\]\]\s*/gi, "");
   }).join("");
 }
 

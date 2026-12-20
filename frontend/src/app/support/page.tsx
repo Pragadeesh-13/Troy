@@ -35,6 +35,7 @@ import { statusIcon, ThinkingIndicator } from "@/components/ThinkingIndicator";
 import { ReadableData } from "@/components/ReadableData";
 import { LoadingProgress } from "@/components/LoadingProgress";
 import { toolActivityLabel, toolCompletedLabel } from "@/lib/tool-format";
+import { completedActivityLabel } from "@/lib/activity-history";
 import { TopBar } from "@/components/TopBar";
 import { MessageActions } from "@/components/MessageActions";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
@@ -113,6 +114,35 @@ function SupportToolRow({ message }: { message: ChatMessage }) {
   );
 }
 
+const TRANSIENT_STATUSES = new Set([
+  "classifying request",
+  "investigating issue",
+  "investigating",
+  "thinking",
+  "resuming action",
+  "preparing the next step",
+  "preparing suggested replies",
+]);
+
+function isLiveToolStatus(label?: string): boolean {
+  if (!label) return false;
+  const normalized = label.trim().replace(/\.+$/, "").toLowerCase();
+  return Boolean(normalized) && !TRANSIENT_STATUSES.has(normalized);
+}
+
+function trailingCommittedToolLabels(messages: ChatMessage[]): Set<string> {
+  const labels = new Set<string>();
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const m = messages[i];
+    if (m.role === "tool") {
+      labels.add(toolCompletedLabel(m.name));
+    } else if (m.role === "human" || (m.role === "ai" && m.content)) {
+      break;
+    }
+  }
+  return labels;
+}
+
 export default function SupportDeskPage() {
   const [customer, setCustomer] = useState<CrmUser | null>(null);
   const [customerLoading, setCustomerLoading] = useState(false);
@@ -124,6 +154,11 @@ export default function SupportDeskPage() {
   const [approvalNote, setApprovalNote] = useState<string>("");
   const [replyInput, setReplyInput] = useState<string>("");
   const [streamingStatus, setStreamingStatus] = useState("Thinking");
+  const [liveStepsState, setLiveStepsState] = useState<{ threadId: string; activeStatus: string; completed: string[] }>({
+    threadId: "",
+    activeStatus: "",
+    completed: [],
+  });
   const [closing, setClosing] = useState(false);
   const [togglingTroy, setTogglingTroy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -254,8 +289,39 @@ export default function SupportDeskPage() {
   useThreadObserver(selectedThreadId, {
     enabled: Boolean(selectedThreadId),
     fallbackIntervalMs: 5000,
-    onSnapshot: (data) => setThreadData(data),
+    onSnapshot: (data) => {
+      setThreadData(data);
+      setLiveStepsState((prev) => {
+        if (!data.streaming_active) {
+          return prev.threadId === data.thread_id && (prev.completed.length || prev.activeStatus)
+            ? { threadId: data.thread_id, activeStatus: "", completed: [] }
+            : prev;
+        }
+        const committed = trailingCommittedToolLabels(data.messages || []);
+        const currentCompleted = prev.threadId === data.thread_id ? prev.completed : [];
+        const remaining = currentCompleted.filter((step) => !committed.has(completedActivityLabel(step)));
+        return {
+          threadId: data.thread_id,
+          activeStatus: prev.threadId === data.thread_id ? prev.activeStatus : (data.streaming_status || ""),
+          completed: remaining,
+        };
+      });
+    },
     onStatus: (label) => {
+      const clean = label.trim().replace(/\.+$/, "");
+      if (selectedThreadId && clean) {
+        setLiveStepsState((prev) => {
+          const sameThread = prev.threadId === selectedThreadId;
+          const prevActive = sameThread ? prev.activeStatus : "";
+          const prevCompleted = sameThread ? prev.completed : [];
+          if (prevActive === clean) return prev;
+          const nextCompleted =
+            isLiveToolStatus(prevActive) && !prevCompleted.includes(prevActive)
+              ? [...prevCompleted, prevActive]
+              : prevCompleted;
+          return { threadId: selectedThreadId, activeStatus: clean, completed: nextCompleted };
+        });
+      }
       setThreadData(previous => previous?.thread_id === selectedThreadId ? { ...previous, streaming_status: label, streaming_active: true } : previous);
     },
     onToken: (token, messageId) => {
@@ -757,6 +823,23 @@ export default function SupportDeskPage() {
                     </div>
                   </div>
                 )}
+
+                {/* Pending live tool steps not yet committed to checkpoint */}
+                {threadData?.streaming_active &&
+                  liveStepsState.threadId === selectedThreadId &&
+                  liveStepsState.completed.length > 0 && (() => {
+                    const committed = trailingCommittedToolLabels(threadData.messages || []);
+                    const pending = liveStepsState.completed.filter((step) => !committed.has(completedActivityLabel(step)));
+                    return pending.map((step) => {
+                      const Icon = statusIcon(step);
+                      return (
+                        <div key={step} className="inline-flex items-center gap-2 py-1 text-sm text-zinc-300">
+                          <Icon size={16} className="shrink-0 text-zinc-300" aria-hidden="true" />
+                          <span>{completedActivityLabel(step)}</span>
+                        </div>
+                      );
+                    });
+                  })()}
 
                 {/* Live Troy Thinking Dots + Animated Bars / Streaming Text */}
                 {(threadData?.streaming_active || submitting || threadData?.streaming_reply) && (
