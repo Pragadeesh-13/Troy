@@ -75,7 +75,7 @@ def get_pool(url: str) -> ConnectionPool:
                 max_idle=120,
                 open=True,
                 check=ConnectionPool.check_connection,
-                kwargs={"row_factory": row_factory, "prepare_threshold": 0},
+                kwargs={"row_factory": row_factory, "prepare_threshold": None},
                 reset=_reset_pooled_connection,
             )
             _pools[url] = pool
@@ -126,7 +126,13 @@ def _apply_customer_scope(raw: Any, url: str, uid: str) -> None:
         for table, column in _scoped_table_specs(url, raw)
     ]
     if statements:
-        raw.execute(sql.SQL("; ").join(statements))
+        if hasattr(raw, "pipeline"):
+            with raw.pipeline():
+                for stmt in statements:
+                    raw.execute(stmt)
+        else:
+            for stmt in statements:
+                raw.execute(stmt)
     with _scoped_connections_lock:
         _scoped_connections.add(raw)
 
@@ -168,14 +174,14 @@ def pg_connection(url: str, scope_uid: str | None = None) -> Iterator[Connection
 
 def init_pg_schema(url: str, schema: str) -> None:
     """Create the CRM schema on a one-off connection."""
-    with psycopg.connect(url, row_factory=row_factory, prepare_threshold=0) as conn:
+    with psycopg.connect(url, row_factory=row_factory, prepare_threshold=None) as conn:
         exec_pg_script(conn, schema)
         conn.commit()
 
 
 def connect(url: str, schema: str | None = None) -> Connection:
     """Direct (non-pooled) connection kept for initialization paths."""
-    conn = psycopg.connect(url, row_factory=row_factory, prepare_threshold=0)
+    conn = psycopg.connect(url, row_factory=row_factory, prepare_threshold=None)
     if schema:
         exec_pg_script(conn, schema)
         conn.commit()

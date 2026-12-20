@@ -100,7 +100,7 @@ def _init_memory_postgres(url: str) -> None:
     import psycopg
     from app.crm_postgres import row_factory
 
-    with psycopg.connect(url, row_factory=row_factory, prepare_threshold=0) as conn:
+    with psycopg.connect(url, row_factory=row_factory, prepare_threshold=None) as conn:
         exec_pg_script(conn, MEMORY_SCHEMA_SQL)
         conn.execute("ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS is_typing INTEGER NOT NULL DEFAULT 0")
         conn.execute("ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS created_at TEXT")

@@ -54,3 +54,41 @@ def test_memory_sqlite_cache_reinitializes_when_file_is_replaced(tmp_path):
     finally:
         verify.close()
     assert "customer_memories" in names
+
+
+def test_apply_customer_scope_sends_one_command_per_execute():
+    class _PipelinedFake(_FakeRawConnection):
+        def __init__(self):
+            super().__init__()
+            self.in_pipeline = 0
+            self.pipeline_entered = 0
+
+        def pipeline(self):
+            parent = self
+
+            class _Ctx:
+                def __enter__(self_inner):
+                    parent.in_pipeline += 1
+                    parent.pipeline_entered += 1
+
+                def __exit__(self_inner, exc_type, exc, tb):
+                    parent.in_pipeline -= 1
+
+            return _Ctx()
+
+        def fetchall(self):
+            return [{"table_name": "orders"}, {"table_name": "transactions"}]
+
+    raw = _PipelinedFake()
+    url = "postgresql://test-scope-pipeline"
+    crm_postgres._scoped_tables.pop(url, None)
+    try:
+        crm_postgres._apply_customer_scope(raw, url, "usr_001")
+    finally:
+        crm_postgres._scoped_tables.pop(url, None)
+    assert raw.pipeline_entered == 1
+    # 1 schema query + 3 individual CREATE OR REPLACE TEMP VIEW statements (users, orders, transactions)
+    assert len(raw.calls) == 4
+    for stmt, _ in raw.calls[1:]:
+        rendered = stmt.as_string(None) if hasattr(stmt, "as_string") else str(stmt)
+        assert ";" not in rendered
