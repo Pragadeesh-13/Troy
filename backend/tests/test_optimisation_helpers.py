@@ -92,3 +92,26 @@ def test_apply_customer_scope_sends_one_command_per_execute():
     for stmt, _ in raw.calls[1:]:
         rendered = stmt.as_string(None) if hasattr(stmt, "as_string") else str(stmt)
         assert ";" not in rendered
+
+
+def test_sync_stream_step_clears_buffer_and_publishes_resync():
+    from app import main
+    from app.live import thread_feed
+
+    tid = "test-sync-step-thread"
+    queue = thread_feed.subscribe(tid)
+    main.LIVE_STREAMS[tid] = "partial intro text"
+    main.LIVE_MESSAGE_IDS[tid] = "msg-1"
+    try:
+        main._sync_stream_step(tid)
+        assert tid in main.LIVE_STREAMS
+        assert main.LIVE_STREAMS[tid] == ""
+        assert tid not in main.LIVE_MESSAGE_IDS
+        revision, event, payload = queue.get_nowait()
+        assert revision >= 1
+        assert event == "resync"
+        assert payload == {}
+    finally:
+        thread_feed.unsubscribe(tid, queue)
+        main.LIVE_STREAMS.pop(tid, None)
+        main.LIVE_MESSAGE_IDS.pop(tid, None)

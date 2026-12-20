@@ -593,6 +593,15 @@ def _sse_event(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload)}\n\n"
 
 
+def _sync_stream_step(thread_id: str) -> None:
+    """Publish a checkpoint resync between LangGraph supersteps so Support Desk sees
+    committed intermediate AI replies and completed tool rows while Troy is still running.
+    """
+    LIVE_STREAMS[thread_id] = ""
+    LIVE_MESSAGE_IDS.pop(thread_id, None)
+    thread_feed.publish(thread_id, "resync", {})
+
+
 def _thread_event(thread_id: str, event: str, payload: dict[str, Any]) -> str:
     if event == "status":
         LIVE_STATUSES[thread_id] = payload.get("message", "")
@@ -699,7 +708,6 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
             )
             LIVE_STREAMS[req.thread_id] = ""
             yield _thread_event(req.thread_id, "status", {"message": "Classifying request" if settings.enable_classifier else "Thinking"})
-            announced_prompt = False
             async for ev in graph.astream_events(
                 {
                     "messages": [HumanMessage(content=req.message)],
@@ -711,14 +719,16 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
                 kind = ev.get("event")
                 meta = ev.get("metadata") or {}
                 node = meta.get("langgraph_node")
+                ev_name = ev.get("name")
 
-                if kind == "on_chain_start" and node == "agent":
-                    if not announced_prompt:
-                        announced_prompt = True
-                        # Let Support Desk observers pull the new customer prompt as soon as it is checkpointed.
-                        thread_feed.publish(req.thread_id, "resync", {})
+                if kind == "on_chain_start" and node == "agent" and ev_name == "agent":
+                    # Previous superstep (customer prompt or completed tool results) is now checkpointed.
+                    _sync_stream_step(req.thread_id)
                     yield _thread_event(req.thread_id, "status", {"message": _reasoning_status_from_event(ev)})
-                elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
+                elif kind == "on_chain_start" and node == "tool_executor" and ev_name == "tool_executor":
+                    # Previous agent message (intro text + tool calls) is now checkpointed.
+                    _sync_stream_step(req.thread_id)
+                elif kind == "on_custom_event" and ev_name == "tool_progress":
                     tool = (ev.get("data") or {}).get("tool", "")
                     label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
                     yield _thread_event(req.thread_id, "status", {"message": label})
@@ -849,9 +859,13 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
                 kind = ev.get("event")
                 meta = ev.get("metadata") or {}
                 node = meta.get("langgraph_node")
-                if kind == "on_chain_start" and node == "agent":
+                ev_name = ev.get("name")
+                if kind == "on_chain_start" and node == "agent" and ev_name == "agent":
+                    _sync_stream_step(thread_id)
                     yield _thread_event(thread_id, "status", {"message": _reasoning_status_from_event(ev)})
-                elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
+                elif kind == "on_chain_start" and node == "tool_executor" and ev_name == "tool_executor":
+                    _sync_stream_step(thread_id)
+                elif kind == "on_custom_event" and ev_name == "tool_progress":
                     tool = (ev.get("data") or {}).get("tool", "")
                     label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
                     yield _thread_event(thread_id, "status", {"message": label})
@@ -984,9 +998,13 @@ async def _resume_troy_from_context(thread_id: str, user_email: str, last_custom
             kind = ev.get("event")
             meta = ev.get("metadata") or {}
             node = meta.get("langgraph_node")
-            if kind == "on_chain_start" and node == "agent":
+            ev_name = ev.get("name")
+            if kind == "on_chain_start" and node == "agent" and ev_name == "agent":
+                _sync_stream_step(thread_id)
                 _thread_event(thread_id, "status", {"message": _reasoning_status_from_event(ev)})
-            elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
+            elif kind == "on_chain_start" and node == "tool_executor" and ev_name == "tool_executor":
+                _sync_stream_step(thread_id)
+            elif kind == "on_custom_event" and ev_name == "tool_progress":
                 tool = (ev.get("data") or {}).get("tool", "")
                 label = TOOL_STATUS_LABELS.get(tool, "Processing your request")
                 _thread_event(thread_id, "status", {"message": label})
