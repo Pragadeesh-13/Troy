@@ -6,29 +6,17 @@ Troy is an AI support agent and operator desk for CRM workflows. It streams cust
 
 ## Visual demo
 
-[![Troy full end-to-end demo: customer request, specialist approval, and resolution](docs/media/troy-full-execution.gif)](docs/media/troy-full-execution.mp4)
+### 1. Human-in-the-Loop approval & resolution (Split-Screen Demo)
 
-In this end-to-end walkthrough of the updated lavender frosted-glass UI, Troy diagnoses a locked account, pauses for human approval, a support specialist inspects the ticket details and tool calls before approving the unlock, and the customer confirms they can sign in again. [Watch the full MP4 walkthrough](docs/media/troy-full-execution.mp4).
+[![Troy Split-Screen HITL demo: subscription diagnosis, specialist approval, and resolution](docs/media/troy-full-execution.gif)](docs/media/troy-full-execution.mp4)
 
-### Step-by-step walkthrough GIFs
+Recorded in 1080p on the live **Split-Screen Demo** (`/demo`, Customer Chat on the left, Support Desk on the right): Elena Rostova reports a failed Enterprise subscription license activation, Troy investigates with live tool calls in both panes and pauses for human approval, the Support Specialist expands the subscription tool output and clicks **Approve**, Troy repairs the license activation, and customer confirmation automatically resolves the ticket. [Watch the full 1080p MP4 walkthrough](docs/media/troy-full-execution.mp4).
 
-#### 1. Customer request to pending specialist review
+### 2. Password reset, CRM event follow-up & Closed / resolved queue
 
-The customer reports a locked account on the Customer Workbench. Troy greets once, checks account details, explains the proposed unlock, and pauses on **Pending Support Specialist Review**.
+[![Troy Split-Screen password reset demo: reset link, simulated CRM event, auto-resolution, and Closed/resolved tab](docs/media/troy-password-reset.gif)](docs/media/troy-password-reset.mp4)
 
-![Customer request through pending specialist review](docs/media/demo-part1-customer-pending.gif)
-
-#### 2. Support Desk review, tool-call inspection, and approval
-
-In the Support Desk, the specialist filters **Approvals**, selects the pending ticket, reviews the **Details** and **Conversation** tabs, expands the `Retrieved account details` tool call to inspect its output, and clicks **Approve**.
-
-![Support specialist reviewing ticket details, inspecting tool calls, and approving unlock](docs/media/demo-part2-support-approval.gif)
-
-#### 3. Customer unlock confirmation and resolution
-
-Back on the Customer Workbench, Troy reports that the account is unlocked and active. Once the customer confirms they can sign in, Troy automatically marks the ticket as resolved and displays the green **Issue resolved — conversation ended.** banner.
-
-![Customer receives unlock confirmation and resolves the ticket](docs/media/demo-part3-customer-resolved.gif)
+Beth Harmon requests a password reset, Troy dispatches the reset link and surfaces the **Complete password reset** CRM event trigger, Troy automatically follows up once the reset completes, customer confirmation resolves the ticket, and Support Desk displays the resolved ticket under **Closed / resolved**. [Watch the full 1080p MP4 walkthrough](docs/media/troy-password-reset.mp4).
 
 ### Key screens
 
@@ -117,7 +105,7 @@ Compose starts **Next.js, FastAPI, and PostgreSQL**. On a fresh database, Troy c
 | Administrator | [localhost:3000/database](http://localhost:3000/database) | Browse customer records, edit names and phone numbers, and configure the server-wide default model. |
 | API | [localhost:8000/health](http://localhost:8000/health) · [OpenAPI docs](http://localhost:8000/docs) | Check backend readiness and inspect the endpoints. Run a chat turn to verify model access and tool calling. |
 
-In demo mode (`ENABLE_DEMO_LOGIN=true`), portals automatically sign in with zero login wall. Click the **top-right user icon** at any time to switch between seeded customer accounts or jump between Split-Screen Demo, Customer, Support Desk, and Admin views. A customer's simulated CRM lock or suspension is separate from demo portal access.
+In demo mode (`ENABLE_DEMO_LOGIN=true`), portals automatically sign in with zero login wall. Click the **top-right user icon** to switch between seeded customer accounts, or click the **Switch view** button next to it to jump between Split view, Customer chat, Support desk, and Admin database. A customer's simulated CRM lock or suspension is separate from demo portal access.
 
 <details>
 <summary>Local demo credentials for manual sign-in</summary>
