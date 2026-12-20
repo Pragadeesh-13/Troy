@@ -1,3 +1,5 @@
+import { invalidateApiCache } from '@/lib/api-cache';
+
 const base = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, "");
 
 export interface ByokConfig {
@@ -61,6 +63,7 @@ export function authFetch(input: RequestInfo | URL, init: RequestInit = {}) {
 }
 
 export function saveToken(token: string) {
+  invalidateApiCache();
   sessionStorage.setItem(tokenKey(), token);
 }
 
@@ -68,5 +71,6 @@ export async function signOut() {
   const response = await authFetch(`${base}/api/auth/logout`, { method: 'POST' });
   if (!response.ok && response.status !== 401) throw new Error('Sign out failed.');
   sessionStorage.removeItem(tokenKey());
+  invalidateApiCache();
   window.location.replace('/login');
 }

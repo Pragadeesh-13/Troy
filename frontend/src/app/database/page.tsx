@@ -1,7 +1,7 @@
 "use client";
 import { authFetch } from "@/lib/auth";
 import { useEffect, useState } from 'react';
-import { CrmUser, CrmDomainRecords, fetchCrmUsers, fetchCrmRecords } from '@/lib/api';
+import { CrmUser, CrmDomainRecords, fetchCrmUsers, fetchCrmRecords, invalidateApiCache } from '@/lib/api';
 import { SilkWaveBackground } from '@/components/SilkWaveBackground';
 import { LoadingProgress } from '@/components/LoadingProgress';
 export default function DatabasePage() {
@@ -14,10 +14,10 @@ export default function DatabasePage() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
-  async function load() {
+  async function load(fresh = false) {
     setLoading(true);
     try {
-      const [u, r] = await Promise.all([fetchCrmUsers(), fetchCrmRecords()]); setUsers(u.users); setRecords(r);
+      const [u, r] = await Promise.all([fetchCrmUsers({ fresh }), fetchCrmRecords({ fresh })]); setUsers(u.users); setRecords(r);
     } finally {
       setLoading(false);
     }
@@ -44,7 +44,7 @@ export default function DatabasePage() {
             <div><h2 className="text-xl">{customer.name}</h2><p className="text-sm text-troy-muted">{customer.email} · {customer.id} · {customer.status}</p></div>
             <form className="flex flex-wrap items-end gap-3" onSubmit={async e => {
               e.preventDefault(); setBusy(true); setMessage('');
-              try { const r = await authFetch(`${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, "")}/api/database/customers/${customer.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: phone || null }) }); if (!r.ok) throw new Error((await r.json()).detail); await load(); setMessage('Saved to PostgreSQL.'); } catch(e) { setMessage(e instanceof Error ? e.message : 'Save failed.'); } finally { setBusy(false); }
+              try { const r = await authFetch(`${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, "")}/api/database/customers/${customer.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: phone || null }) }); if (!r.ok) throw new Error((await r.json()).detail); invalidateApiCache(); await load(true); setMessage('Saved to PostgreSQL.'); } catch(e) { setMessage(e instanceof Error ? e.message : 'Save failed.'); } finally { setBusy(false); }
             }}>
               <label className="text-sm text-troy-muted">Name<input required maxLength={120} value={name} onChange={e => setName(e.target.value)} className="mt-1 block rounded-lg bg-white/5 p-2 text-troy-text" /></label>
               <label className="text-sm text-troy-muted">Phone<input maxLength={40} value={phone} onChange={e => setPhone(e.target.value)} className="mt-1 block rounded-lg bg-white/5 p-2 text-troy-text" /></label>

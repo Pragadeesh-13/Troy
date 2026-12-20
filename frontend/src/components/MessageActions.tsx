@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Flag, X } from "@phosphor-icons/react";
 import { customerReplyText } from "@/lib/reply-format";
 import { reportAgentMessage } from "@/lib/api";
 
-export function MessageActions({ content, threadId, messageIndex, streaming = false }: {
+export const MessageActions = memo(function MessageActions({ content, threadId, messageIndex, streaming = false }: {
   content: string; threadId: string; messageIndex: number; streaming?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -69,4 +69,4 @@ export function MessageActions({ content, threadId, messageIndex, streaming = fa
       </form>
     </dialog>
   </>;
-}
+});

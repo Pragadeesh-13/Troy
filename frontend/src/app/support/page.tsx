@@ -21,16 +21,16 @@ import {
   ChatResponse,
   CrmUser,
   SupportTicket,
-  fetchThread,
-  observeThread,
   closeTicket,
   deleteTicket,
   fetchCrmUsers,
   fetchTickets,
+  invalidateApiCache,
   sendSupportReply,
   setTroyPaused,
   streamApproval,
 } from "@/lib/api";
+import { useThreadObserver } from "@/lib/useThreadObserver";
 import { statusIcon, ThinkingIndicator } from "@/components/ThinkingIndicator";
 import { ReadableData } from "@/components/ReadableData";
 import { LoadingProgress } from "@/components/LoadingProgress";
@@ -144,15 +144,26 @@ export default function SupportDeskPage() {
   const [ticketsLoaded, setTicketsLoaded] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadTickets = useCallback(async () => {
+  const ticketsInFlightRef = useRef(false);
+  const ticketsRequestIdRef = useRef(0);
+  const loadTickets = useCallback(async (options?: { skipIfBusy?: boolean; fresh?: boolean }) => {
+    if (options?.skipIfBusy && ticketsInFlightRef.current) return;
+    ticketsInFlightRef.current = true;
+    const requestId = ++ticketsRequestIdRef.current;
     try {
-      const res = await fetchTickets();
+      const res = await fetchTickets(options?.fresh ? { fresh: true } : undefined);
+      if (requestId !== ticketsRequestIdRef.current) return;
       setTickets(res.tickets);
       setPendingCount(res.pending_approvals);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load tickets.");
+      if (requestId === ticketsRequestIdRef.current) {
+        setError(err instanceof Error ? err.message : "Failed to load tickets.");
+      }
     } finally {
-      setTicketsLoaded(true);
+      if (requestId === ticketsRequestIdRef.current) {
+        ticketsInFlightRef.current = false;
+        setTicketsLoaded(true);
+      }
     }
   }, []);
 
@@ -203,27 +214,18 @@ export default function SupportDeskPage() {
   }
 
   useEffect(() => {
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    async function pollTickets() {
-      if (cancelled) return;
-      if (typeof document !== "undefined" && document.hidden) {
-        timer = setTimeout(pollTickets, 5000);
-        return;
-      }
-      try {
-        await loadTickets();
-      } catch {
-        // loadTickets already handles errors
-      }
-      if (!cancelled) {
-        timer = setTimeout(pollTickets, 3000);
-      }
-    }
-    pollTickets();
+    void loadTickets();
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      void loadTickets({ skipIfBusy: true });
+    }, 2500);
+    const handleVisibility = () => {
+      if (typeof document !== "undefined" && !document.hidden) void loadTickets({ skipIfBusy: true });
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [loadTickets]);
 
@@ -249,61 +251,38 @@ export default function SupportDeskPage() {
     });
   }, [selectedTicket, seenCounts]);
 
-  useEffect(() => {
-    if (!selectedThreadId) return;
-    const threadId = selectedThreadId;
-    const controller = new AbortController();
-    let cancelled = false;
-    let connected = false;
-    let inFlight = false;
-    let retry: ReturnType<typeof setTimeout> | undefined;
-    async function connect() {
-      try {
-        await observeThread(threadId, {
-          onSnapshot: data => { if (!cancelled) { connected = true; setThreadData(data); } },
-          onStatus: label => {
-            if (!cancelled) setThreadData(previous => previous?.thread_id === threadId ? { ...previous, streaming_status: label } : previous);
-          },
-          onToken: (token, messageId) => {
-            if (cancelled) return;
-            setThreadData(previous => {
-              if (!previous || previous.thread_id !== threadId || previous.messages.some(message => message.id && message.id === messageId)) return previous;
-              const text = previous.streaming_message_id === messageId ? (previous.streaming_reply || "") + token : token;
-              return { ...previous, streaming_reply: text, streaming_message_id: messageId, streaming_active: true };
-            });
-          },
-          onError: detail => { if (!cancelled) setError(detail); },
-        }, controller.signal);
-      } catch { /* Poll as a fallback while reconnecting. */ }
-      connected = false;
-      if (!cancelled) retry = setTimeout(connect, 3000);
-    }
-    async function fallbackPoll() {
-      if (connected || inFlight || cancelled || (typeof document !== "undefined" && document.hidden)) return;
-      inFlight = true;
-      try {
-        const data = await fetchThread(threadId);
-        if (!cancelled && !connected) setThreadData(data);
-      } catch { /* Retry without replacing the last valid conversation. */ }
-      finally { inFlight = false; }
-    }
-    connect();
-    const timer = setInterval(fallbackPoll, 3500);
-    return () => { cancelled = true; controller.abort(); clearInterval(timer); clearTimeout(retry); };
-  }, [selectedThreadId]);
+  useThreadObserver(selectedThreadId, {
+    enabled: Boolean(selectedThreadId),
+    fallbackIntervalMs: 5000,
+    onSnapshot: (data) => setThreadData(data),
+    onStatus: (label) => {
+      setThreadData(previous => previous?.thread_id === selectedThreadId ? { ...previous, streaming_status: label, streaming_active: true } : previous);
+    },
+    onToken: (token, messageId) => {
+      setThreadData(previous => {
+        if (!previous || previous.thread_id !== selectedThreadId || previous.messages.some(message => message.id && message.id === messageId)) return previous;
+        const text = previous.streaming_message_id === messageId ? (previous.streaming_reply || "") + token : token;
+        return { ...previous, streaming_reply: text, streaming_message_id: messageId, streaming_active: true };
+      });
+    },
+    onError: (detail) => setError(detail),
+  });
 
   useEffect(() => {
     let cancelled = false;
     setCustomer(null);
-    setCustomerLoading(Boolean(selectedTicket?.user_email));
-    if (!selectedTicket?.user_email) return;
+    if (detailTab !== "details" || !selectedTicket?.user_email) {
+      setCustomerLoading(false);
+      return;
+    }
+    setCustomerLoading(true);
     fetchCrmUsers().then(({ users }) => {
       if (!cancelled) setCustomer(users.find(user => user.email.toLowerCase() === selectedTicket.user_email.toLowerCase()) || null);
     }).catch(() => {
       // Ticket details remain available if the CRM lookup fails.
     }).finally(() => { if (!cancelled) setCustomerLoading(false); });
     return () => { cancelled = true; };
-  }, [selectedTicket?.user_email, selectedTicket?.status]);
+  }, [selectedTicket?.user_email, selectedTicket?.status, detailTab]);
 
   async function handleApproval(approved: boolean) {
     if (!selectedThreadId || submitting) return;
@@ -312,11 +291,15 @@ export default function SupportDeskPage() {
     try {
       setStreamingStatus("Thinking");
       await streamApproval(selectedThreadId, approved, approvalNote, {
-        onStatus: setStreamingStatus,
+        onStatus: (label) => {
+          setStreamingStatus(label);
+          setThreadData(previous => previous?.thread_id === selectedThreadId ? { ...previous, streaming_status: label, streaming_active: true } : previous);
+        },
         onDone: async (updated) => {
           setThreadData(updated);
           setApprovalNote("");
-          await loadTickets();
+          invalidateApiCache("/api/crm");
+          await loadTickets({ fresh: true });
         },
         onError: (detail) => setError(detail),
       });
@@ -332,7 +315,7 @@ export default function SupportDeskPage() {
     setClosing(true); setError(null);
     try {
       await closeTicket(selectedThreadId);
-      await loadTickets();
+      await loadTickets({ fresh: true });
     } catch (error) { setError(error instanceof Error ? error.message : "Could not close ticket."); }
     finally { setClosing(false); }
   }
@@ -345,7 +328,7 @@ export default function SupportDeskPage() {
       await deleteTicket(threadId);
       if (preferredThreadId === threadId) setSelectedThreadId(null);
       if (loadedThread?.thread_id === threadId) setThreadData(null);
-      await loadTickets();
+      await loadTickets({ fresh: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete ticket.");
     } finally {
@@ -360,7 +343,7 @@ export default function SupportDeskPage() {
     try {
       await setTroyPaused(selectedThreadId, paused);
       setThreadData(prev => (prev && prev.thread_id === selectedThreadId ? { ...prev, troy_paused: paused } : prev));
-      await loadTickets();
+      await loadTickets({ fresh: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update Troy status.");
     } finally {
@@ -377,7 +360,7 @@ export default function SupportDeskPage() {
       const updated = await sendSupportReply(selectedThreadId, text);
       setThreadData(updated);
       setReplyInput("");
-      await loadTickets();
+      await loadTickets({ fresh: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send support reply.");
     } finally {

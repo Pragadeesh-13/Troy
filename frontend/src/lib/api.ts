@@ -1,5 +1,21 @@
 import { authFetch } from "@/lib/auth";
+import { cachedGet, invalidateApiCache as invalidateCache } from "@/lib/api-cache";
+import type { CacheOptions } from "@/lib/api-cache";
+
+export { invalidateApiCache } from "@/lib/api-cache";
+export type { CacheOptions };
+
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
 
 export interface InterruptPayload {
   type: string;
@@ -87,10 +103,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`API ${res.status}: ${text}`);
+    throw new ApiError(res.status, `API ${res.status}: ${text}`);
   }
   return res.json() as Promise<T>;
 }
+
+function getCached<T>(path: string, ttlMs = 0, options?: CacheOptions): Promise<T> {
+  return cachedGet<T>(path, ttlMs, () => request<T>(path), options);
+}
+
+const REFERENCE_DATA_TTL_MS = 30_000;
+const INSPECTOR_DATA_TTL_MS = 10_000;
 
 export function sendChat(threadId: string, message: string, userEmail: string): Promise<ChatResponse> {
   return request<ChatResponse>("/api/chat", {
@@ -105,12 +128,14 @@ export interface StreamHandlers {
   onToken?: (token: string, messageId?: string) => void;
   onDone?: (response: ChatResponse) => void;
   onError?: (detail: string) => void;
+  /** Called on response headers and on every received chunk, including SSE heartbeats. */
+  onActivity?: () => void;
 }
 
 async function consumeSse(res: Response, handlers: StreamHandlers): Promise<void> {
   if (!res.ok || !res.body) {
     const text = await res.text();
-    throw new Error(`API ${res.status}: ${text}`);
+    throw new ApiError(res.status, `API ${res.status}: ${text}`);
   }
 
   const reader = res.body.getReader();
@@ -120,6 +145,7 @@ async function consumeSse(res: Response, handlers: StreamHandlers): Promise<void
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
+    if (value) handlers.onActivity?.();
     buffer += decoder.decode(value, { stream: true });
 
     const frames = buffer.split("\n\n");
@@ -189,28 +215,35 @@ export function resolveApproval(threadId: string, approved: boolean, note: strin
   });
 }
 
-export function fetchCrmUsers(): Promise<{ users: CrmUser[] }> {
-  return request<{ users: CrmUser[] }>("/api/crm/users");
+export function fetchCrmUsers(options?: CacheOptions): Promise<{ users: CrmUser[] }> {
+  return getCached<{ users: CrmUser[] }>("/api/crm/users", REFERENCE_DATA_TTL_MS, options);
 }
 
-export function fetchUserMemory(userKey: string): Promise<{ memories: MemoryItem[]; audit_logs: AuditItem[] }> {
-  return request<{ memories: MemoryItem[]; audit_logs: AuditItem[] }>(
-    `/api/memory/${encodeURIComponent(userKey)}`
+export function fetchUserMemory(
+  userKey: string,
+  options?: CacheOptions
+): Promise<{ memories: MemoryItem[]; audit_logs: AuditItem[] }> {
+  return getCached<{ memories: MemoryItem[]; audit_logs: AuditItem[] }>(
+    `/api/memory/${encodeURIComponent(userKey)}`,
+    INSPECTOR_DATA_TTL_MS,
+    options
   );
 }
 
-export function fetchAuditLogs(): Promise<{ audit_logs: AuditItem[] }> {
-  return request<{ audit_logs: AuditItem[] }>("/api/audit");
+export function fetchAuditLogs(options?: CacheOptions): Promise<{ audit_logs: AuditItem[] }> {
+  return getCached<{ audit_logs: AuditItem[] }>("/api/audit", INSPECTOR_DATA_TTL_MS, options);
 }
 
-export function fetchHealth(): Promise<{ status: string; agent: string; model: string }> {
-  return request<{ status: string; agent: string; model: string }>("/health");
+export function fetchHealth(options?: CacheOptions): Promise<{ status: string; agent: string; model: string }> {
+  return getCached<{ status: string; agent: string; model: string }>("/health", REFERENCE_DATA_TTL_MS, options);
 }
 
-export function resetAndSeed(): Promise<{ status: string; users_seeded: number }> {
-  return request<{ status: string; users_seeded: number }>("/api/admin/reset-seed", {
+export async function resetAndSeed(): Promise<{ status: string; users_seeded: number }> {
+  const result = await request<{ status: string; users_seeded: number }>("/api/admin/reset-seed", {
     method: "POST",
   });
+  invalidateCache();
+  return result;
 }
 
 export interface SupportTicket {
@@ -230,17 +263,23 @@ export interface SupportTicket {
   updated_at: string;
 }
 
-export function fetchTickets(): Promise<{ tickets: SupportTicket[]; pending_approvals: number }> {
-  return request<{ tickets: SupportTicket[]; pending_approvals: number }>("/api/tickets");
+export function fetchTickets(options?: CacheOptions): Promise<{ tickets: SupportTicket[]; pending_approvals: number }> {
+  return getCached<{ tickets: SupportTicket[]; pending_approvals: number }>("/api/tickets", 0, options);
 }
 
-export function fetchThread(threadId: string): Promise<ChatResponse> {
-  return request<ChatResponse>(`/api/threads/${encodeURIComponent(threadId)}`);
+export function fetchThread(threadId: string, options?: CacheOptions): Promise<ChatResponse> {
+  return getCached<ChatResponse>(`/api/threads/${encodeURIComponent(threadId)}`, 0, options);
 }
 
-export function sendTypingStatus(threadId: string, userEmail: string, isTyping: boolean): Promise<{ ok: boolean }> {
+export function sendTypingStatus(
+  threadId: string,
+  userEmail: string,
+  isTyping: boolean,
+  options?: { keepalive?: boolean }
+): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>("/api/tickets/typing", {
     method: "POST",
+    keepalive: options?.keepalive,
     body: JSON.stringify({ thread_id: threadId, user_email: userEmail, is_typing: isTyping }),
   });
 }
@@ -268,8 +307,8 @@ export function clearTickets(): Promise<{ cleared: number }> {
 
 export type CrmDomainRecords = Record<string, Array<Record<string, unknown>>>;
 
-export function fetchCrmRecords(): Promise<CrmDomainRecords> {
-  return request<CrmDomainRecords>("/api/crm/records");
+export function fetchCrmRecords(options?: CacheOptions): Promise<CrmDomainRecords> {
+  return getCached<CrmDomainRecords>("/api/crm/records", REFERENCE_DATA_TTL_MS, options);
 }
 
 export function reportAgentMessage(threadId: string, messageIndex: number, reason: string, content: string): Promise<{ id: number; reported: boolean }> {
@@ -280,6 +319,7 @@ export function reportAgentMessage(threadId: string, messageIndex: number, reaso
 
 export async function observeThread(threadId: string, handlers: StreamHandlers, signal: AbortSignal): Promise<void> {
   const response = await authFetch(`${API_BASE}/api/threads/${encodeURIComponent(threadId)}/events`, { signal });
+  if (response.ok) handlers.onActivity?.();
   return consumeSse(response, handlers);
 }
 

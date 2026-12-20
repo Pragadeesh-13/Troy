@@ -1,10 +1,11 @@
 "use client";
 
+import { memo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { customerReplyText, remarkReplyEmails } from "@/lib/reply-format";
 
-export function MarkdownMessage({ content }: { content: string }) {
+export const MarkdownMessage = memo(function MarkdownMessage({ content }: { content: string }) {
   return (
     <div className="text-sm leading-relaxed text-zinc-200 space-y-2.5 break-words">
       <ReactMarkdown
@@ -83,4 +84,4 @@ export function MarkdownMessage({ content }: { content: string }) {
       </ReactMarkdown>
     </div>
   );
-}
+});

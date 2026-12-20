@@ -1,4 +1,5 @@
 import sqlite3
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -219,36 +220,69 @@ CREATE TABLE IF NOT EXISTS feedback_requests (
 );
 """
 
+_INITIALIZED_SQLITE: set[tuple[str, int, int]] = set()
+_INIT_LOCK = threading.Lock()
 
-def init_crm_db(db_path: Path | None = None) -> Path:
-    """Initialize the CRM simulator SQLite schema."""
-    if settings.database_url and db_path is None:
-        from app.crm_postgres import connect
-        connect(settings.database_url, SCHEMA_SQL).close()
+
+def _sqlite_file_key(target: Path) -> tuple[str, int, int] | None:
+    """Identify an initialized SQLite file by resolved path + inode and require content."""
+    try:
+        stat = target.stat()
+    except OSError:
         return None
-    target = db_path or settings.crm_db_path
+    if stat.st_size <= 0:
+        return None
+    return (str(target.resolve()), stat.st_dev, stat.st_ino)
+
+
+def _init_crm_sqlite(target: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(target) as conn:
+    conn = sqlite3.connect(target)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(SCHEMA_SQL)
         conn.commit()
+    finally:
+        conn.close()
+    key = _sqlite_file_key(target)
+    if key is not None:
+        _INITIALIZED_SQLITE.add(key)
     return target
+
+
+def init_crm_db(db_path: Path | None = None) -> Path | None:
+    """Initialize the CRM simulator SQLite schema."""
+    if settings.database_url and db_path is None:
+        from app.crm_postgres import init_pg_schema
+        init_pg_schema(settings.database_url, SCHEMA_SQL)
+        return None
+    target = db_path or settings.crm_db_path
+    with _INIT_LOCK:
+        return _init_crm_sqlite(target)
+
+
+def _ensure_crm_sqlite(target: Path) -> None:
+    key = _sqlite_file_key(target)
+    if key is not None and key in _INITIALIZED_SQLITE:
+        return
+    with _INIT_LOCK:
+        key = _sqlite_file_key(target)
+        if key is None or key not in _INITIALIZED_SQLITE:
+            _init_crm_sqlite(target)
 
 
 @contextmanager
 def get_crm_conn(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
     """Yield a SQLite connection with Row factory enabled."""
     if settings.database_url and db_path is None:
-        from app.crm_postgres import connect
-        conn = connect(settings.database_url)
-        try:
+        from app.crm_postgres import customer_scope, pg_connection
+        with pg_connection(settings.database_url, scope_uid=customer_scope.get()) as conn:
             yield conn
-            conn.commit()
-        finally:
-            conn.close()
         return
     target = db_path or settings.crm_db_path
-    init_crm_db(target)
-    conn = sqlite3.connect(target)
+    _ensure_crm_sqlite(target)
+    conn = sqlite3.connect(target, timeout=5.0)
+    conn.execute("PRAGMA busy_timeout=5000")
     conn.row_factory = sqlite3.Row
     try:
         yield conn

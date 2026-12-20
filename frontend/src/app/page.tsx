@@ -23,15 +23,15 @@ import {
   fetchAuditLogs,
   fetchCrmRecords,
   fetchCrmUsers,
-  fetchHealth,
   fetchThread,
-  fetchTickets,
   fetchUserMemory,
+  invalidateApiCache,
   resetAndSeed,
   sendTypingStatus,
   streamChat,
   triggerCustomerEvent,
 } from "@/lib/api";
+import { useThreadObserver } from "@/lib/useThreadObserver";
 import { InspectorDrawer } from "@/components/InspectorDrawer";
 import { MessageActions } from "@/components/MessageActions";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
@@ -92,6 +92,7 @@ export default function TroyWorkbenchPage() {
   const [reviewState, setReviewState] = useState<ChatResponse["review_state"]>(null);
   const [interrupt, setInterrupt] = useState<InterruptPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [observerEnabled, setObserverEnabled] = useState<boolean>(false);
   const [streamingText, setStreamingText] = useState<string>("");
   const [activityHistories, setActivityHistories] = useState<Record<string, ActivityStep[]>>({});
   const [activityLoaded, setActivityLoaded] = useState(false);
@@ -121,43 +122,58 @@ export default function TroyWorkbenchPage() {
   const followMessagesRef = useRef(true);
   const responseControllerRef = useRef<AbortController | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastTypingSentRef = useRef<number>(0);
-  const [health, setHealth] = useState<{ online: boolean; model: string }>({ online: false, model: "bionic" });
+  const typingActiveRef = useRef<{ key: string; threadId: string; email: string } | null>(null);
+  const streamingRef = useRef(false);
+  const streamMessageIdRef = useRef<string | undefined>(undefined);
+  const inspectorDirtyRef = useRef(false);
+  const ownTurnCompletedAtRef = useRef(0);
 
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(false);
   const [crmUsers, setCrmUsers] = useState<CrmUser[]>([]);
   const [memories, setMemories] = useState<MemoryItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditItem[]>([]);
   const [domainRecords, setDomainRecords] = useState<CrmDomainRecords>({});
-  const [pendingApprovals, setPendingApprovals] = useState<number>(0);
   const [inspectorTab, setInspectorTab] = useState<"crm" | "domains" | "memory" | "audit">("crm");
 
-  const refreshInspector = useCallback(async () => {
+  const loadInspectorData = useCallback(async (force = false) => {
     try {
-      const [healthRes, usersRes, auditRes, ticketsRes, recordsRes] = await Promise.all([
-        fetchHealth(),
-        fetchCrmUsers(),
-        fetchAuditLogs(),
-        fetchTickets(),
-        fetchCrmRecords(),
-      ]);
-      setHealth({ online: healthRes.status === "ok", model: healthRes.model });
-      setCrmUsers(usersRes.users);
-      setAuditLogs(auditRes.audit_logs);
-      setPendingApprovals(ticketsRes.pending_approvals);
-      setDomainRecords(recordsRes);
-      if (selectedEmail) {
-        const memRes = await fetchUserMemory(selectedEmail);
+      if (inspectorTab === "crm") {
+        const usersRes = await fetchCrmUsers({ fresh: force });
+        setCrmUsers(usersRes.users);
+      } else if (inspectorTab === "domains") {
+        setDomainRecords(await fetchCrmRecords({ fresh: force }));
+      } else if (inspectorTab === "memory") {
+        if (!selectedEmail) {
+          setMemories([]);
+          return;
+        }
+        const memRes = await fetchUserMemory(selectedEmail, { fresh: force });
         setMemories(memRes.memories);
+      } else if (inspectorTab === "audit") {
+        const auditRes = await fetchAuditLogs({ fresh: force });
+        setAuditLogs(auditRes.audit_logs);
       }
     } catch {
-      setHealth((prev) => ({ ...prev, online: false }));
+      // Inspector data is supplementary; keep any previously loaded values.
     }
-  }, [selectedEmail]);
+  }, [inspectorTab, selectedEmail]);
 
   useEffect(() => {
-    refreshInspector();
-  }, [refreshInspector]);
+    if (!inspectorOpen) return;
+    const force = inspectorDirtyRef.current;
+    inspectorDirtyRef.current = false;
+    void loadInspectorData(force);
+  }, [inspectorOpen, loadInspectorData]);
+
+  const refreshOpenInspector = useCallback(() => {
+    invalidateApiCache("/api/crm");
+    invalidateApiCache("/api/memory");
+    invalidateApiCache("/api/audit");
+    inspectorDirtyRef.current = true;
+    if (!inspectorOpen) return;
+    inspectorDirtyRef.current = false;
+    void loadInspectorData(true);
+  }, [inspectorOpen, loadInspectorData]);
 
   useEffect(() => {
     if (!hydratedEmail) return;
@@ -176,6 +192,7 @@ export default function TroyWorkbenchPage() {
           setTroyPaused(Boolean(data.troy_paused));
           setConversationClosed(Boolean(data.conversation_closed));
           setTicketClosed(data.ticket_status === "closed");
+          setObserverEnabled((data.messages || []).length > 0);
         })
         .catch(() => {
           setMessages([]);
@@ -184,6 +201,7 @@ export default function TroyWorkbenchPage() {
           setReviewState(null);
           setInterrupt(null);
           setConversationClosed(false);
+          setObserverEnabled(false);
         });
     } else {
       const fresh = `troy-${Date.now()}`;
@@ -196,6 +214,7 @@ export default function TroyWorkbenchPage() {
       setInterrupt(null);
       setQuickReplies([]);
       setConversationClosed(false);
+      setObserverEnabled(false);
     }
   }, [selectedEmail, hydratedEmail]);
 
@@ -213,99 +232,123 @@ export default function TroyWorkbenchPage() {
 
   useEffect(() => {
     const trimmed = input.trim();
-    if (!trimmed || loading) {
+    const key = `${threadId}\u0000${selectedEmail}`;
+    const shouldType = Boolean(trimmed) && !loading && !interrupt && !conversationClosed;
+    const active = typingActiveRef.current;
+    if (active && active.key !== key) {
+      typingActiveRef.current = null;
+      sendTypingStatus(active.threadId, active.email, false).catch(() => {});
+    }
+    if (!shouldType) {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-      if (lastTypingSentRef.current > 0) {
-        lastTypingSentRef.current = 0;
-        sendTypingStatus(threadId, selectedEmail, false).catch(() => {});
+      if (typingActiveRef.current) {
+        const current = typingActiveRef.current;
+        typingActiveRef.current = null;
+        sendTypingStatus(current.threadId, current.email, false).catch(() => {});
       }
       return;
     }
 
-    const now = Date.now();
-    if (now - lastTypingSentRef.current > 1200) {
-      lastTypingSentRef.current = now;
+    // Send one "started typing" event per burst; the backend keeps is_typing=true until
+    // the idle timer or send clears it, instead of re-posting every ~1s while typing.
+    if (!typingActiveRef.current) {
+      typingActiveRef.current = { key, threadId, email: selectedEmail };
       sendTypingStatus(threadId, selectedEmail, true).catch(() => {});
     }
 
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     typingTimeoutRef.current = setTimeout(() => {
-      lastTypingSentRef.current = 0;
-      sendTypingStatus(threadId, selectedEmail, false).catch(() => {});
-    }, 2500);
+      if (typingActiveRef.current) {
+        const current = typingActiveRef.current;
+        typingActiveRef.current = null;
+        sendTypingStatus(current.threadId, current.email, false).catch(() => {});
+      }
+    }, 3000);
 
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };
-  }, [input, loading, threadId, selectedEmail]);
+  }, [input, loading, threadId, selectedEmail, interrupt, conversationClosed]);
 
   useEffect(() => {
-    if (messages.length === 0 || loading) return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const baseDelay = interrupt || reviewState?.status === "running" ? 2000 : 5000;
-
-    async function poll() {
-      if (cancelled) return;
-      let nextDelay = baseDelay;
-      if (typeof document !== "undefined" && document.hidden) {
-        timer = setTimeout(poll, 5000);
-        return;
+    const clearTypingOnPageHide = () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+        typingTimeoutRef.current = null;
       }
-      try {
-        const latest = await fetchThread(threadId);
-        if (cancelled) return;
-        setReviewState(latest.review_state || null);
-        setPendingCustomerAction(latest.pending_customer_action || null);
-        setTroyPaused(Boolean(latest.troy_paused));
-        if (latest.streaming_reply) {
-          setStreamingText(latest.streaming_reply);
-        } else {
-          setStreamingText("");
-        }
-        if (
-          latest.messages.length > messages.length ||
-          (interrupt && !latest.interrupt_payload) ||
-          Boolean(latest.conversation_closed) !== conversationClosed
-        ) {
-          setMessages(latest.messages);
-          setActiveTools(latest.active_tools);
-          setTrace(latest.trace);
-          setInterrupt(latest.interrupt_payload);
-          setConversationClosed(Boolean(latest.conversation_closed));
-          setTicketClosed(latest.ticket_status === "closed");
-          if (latest.conversation_closed) setQuickReplies([]);
-          await refreshInspector();
-        }
-      } catch {
-        // Back off on transient errors so we never hammer a waking backend.
-        nextDelay = 8000;
-      }
-      if (!cancelled) {
-        timer = setTimeout(poll, nextDelay);
-      }
-    }
-
-    timer = setTimeout(poll, baseDelay);
-    return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
+      const active = typingActiveRef.current;
+      if (!active) return;
+      typingActiveRef.current = null;
+      sendTypingStatus(active.threadId, active.email, false, { keepalive: true }).catch(() => {});
     };
-  }, [messages.length, loading, interrupt, conversationClosed, threadId, refreshInspector, reviewState?.status]);
+    window.addEventListener("pagehide", clearTypingOnPageHide);
+    return () => {
+      window.removeEventListener("pagehide", clearTypingOnPageHide);
+      clearTypingOnPageHide();
+    };
+  }, []);
+
+  const applyObserverSnapshot = useCallback((latest: ChatResponse) => {
+    setReviewState(latest.review_state || null);
+    setMessages(latest.messages || []);
+    setActiveTools(latest.active_tools || []);
+    setTrace(latest.trace || []);
+    setInterrupt(latest.interrupt_payload || null);
+    setPendingCustomerAction(latest.pending_customer_action || null);
+    setTroyPaused(Boolean(latest.troy_paused));
+    setConversationClosed(Boolean(latest.conversation_closed));
+    setTicketClosed(latest.ticket_status === "closed");
+    setStreamingText(latest.streaming_reply || "");
+    streamMessageIdRef.current = latest.streaming_message_id || undefined;
+    if (latest.conversation_closed) setQuickReplies([]);
+    // Our own streaming turn already refreshed the inspector in onDone.
+    if (Date.now() - ownTurnCompletedAtRef.current < 1500) {
+      ownTurnCompletedAtRef.current = 0;
+    } else {
+      refreshOpenInspector();
+    }
+  }, [refreshOpenInspector]);
+
+  useThreadObserver(threadId, {
+    enabled: observerEnabled,
+    fallbackIntervalMs: 5000,
+    onSnapshot: (latest) => {
+      if (streamingRef.current) return;
+      applyObserverSnapshot(latest);
+    },
+    onToken: (token, messageId) => {
+      if (streamingRef.current) return;
+      if (messageId && messageId !== streamMessageIdRef.current) {
+        streamMessageIdRef.current = messageId;
+        setStreamingText(token);
+      } else {
+        setStreamingText((previous) => previous + token);
+      }
+    },
+  });
 
   async function handleSend(customPrompt?: string, overrideEmail?: string) {
     const text = (customPrompt ?? input).trim();
     const targetEmail = overrideEmail ?? selectedEmail;
     if (!text || loading) return;
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
+    }
+    // The stream endpoint clears is_typing itself; empty this ref to avoid a redundant POST.
+    typingActiveRef.current = null;
     setError(null);
     setReviewState(null);
     followMessagesRef.current = true;
     const controller = new AbortController();
     responseControllerRef.current = controller;
     setLoading(true);
+    streamingRef.current = true;
+    streamMessageIdRef.current = undefined;
     setStreamingText("");
     const turn = messages.filter(message => message.role === "human").length + 1;
     let receivedTokens = false;
+    let completedStream = false;
     let responseCount = 0;
     let currentMessageId: string | undefined;
     const updateActivity = (update: (steps: ActivityStep[]) => ActivityStep[]) => {
@@ -341,6 +384,9 @@ export default function TroyWorkbenchPage() {
           });
         },
         onDone: async (res) => {
+          completedStream = true;
+          ownTurnCompletedAtRef.current = Date.now();
+          setObserverEnabled(true);
           setReviewState(res.review_state || null);
           setMessages(res.messages);
           setActiveTools(res.active_tools);
@@ -352,8 +398,9 @@ export default function TroyWorkbenchPage() {
           setConversationClosed(Boolean(res.conversation_closed));
           setTicketClosed(res.ticket_status === "closed");
           setStreamingText("");
+          streamMessageIdRef.current = undefined;
           updateActivity(steps => finishActivity(steps));
-          await refreshInspector();
+          refreshOpenInspector();
         },
         onError: (detail) => {
           updateActivity(steps => finishActivity(steps, "failed"));
@@ -364,11 +411,19 @@ export default function TroyWorkbenchPage() {
       if (!controller.signal.aborted) {
         updateActivity(steps => finishActivity(steps, "failed"));
         setError(err instanceof Error ? err.message : "Failed to reach Troy backend.");
+        // If the stream request never reached the backend, clear any typing flag started before send.
+        sendTypingStatus(threadId, targetEmail, false, { keepalive: true }).catch(() => {});
       }
     } finally {
       setStreamingText("");
+      streamMessageIdRef.current = undefined;
       updateActivity(steps => finishActivity(steps, "interrupted"));
       if (responseControllerRef.current === controller) responseControllerRef.current = null;
+      streamingRef.current = false;
+      if (!completedStream && !controller.signal.aborted) {
+        // Recover durable state once after a failed stream because observer snapshots were gated during it.
+        fetchThread(threadId, { fresh: true }).then(applyObserverSnapshot).catch(() => {});
+      }
       setLoading(false);
     }
   }
@@ -396,7 +451,8 @@ export default function TroyWorkbenchPage() {
       setQuickReplies([]);
       setConversationClosed(false);
       setThreadId(fresh);
-      await refreshInspector();
+      setObserverEnabled(false);
+      refreshOpenInspector();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Reset failed.");
     }
@@ -413,7 +469,7 @@ export default function TroyWorkbenchPage() {
       setConversationClosed(Boolean(updated.conversation_closed));
       setTicketClosed(updated.ticket_status === "closed");
       setQuickReplies(["Yes, I reset my password and I'm back in!", "I'm still having trouble logging in"]);
-      await refreshInspector();
+      refreshOpenInspector();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send customer event.");
     } finally {
@@ -429,6 +485,7 @@ export default function TroyWorkbenchPage() {
     setThreadId(fresh);
     setInput("");
     setStreamingText("");
+    setObserverEnabled(false);
     setMessages([]);
     setActiveTools([]);
     setTrace([]);
@@ -443,6 +500,27 @@ export default function TroyWorkbenchPage() {
   const transitionSpring = shouldReduceMotion
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 280, damping: 26 };
+
+  const messageMeta = useMemo(() => {
+    let lastHumanIndex = -1;
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      if (messages[i].role === "human") {
+        lastHumanIndex = i;
+        break;
+      }
+    }
+    let turn = 0;
+    let responseNumber = 0;
+    return messages.map((message, idx) => {
+      if (message.role === "human") {
+        turn += 1;
+        responseNumber = 0;
+        return { turn, responseNumber: 0, streaming: false };
+      }
+      if (message.role === "ai" && message.content) responseNumber += 1;
+      return { turn, responseNumber, streaming: loading && idx > lastHumanIndex };
+    });
+  }, [messages, loading]);
 
   const isEmpty = messages.length === 0;
 
@@ -558,10 +636,7 @@ export default function TroyWorkbenchPage() {
                   if (m.role === "tool") {
                     return null;
                   }
-                  const turn = messages.slice(0, idx + 1).filter(message => message.role === "human").length;
-                  let turnStart = idx;
-                  while (turnStart >= 0 && messages[turnStart].role !== "human") turnStart -= 1;
-                  const responseNumber = messages.slice(turnStart + 1, idx + 1).filter(message => message.role === "ai" && message.content).length;
+                  const { turn, responseNumber, streaming } = messageMeta[idx];
                   const isHuman = m.role === "human";
                   if (isHuman) {
                     return (
@@ -594,7 +669,7 @@ export default function TroyWorkbenchPage() {
                     >
                       <div className="flex-1 min-w-0">
                         <MarkdownMessage content={m.content} />
-                        <MessageActions key={`${threadId}-${idx}`} content={m.content} threadId={threadId} messageIndex={idx} streaming={loading && idx > messages.map(message => message.role).lastIndexOf("human")} />
+                        <MessageActions key={`${threadId}-${idx}`} content={m.content} threadId={threadId} messageIndex={idx} streaming={streaming} />
                         <div className="mt-3">
                           <ActivityHistory steps={activitiesAfterResponse(activityHistories[threadId] || [], turn, responseNumber)} />
                         </div>

@@ -3,6 +3,7 @@ import json
 import time
 import anyio
 from contextlib import asynccontextmanager
+from functools import partial
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -24,11 +25,13 @@ from app.agent.providers import message_text
 from app.agent.graph import build_troy_graph
 from app.agent.suggestions import generate_quick_replies
 from app.config import settings
+from app.crm_postgres import close_pools
 from app.live import thread_feed
 from app.mcp_server.catalog import TOOL_CATALOG
 from app.memory.checkpointer import create_async_checkpointer
 from app.memory.store import (
     clear_support_tickets,
+    clear_ticket_thinking,
     close_support_ticket,
     delete_support_ticket,
     report_agent_message,
@@ -108,11 +111,15 @@ def _serialize_messages(messages: list[Any]) -> list[dict[str, Any]]:
     return serialized
 
 
-def _build_chat_response(thread_id: str, snapshot: Any) -> dict[str, Any]:
+_TICKET_UNSET = object()
+
+
+def _build_chat_response(thread_id: str, snapshot: Any, ticket: Any = _TICKET_UNSET) -> dict[str, Any]:
     values = getattr(snapshot, "values", {}) or {}
     messages = values.get("messages", [])
     interrupt_payload = _extract_interrupt(snapshot)
-    ticket = get_support_ticket(thread_id)
+    if ticket is _TICKET_UNSET:
+        ticket = get_support_ticket(thread_id)
     ticket_status = ticket["status"] if ticket else "active"
 
     reply = ""
@@ -156,6 +163,11 @@ LIVE_STATUSES: dict[str, str] = {}
 LIVE_REVIEWS: dict[str, dict[str, str]] = {}
 
 
+async def _build_chat_response_async(thread_id: str, snapshot: Any) -> dict[str, Any]:
+    ticket = await anyio.to_thread.run_sync(get_support_ticket, thread_id)
+    return _build_chat_response(thread_id, snapshot, ticket=ticket)
+
+
 def _completed_review(messages: list[Any]) -> dict[str, str] | None:
     """Use actual tool results from this turn, never approval alone, as completion."""
     for message in reversed(messages):
@@ -186,11 +198,11 @@ def _sync_ticket_from_snapshot(
     user_email: str = "",
     last_message: str = "",
     resolved: bool = False,
+    customer_name: str = "",
 ) -> None:
     values = getattr(snapshot, "values", {}) or {}
     email = (values.get("user_email") or user_email or "").strip()
-    customer_name = ""
-    if email:
+    if email and not customer_name:
         with get_crm_conn() as conn:
             row = conn.execute("SELECT name FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
             if row:
@@ -270,6 +282,7 @@ async def lifespan(app: FastAPI):
     finally:
         await followup_manager.shutdown()
         await conn.close()
+        close_pools()
 
 
 app = FastAPI(title="Troy CRM Agent API", version="0.1.0", lifespan=lifespan)
@@ -309,7 +322,9 @@ async def _unhandled_exception_handler(request: Request, exc: Exception):
 async def _on_followup_update(thread_id: str, last_msg: str, resolved: bool = False) -> None:
     graph = app.state.troy_graph
     snapshot = await graph.aget_state({"configurable": {"thread_id": thread_id}})
-    _sync_ticket_from_snapshot(thread_id, snapshot, last_message=last_msg, resolved=resolved)
+    await anyio.to_thread.run_sync(
+        partial(_sync_ticket_from_snapshot, thread_id, snapshot, last_message=last_msg, resolved=resolved)
+    )
     thread_feed.publish(thread_id, "resync", {})
 
 
@@ -326,6 +341,7 @@ def _sync_after_customer_turn(
     user_email: str,
     customer_message: str,
     graph: Any,
+    customer_name: str = "",
 ) -> bool:
     """Sync ticket state, auto-close on customer confirmation, or start event/inactivity tracking."""
     values = getattr(snapshot, "values", {}) or {}
@@ -358,6 +374,7 @@ def _sync_after_customer_turn(
         user_email=user_email,
         last_message=customer_message,
         resolved=auto_resolved,
+        customer_name=customer_name,
     )
     if auto_resolved or interrupt_payload:
         followup_manager.stop_tracking(thread_id)
@@ -417,26 +434,39 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
     followup_manager.cancel_timer(req.thread_id)
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
-    existing_ticket = get_support_ticket(req.thread_id)
+    existing_ticket = await anyio.to_thread.run_sync(get_support_ticket, req.thread_id)
     if existing_ticket and existing_ticket.get("troy_paused"):
         await graph.aupdate_state(
             config,
             {"messages": [HumanMessage(content=req.message)], "user_email": req.user_email},
         )
         snapshot = await graph.aget_state(config)
-        _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
+        await anyio.to_thread.run_sync(
+            partial(
+                _sync_ticket_from_snapshot,
+                req.thread_id,
+                snapshot,
+                user_email=req.user_email,
+                last_message=req.message,
+                customer_name=str((existing_ticket or {}).get("customer_name") or ""),
+            )
+        )
         thread_feed.publish(req.thread_id, "resync", {})
-        resp = _build_chat_response(req.thread_id, snapshot)
+        resp = await _build_chat_response_async(req.thread_id, snapshot)
         resp["suggestions"] = []
         return resp
-    upsert_support_ticket(
-        thread_id=req.thread_id,
-        user_email=req.user_email,
-        customer_name=_lookup_customer_name(req.user_email),
-        category="general_support",
-        last_message=req.message,
-        status="troy_thinking",
-        is_typing=False,
+    customer_name = await anyio.to_thread.run_sync(_lookup_customer_name, req.user_email)
+    await anyio.to_thread.run_sync(
+        partial(
+            upsert_support_ticket,
+            thread_id=req.thread_id,
+            user_email=req.user_email,
+            customer_name=customer_name,
+            category="general_support",
+            last_message=req.message,
+            status="troy_thinking",
+            is_typing=False,
+        )
     )
     try:
         await graph.ainvoke(
@@ -446,13 +476,35 @@ async def chat(req: ChatRequest) -> dict[str, Any]:
             },
             config=config,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Agent execution failed: {exc}") from exc
+    except BaseException as exc:
+        with anyio.CancelScope(shield=True):
+            try:
+                recovered = await graph.aget_state(config)
+                await anyio.to_thread.run_sync(
+                    partial(
+                        _sync_ticket_from_snapshot,
+                        req.thread_id,
+                        recovered,
+                        user_email=req.user_email,
+                        last_message=req.message,
+                        customer_name=customer_name,
+                    )
+                )
+            except Exception:
+                try:
+                    await anyio.to_thread.run_sync(clear_ticket_thinking, req.thread_id)
+                except Exception:
+                    pass
+        thread_feed.publish(req.thread_id, "resync", {})
+        if isinstance(exc, Exception):
+            raise HTTPException(status_code=500, detail=f"Agent execution failed: {exc}") from exc
+        raise
 
     snapshot = await graph.aget_state(config)
-    _sync_after_customer_turn(req.thread_id, snapshot, req.user_email, req.message, graph)
-    _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
-    resp = _build_chat_response(req.thread_id, snapshot)
+    _sync_after_customer_turn(req.thread_id, snapshot, req.user_email, req.message, graph, customer_name=customer_name)
+    await anyio.to_thread.run_sync(_record_turn_metric, req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
+    thread_feed.publish(req.thread_id, "resync", {})
+    resp = await _build_chat_response_async(req.thread_id, snapshot)
     if resp["status"] == "completed" and resp["reply"] and not resp["conversation_closed"]:
         resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
     else:
@@ -558,22 +610,34 @@ def _thread_event(thread_id: str, event: str, payload: dict[str, Any]) -> str:
     return _sse_event(event, payload)
 
 
-async def _finish_thread_stream(thread_id: str, graph: Any, config: dict) -> None:
+async def _finish_thread_stream(
+    thread_id: str,
+    graph: Any,
+    config: dict,
+    *,
+    finalized: bool = False,
+) -> None:
     interrupted = thread_id in LIVE_STREAMS
     LIVE_STREAMS.pop(thread_id, None)
     LIVE_MESSAGE_IDS.pop(thread_id, None)
     LIVE_STATUSES.pop(thread_id, None)
-    if interrupted:
-        # A disconnected customer must not leave the support desk permanently busy.
+    if not finalized:
+        # A disconnected or failed stream must not leave the support desk permanently busy.
         with anyio.CancelScope(shield=True):
             try:
                 snapshot = await graph.aget_state(config)
-                _sync_ticket_from_snapshot(thread_id, snapshot)
+                await anyio.to_thread.run_sync(_sync_ticket_from_snapshot, thread_id, snapshot)
             except Exception:
-                pass  # Preserve the ticket if its checkpoint is temporarily unavailable.
-        if thread_id in LIVE_REVIEWS:
+                # Best-effort fallback so a transient checkpoint/DB error never leaves the desk stuck.
+                try:
+                    await anyio.to_thread.run_sync(clear_ticket_thinking, thread_id)
+                except Exception:
+                    pass
+        if interrupted and thread_id in LIVE_REVIEWS:
             LIVE_REVIEWS[thread_id] = {"status": "failed", "label": "Action interrupted. Please contact support"}
-    thread_feed.publish(thread_id, "resync", {})
+        # One trailing resync lets observers recover the recovered ticket/state; completed
+        # streams already published their final snapshot with the "done" event.
+        thread_feed.publish(thread_id, "resync", {})
 
 
 @app.post("/api/chat/stream")
@@ -583,15 +647,24 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
     followup_manager.cancel_timer(req.thread_id)
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": req.thread_id}}
-    existing_ticket = get_support_ticket(req.thread_id)
+    existing_ticket = await anyio.to_thread.run_sync(get_support_ticket, req.thread_id)
     if existing_ticket and existing_ticket.get("troy_paused"):
         await graph.aupdate_state(
             config,
             {"messages": [HumanMessage(content=req.message)], "user_email": req.user_email},
         )
         snapshot = await graph.aget_state(config)
-        _sync_ticket_from_snapshot(req.thread_id, snapshot, user_email=req.user_email, last_message=req.message)
-        resp = _build_chat_response(req.thread_id, snapshot)
+        await anyio.to_thread.run_sync(
+            partial(
+                _sync_ticket_from_snapshot,
+                req.thread_id,
+                snapshot,
+                user_email=req.user_email,
+                last_message=req.message,
+                customer_name=str((existing_ticket or {}).get("customer_name") or ""),
+            )
+        )
+        resp = await _build_chat_response_async(req.thread_id, snapshot)
         resp["suggestions"] = []
 
         async def paused_generator():
@@ -606,21 +679,27 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
                 "X-Accel-Buffering": "no",
             },
         )
-    upsert_support_ticket(
-        thread_id=req.thread_id,
-        user_email=req.user_email,
-        customer_name=_lookup_customer_name(req.user_email),
-        category="general_support",
-        last_message=req.message,
-        status="troy_thinking",
-        is_typing=False,
-    )
+    customer_name = (existing_ticket or {}).get("customer_name") or await anyio.to_thread.run_sync(_lookup_customer_name, req.user_email)
 
     async def event_generator():
         t0 = time.monotonic()
-        LIVE_STREAMS[req.thread_id] = ""
-        yield _thread_event(req.thread_id, "status", {"message": "Classifying request" if settings.enable_classifier else "Thinking"})
+        finalized = False
         try:
+            await anyio.to_thread.run_sync(
+                partial(
+                    upsert_support_ticket,
+                    thread_id=req.thread_id,
+                    user_email=req.user_email,
+                    customer_name=customer_name,
+                    category="general_support",
+                    last_message=req.message,
+                    status="troy_thinking",
+                    is_typing=False,
+                )
+            )
+            LIVE_STREAMS[req.thread_id] = ""
+            yield _thread_event(req.thread_id, "status", {"message": "Classifying request" if settings.enable_classifier else "Thinking"})
+            announced_prompt = False
             async for ev in graph.astream_events(
                 {
                     "messages": [HumanMessage(content=req.message)],
@@ -634,6 +713,10 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
                 node = meta.get("langgraph_node")
 
                 if kind == "on_chain_start" and node == "agent":
+                    if not announced_prompt:
+                        announced_prompt = True
+                        # Let Support Desk observers pull the new customer prompt as soon as it is checkpointed.
+                        thread_feed.publish(req.thread_id, "resync", {})
                     yield _thread_event(req.thread_id, "status", {"message": _reasoning_status_from_event(ev)})
                 elif kind == "on_custom_event" and ev.get("name") == "tool_progress":
                     tool = (ev.get("data") or {}).get("tool", "")
@@ -647,19 +730,20 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
 
             LIVE_STREAMS.pop(req.thread_id, None)
             snapshot = await graph.aget_state(config)
-            _sync_after_customer_turn(req.thread_id, snapshot, req.user_email, req.message, graph)
-            _record_turn_metric(req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
-            resp = _build_chat_response(req.thread_id, snapshot)
+            _sync_after_customer_turn(req.thread_id, snapshot, req.user_email, req.message, graph, customer_name=customer_name)
+            await anyio.to_thread.run_sync(_record_turn_metric, req.thread_id, snapshot, int((time.monotonic() - t0) * 1000))
+            resp = await _build_chat_response_async(req.thread_id, snapshot)
             if resp["status"] == "completed" and resp["reply"] and not resp["conversation_closed"]:
                 resp["suggestions"] = await generate_quick_replies(req.message, resp["reply"])
             else:
                 resp["suggestions"] = []
+            finalized = True
             yield _thread_event(req.thread_id, "done", resp)
         except Exception as exc:
             LIVE_STREAMS.pop(req.thread_id, None)
             yield _thread_event(req.thread_id, "error", {"detail": str(exc)})
         finally:
-            await _finish_thread_stream(req.thread_id, graph, config)
+            await _finish_thread_stream(req.thread_id, graph, config, finalized=finalized)
 
     return StreamingResponse(
         event_generator(),
@@ -685,8 +769,17 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
             Command(resume={"approved": req.approved, "note": req.note}),
             config=config,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Approval resume failed: {exc}") from exc
+    except BaseException as exc:
+        with anyio.CancelScope(shield=True):
+            try:
+                recovered = await graph.aget_state(config)
+                await anyio.to_thread.run_sync(partial(_sync_ticket_from_snapshot, thread_id, recovered, resolved=False))
+                thread_feed.publish(thread_id, "resync", {})
+            except Exception:
+                pass
+        if isinstance(exc, Exception):
+            raise HTTPException(status_code=500, detail=f"Approval resume failed: {exc}") from exc
+        raise
 
     updated = await graph.aget_state(config)
     updated_values = getattr(updated, "values", {}) or {}
@@ -696,7 +789,7 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
         "",
     )
     llm_resolved = not _extract_interrupt(updated) and has_resolved_marker(latest_ai)
-    _sync_ticket_from_snapshot(thread_id, updated, resolved=llm_resolved)
+    await anyio.to_thread.run_sync(partial(_sync_ticket_from_snapshot, thread_id, updated, resolved=llm_resolved))
     if not llm_resolved and not _extract_interrupt(updated) and req.approved:
         review = _completed_review(updated_msgs)
         if review and review.get("status") == "completed":
@@ -708,7 +801,8 @@ async def resolve_approval(thread_id: str, req: ApprovalRequest) -> dict[str, An
                 _on_followup_update,
                 auto_resolve_on_silence=True,
             )
-    return _build_chat_response(thread_id, updated)
+    thread_feed.publish(thread_id, "resync", {})
+    return await _build_chat_response_async(thread_id, updated)
 
 
 @app.post("/api/approvals/{thread_id}/stream")
@@ -722,25 +816,31 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
 
     pending = _extract_interrupt(snapshot) or {}
     action_label = TOOL_STATUS_LABELS.get(pending.get("tool_name", ""), "Carrying out approved action")
-    LIVE_REVIEWS[thread_id] = {
-        "status": "running",
-        "label": action_label if req.approved else "Processing support decision",
-    }
-    existing_ticket = get_support_ticket(thread_id)
-    upsert_support_ticket(
-        thread_id=thread_id,
-        user_email=(existing_ticket or {}).get("user_email", ""),
-        customer_name=(existing_ticket or {}).get("customer_name", ""),
-        category=(existing_ticket or {}).get("category", "general_support"),
-        last_message=(existing_ticket or {}).get("last_message", ""),
-        status="troy_thinking",
-        is_typing=False,
-    )
 
     async def event_generator():
-        LIVE_STREAMS[thread_id] = ""
-        yield _thread_event(thread_id, "status", {"message": "Resuming action..."})
+        finalized = False
         try:
+            LIVE_REVIEWS[thread_id] = {
+                "status": "running",
+                "label": action_label if req.approved else "Processing support decision",
+            }
+            existing_ticket = await anyio.to_thread.run_sync(get_support_ticket, thread_id)
+            await anyio.to_thread.run_sync(
+                partial(
+                    upsert_support_ticket,
+                    thread_id=thread_id,
+                    user_email=(existing_ticket or {}).get("user_email", ""),
+                    customer_name=(existing_ticket or {}).get("customer_name", ""),
+                    category=(existing_ticket or {}).get("category", "general_support"),
+                    last_message=(existing_ticket or {}).get("last_message", ""),
+                    status="troy_thinking",
+                    is_typing=False,
+                )
+            )
+            # Push the "review running" state immediately instead of waiting for the next snapshot poll.
+            thread_feed.publish(thread_id, "resync", {})
+            LIVE_STREAMS[thread_id] = ""
+            yield _thread_event(thread_id, "status", {"message": "Resuming action..."})
             async for ev in graph.astream_events(
                 Command(resume={"approved": req.approved, "note": req.note}),
                 config=config,
@@ -770,7 +870,7 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
                 "",
             )
             llm_resolved = not _extract_interrupt(updated) and has_resolved_marker(latest_ai)
-            _sync_ticket_from_snapshot(thread_id, updated, resolved=llm_resolved)
+            await anyio.to_thread.run_sync(partial(_sync_ticket_from_snapshot, thread_id, updated, resolved=llm_resolved))
             if not llm_resolved and not _extract_interrupt(updated) and req.approved:
                 review = _completed_review(updated_msgs)
                 if review and review.get("status") == "completed":
@@ -783,15 +883,16 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
                         auto_resolve_on_silence=True,
                     )
             LIVE_REVIEWS.pop(thread_id, None)
-            resp = _build_chat_response(thread_id, updated)
+            resp = await _build_chat_response_async(thread_id, updated)
             resp["suggestions"] = []
+            finalized = True
             yield _thread_event(thread_id, "done", resp)
         except Exception as exc:
             LIVE_STREAMS.pop(thread_id, None)
             LIVE_REVIEWS[thread_id] = {"status": "failed", "label": "Action interrupted. Please contact support"}
             yield _thread_event(thread_id, "error", {"detail": str(exc)})
         finally:
-            await _finish_thread_stream(thread_id, graph, config)
+            await _finish_thread_stream(thread_id, graph, config, finalized=finalized)
 
     return StreamingResponse(
         event_generator(),
@@ -805,27 +906,11 @@ async def resolve_approval_stream(thread_id: str, req: ApprovalRequest) -> Strea
 
 
 @app.get("/api/tickets")
-async def get_tickets(request: Request) -> dict[str, Any]:
+def get_tickets(request: Request) -> dict[str, Any]:
     """List active and awaiting-approval support tickets engaged by Troy."""
-    await asyncio.to_thread(reset_stale_thinking_tickets, set(LIVE_STREAMS.keys()))
-    tickets = await asyncio.to_thread(list_support_tickets, 50)
-    graph = getattr(app.state, "troy_graph", None)
-    if graph is not None:
-        for t in tickets:
-            if not t.get("message_count"):
-                try:
-                    snap = await graph.aget_state({"configurable": {"thread_id": t["thread_id"]}})
-                    msgs = (getattr(snap, "values", {}) or {}).get("messages") or []
-                    cnt = sum(
-                        1
-                        for m in msgs
-                        if (getattr(m, "type", "") == "human" and str(getattr(m, "content", "")).strip())
-                        or (getattr(m, "type", "") == "ai" and message_text(getattr(m, "content", "")).strip())
-                    )
-                    if cnt:
-                        t["message_count"] = cnt
-                except Exception:
-                    pass
+    # Stale "troy_thinking" rows are repaired at startup and when a stream disconnects;
+    # this read path must stay read-only so support-desk polling cannot write to the DB.
+    tickets = list_support_tickets(limit=50)
     if request.state.user["role"] == "customer":
         tickets = [t for t in tickets if t["user_email"].lower() == request.state.user["email"].lower()]
     pending_count = sum(1 for t in tickets if t.get("status") == "awaiting_approval")
@@ -838,7 +923,7 @@ def update_ticket_typing(req: TypingRequest) -> dict[str, Any]:
     set_ticket_typing(
         thread_id=req.thread_id,
         user_email=req.user_email,
-        customer_name=_lookup_customer_name(req.user_email),
+        customer_name=_lookup_customer_name(req.user_email) if req.is_typing else "",
         is_typing=req.is_typing,
     )
     return {"ok": True}
@@ -858,11 +943,11 @@ async def support_reply(thread_id: str, req: SupportReplyRequest) -> dict[str, A
         {"messages": [AIMessage(content=formatted, additional_kwargs={"human_operator": True})]},
     )
     updated = await graph.aget_state(config)
-    _sync_ticket_from_snapshot(thread_id, updated, last_message=text)
-    set_ticket_troy_paused(thread_id, True)
+    await anyio.to_thread.run_sync(partial(_sync_ticket_from_snapshot, thread_id, updated, last_message=text))
+    await anyio.to_thread.run_sync(set_ticket_troy_paused, thread_id, True)
     followup_manager.cancel_timer(thread_id)
     thread_feed.publish(thread_id, "resync", {})
-    return _build_chat_response(thread_id, updated)
+    return await _build_chat_response_async(thread_id, updated)
 
 
 class TroyModeRequest(BaseModel):
@@ -874,18 +959,23 @@ async def _resume_troy_from_context(thread_id: str, user_email: str, last_custom
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": thread_id}}
     t0 = time.monotonic()
-    LIVE_STREAMS[thread_id] = ""
-    upsert_support_ticket(
-        thread_id=thread_id,
-        user_email=user_email,
-        customer_name=_lookup_customer_name(user_email),
-        category="general_support",
-        last_message=last_customer_msg,
-        status="troy_thinking",
-        is_typing=False,
-    )
-    _thread_event(thread_id, "status", {"message": "Thinking"})
+    finalized = False
     try:
+        LIVE_STREAMS[thread_id] = ""
+        customer_name = await anyio.to_thread.run_sync(_lookup_customer_name, user_email)
+        await anyio.to_thread.run_sync(
+            partial(
+                upsert_support_ticket,
+                thread_id=thread_id,
+                user_email=user_email,
+                customer_name=customer_name,
+                category="general_support",
+                last_message=last_customer_msg,
+                status="troy_thinking",
+                is_typing=False,
+            )
+        )
+        _thread_event(thread_id, "status", {"message": "Thinking"})
         async for ev in graph.astream_events(
             {"messages": [], "user_email": user_email},
             config=config,
@@ -909,15 +999,16 @@ async def _resume_troy_from_context(thread_id: str, user_email: str, last_custom
         LIVE_STREAMS.pop(thread_id, None)
         snapshot = await graph.aget_state(config)
         _sync_after_customer_turn(thread_id, snapshot, user_email, last_customer_msg, graph)
-        _record_turn_metric(thread_id, snapshot, int((time.monotonic() - t0) * 1000))
-        resp = _build_chat_response(thread_id, snapshot)
+        await anyio.to_thread.run_sync(_record_turn_metric, thread_id, snapshot, int((time.monotonic() - t0) * 1000))
+        resp = await _build_chat_response_async(thread_id, snapshot)
         resp["suggestions"] = []
+        finalized = True
         _thread_event(thread_id, "done", resp)
     except Exception as exc:
         LIVE_STREAMS.pop(thread_id, None)
         _thread_event(thread_id, "error", {"detail": str(exc)})
     finally:
-        await _finish_thread_stream(thread_id, graph, config)
+        await _finish_thread_stream(thread_id, graph, config, finalized=finalized)
 
 
 @app.post("/api/tickets/{thread_id}/troy-mode")
@@ -925,7 +1016,7 @@ async def toggle_troy_mode(thread_id: str, body: TroyModeRequest, request: Reque
     """Pause or resume Troy's automated responses on a ticket during human takeover."""
     if request.state.user["role"] not in ("support", "admin"):
         raise HTTPException(403, "Support access required.")
-    if not set_ticket_troy_paused(thread_id, body.paused):
+    if not await anyio.to_thread.run_sync(set_ticket_troy_paused, thread_id, body.paused):
         raise HTTPException(404, "Ticket not found.")
     resumed_turn = False
     if body.paused:
@@ -944,7 +1035,7 @@ async def toggle_troy_mode(thread_id: str, body: TroyModeRequest, request: Reque
                     or message_text(getattr(last_msg, "content", "")).startswith("**[")
                 )
                 if is_human_last or is_operator_last:
-                    ticket = get_support_ticket(thread_id) or {}
+                    ticket = await anyio.to_thread.run_sync(get_support_ticket, thread_id) or {}
                     email = str(values.get("user_email") or ticket.get("user_email") or "")
                     last_customer_msg = ""
                     for m in reversed(messages):
@@ -968,7 +1059,7 @@ def clear_tickets() -> dict[str, Any]:
 async def delete_ticket(thread_id: str, request: Request) -> dict[str, Any]:
     if request.state.user["role"] not in ("support", "admin"):
         raise HTTPException(403, "Support access required.")
-    if not await asyncio.to_thread(delete_support_ticket, thread_id):
+    if not await anyio.to_thread.run_sync(delete_support_ticket, thread_id):
         raise HTTPException(404, "Ticket not found.")
     return {"deleted": True}
 
@@ -978,7 +1069,7 @@ async def get_thread(thread_id: str) -> dict[str, Any]:
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": thread_id}}
     snapshot = await graph.aget_state(config)
-    return await asyncio.to_thread(_build_chat_response, thread_id, snapshot)
+    return await _build_chat_response_async(thread_id, snapshot)
 
 
 class MessageReportRequest(BaseModel):
@@ -1002,7 +1093,9 @@ async def report_message(thread_id: str, body: MessageReportRequest, request: Re
         raise HTTPException(422, "Only agent replies can be reported.")
     if body.message_content is not None and body.message_content != content:
         raise HTTPException(409, "The reply changed. Refresh the conversation and try again.")
-    report_id = report_agent_message(thread_id, body.message_index, request.state.user["email"], content, reason)
+    report_id = await anyio.to_thread.run_sync(
+        report_agent_message, thread_id, body.message_index, request.state.user["email"], content, reason
+    )
     return {"id": report_id, "reported": True}
 
 
@@ -1010,24 +1103,26 @@ async def report_message(thread_id: str, body: MessageReportRequest, request: Re
 async def list_message_reports(request: Request) -> dict[str, Any]:
     if request.state.user["role"] not in ("support", "admin"):
         raise HTTPException(403, "Support access required.")
-    def _fetch_reports() -> list[dict[str, Any]]:
-        with get_memory_conn() as conn:
-            return [dict(row) for row in conn.execute("SELECT * FROM message_reports ORDER BY created_at DESC LIMIT 100")]
-    reports = await asyncio.to_thread(_fetch_reports)
+    reports = await anyio.to_thread.run_sync(_fetch_message_reports)
     return {"reports": reports}
+
+
+def _fetch_message_reports() -> list[dict[str, Any]]:
+    with get_memory_conn() as conn:
+        return [dict(row) for row in conn.execute("SELECT * FROM message_reports ORDER BY created_at DESC LIMIT 100")]
 
 
 @app.post("/api/tickets/{thread_id}/close")
 async def close_ticket(thread_id: str, request: Request) -> dict[str, Any]:
     if request.state.user["role"] not in ("support", "admin"):
         raise HTTPException(403, "Support access required.")
-    if not get_support_ticket(thread_id):
+    if not await anyio.to_thread.run_sync(get_support_ticket, thread_id):
         raise HTTPException(404, "Ticket not found.")
     snapshot = await app.state.troy_graph.aget_state({"configurable": {"thread_id": thread_id}})
     if thread_id in LIVE_STREAMS or _extract_interrupt(snapshot):
         raise HTTPException(409, "Wait for Troy to finish and approve or reject pending actions before closing this ticket.")
-    reset_stale_thinking_tickets(set(LIVE_STREAMS.keys()))
-    if not close_support_ticket(thread_id):
+    await anyio.to_thread.run_sync(reset_stale_thinking_tickets, set(LIVE_STREAMS.keys()))
+    if not await anyio.to_thread.run_sync(close_support_ticket, thread_id):
         raise HTTPException(409, "This ticket is still being processed. Try again once processing finishes.")
     followup_manager.stop_tracking(thread_id)
     thread_feed.publish(thread_id, "resync", {})
@@ -1041,7 +1136,7 @@ class CustomerEventRequest(BaseModel):
 @app.post("/api/threads/{thread_id}/customer-event")
 async def trigger_customer_event(thread_id: str, body: CustomerEventRequest, request: Request) -> dict[str, Any]:
     """Simulate or receive a CRM customer-action completion event (no LLM tool polling)."""
-    ticket = get_support_ticket(thread_id)
+    ticket = await anyio.to_thread.run_sync(get_support_ticket, thread_id)
     graph = app.state.troy_graph
     config = {"configurable": {"thread_id": thread_id}}
     snapshot = await graph.aget_state(config)
@@ -1054,7 +1149,7 @@ async def trigger_customer_event(thread_id: str, body: CustomerEventRequest, req
     if not email:
         raise HTTPException(400, "No customer email associated with this conversation.")
     if body.event_type == "password_reset_completed":
-        crm_res = record_simulated_password_reset(email)
+        crm_res = await anyio.to_thread.run_sync(record_simulated_password_reset, email)
         if not crm_res.get("ok"):
             raise HTTPException(404, crm_res.get("error", "Customer not found in CRM."))
     await followup_manager.handle_crm_event(
@@ -1065,12 +1160,12 @@ async def trigger_customer_event(thread_id: str, body: CustomerEventRequest, req
         on_update=_on_followup_update,
     )
     updated = await graph.aget_state(config)
-    return _build_chat_response(thread_id, updated)
+    return await _build_chat_response_async(thread_id, updated)
 
 
 @app.get("/api/threads/{thread_id}/events")
 async def observe_thread(thread_id: str) -> StreamingResponse:
-    if not get_support_ticket(thread_id):
+    if not await anyio.to_thread.run_sync(get_support_ticket, thread_id):
         raise HTTPException(404, "Ticket not found.")
     async def events():
         queue = thread_feed.subscribe(thread_id)
@@ -1078,23 +1173,29 @@ async def observe_thread(thread_id: str) -> StreamingResponse:
         try:
             async def snapshot_event():
                 nonlocal cursor
+                # Capture the revision before awaiting so events published during the checkpoint
+                # read are never skipped by a stale cursor advance.
+                revision = thread_feed.revisions.get(thread_id, 0)
                 snapshot = await app.state.troy_graph.aget_state({"configurable": {"thread_id": thread_id}})
-                response = _build_chat_response(thread_id, snapshot)
-                cursor = thread_feed.revisions[thread_id]
+                response = await _build_chat_response_async(thread_id, snapshot)
+                cursor = max(cursor, revision)
                 return _sse_event("snapshot", response)
             yield await snapshot_event()
             while True:
                 try:
-                    revision, event, payload = await asyncio.wait_for(queue.get(), timeout=1)
+                    revision, event, payload = await asyncio.wait_for(queue.get(), timeout=15)
                 except asyncio.TimeoutError:
-                    yield await snapshot_event()
+                    yield ": ping\n\n"
                     continue
                 if revision <= cursor:
                     continue
                 cursor = revision
                 if event in ("status", "token", "error"):
                     yield _sse_event(event, payload)
-                if event in ("status", "resync", "done", "error"):
+                # Only re-read the checkpoint when durable state may have changed. Status and
+                # token events are forwarded live; polling them with full snapshots caused a
+                # checkpoint + ticket query per event (and per idle second before this change).
+                if event in ("resync", "done", "error"):
                     yield await snapshot_event()
         finally:
             thread_feed.unsubscribe(thread_id, queue)
@@ -1103,33 +1204,47 @@ async def observe_thread(thread_id: str) -> StreamingResponse:
 
 @app.get("/api/crm/users")
 def list_crm_users() -> dict[str, Any]:
+    def latest_per_user(table: str, limit: int = 5) -> list[dict[str, Any]]:
+        rows = conn.execute(
+            f"""
+            SELECT * FROM (
+                SELECT {table}.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) AS _rn
+                FROM {table}
+            ) ranked
+            WHERE _rn <= ?
+            ORDER BY user_id, id DESC
+            """,
+            (limit,),
+        ).fetchall()
+        result: list[dict[str, Any]] = []
+        for row in rows:
+            item = dict(row)
+            item.pop("_rn", None)
+            result.append(item)
+        return result
     with get_crm_conn() as conn:
         users = [dict(r) for r in conn.execute("SELECT * FROM users ORDER BY id").fetchall()]
-        for u in users:
-            u["permissions"] = json.loads(u.pop("permissions_json", "[]"))
-            u["mfa_enabled"] = bool(u["mfa_enabled"])
-            u["deletion_hold"] = bool(u["deletion_hold"])
-            u["login_attempts"] = [
-                dict(r)
-                for r in conn.execute(
-                    "SELECT * FROM login_attempts WHERE user_id = ? ORDER BY id DESC LIMIT 5",
-                    (u["id"],),
-                ).fetchall()
-            ]
-            u["otp_logs"] = [
-                dict(r)
-                for r in conn.execute(
-                    "SELECT * FROM otp_logs WHERE user_id = ? ORDER BY id DESC LIMIT 5",
-                    (u["id"],),
-                ).fetchall()
-            ]
-            u["sessions"] = [
-                dict(r)
-                for r in conn.execute(
-                    "SELECT * FROM sessions WHERE user_id = ? ORDER BY created_at DESC",
-                    (u["id"],),
-                ).fetchall()
-            ]
+        attempts = latest_per_user("login_attempts", limit=5)
+        otps = latest_per_user("otp_logs", limit=5)
+        sessions = [dict(r) for r in conn.execute("SELECT * FROM sessions ORDER BY user_id, created_at DESC").fetchall()]
+
+    def group(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            grouped.setdefault(row["user_id"], []).append(row)
+        return grouped
+
+    attempts_by_user = group(attempts)
+    otps_by_user = group(otps)
+    sessions_by_user = group(sessions)
+    for u in users:
+        user_id = u["id"]
+        u["permissions"] = json.loads(u.pop("permissions_json", "[]"))
+        u["mfa_enabled"] = bool(u["mfa_enabled"])
+        u["deletion_hold"] = bool(u["deletion_hold"])
+        u["login_attempts"] = attempts_by_user.get(user_id, [])
+        u["otp_logs"] = otps_by_user.get(user_id, [])
+        u["sessions"] = sessions_by_user.get(user_id, [])
     return {"users": users}
 
 

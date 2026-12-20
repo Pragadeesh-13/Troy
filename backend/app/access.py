@@ -1,5 +1,5 @@
-import asyncio
 import json
+import anyio
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from app.auth import current_user
@@ -7,17 +7,17 @@ from app.memory.store import get_memory_conn
 from app.crm_postgres import customer_scope
 
 
-def _check_and_bind_thread(thread: str, path: str, user: dict) -> JSONResponse | None:
+def _authorize_thread(thread: str, user: dict, is_thread_path: bool) -> JSONResponse | None:
+    """Check/register thread ownership using a single connection checkout."""
     with get_memory_conn() as conn:
         row = conn.execute('SELECT customer_id FROM auth_threads WHERE thread_id=?', (thread,)).fetchone()
         if row and row['customer_id'] != user['customer_id']:
             return JSONResponse({'detail': 'Access denied.'}, 403)
         if not row:
-            from app.memory.store import get_support_ticket
-            ticket = get_support_ticket(thread)
-            if ticket and ticket['user_email'].lower() != user['email'].lower():
+            ticket = conn.execute('SELECT user_email FROM support_tickets WHERE thread_id=?', (thread,)).fetchone()
+            if ticket and str(ticket['user_email'] or '').lower() != user['email'].lower():
                 return JSONResponse({'detail': 'Access denied.'}, 403)
-            if path.startswith('/api/threads/') and not ticket:
+            if is_thread_path and not ticket:
                 return JSONResponse({'detail': 'Conversation not found.'}, 404)
             conn.execute('INSERT INTO auth_threads (thread_id, customer_id) VALUES (?, ?) ON CONFLICT (thread_id) DO NOTHING', (thread, user['customer_id']))
     return None
@@ -27,7 +27,7 @@ async def protect(request: Request, call_next):
     path = request.url.path
     if not path.startswith('/api/') or path in ('/api/auth/login', '/api/auth/me', '/api/auth/logout', '/api/auth/demo', '/api/auth/demo-accounts') or request.method == 'OPTIONS':
         return await call_next(request)
-    user = await asyncio.to_thread(current_user, request)
+    user = await anyio.to_thread.run_sync(current_user, request)
     if not user:
         return JSONResponse({'detail': 'Sign in to continue.'}, 401)
     if request.method not in ('GET', 'HEAD'):
@@ -62,9 +62,9 @@ async def protect(request: Request, call_next):
         if path.startswith('/api/threads/'):
             thread = path.split('/api/threads/', 1)[1].split('/', 1)[0]
         if thread:
-            err = await asyncio.to_thread(_check_and_bind_thread, thread, path, user)
-            if err is not None:
-                return err
+            denied = await anyio.to_thread.run_sync(_authorize_thread, thread, user, path.startswith('/api/threads/'))
+            if denied is not None:
+                return denied
     request.state.user = user
     token = customer_scope.set(user['customer_id'] if user['role'] == 'customer' else None)
     byok_token = None
